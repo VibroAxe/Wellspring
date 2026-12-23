@@ -88,15 +88,11 @@ export function Tracker(props: TrackerProps) {
       </main>
       {embedded && (
         <main className="sheet" hidden={!sheetShown}>
-          <p>
-            Some sites refuse to be embedded. If this stays blank, use the link
-            instead. {openSheet}
-          </p>
           <iframe
             title="Character sheet"
             src={sheetLink}
             referrerPolicy="no-referrer"
-            sandbox="allow-scripts allow-same-origin allow-forms allow-popups"
+            sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-storage-access-by-user-activation"
           />
         </main>
       )}

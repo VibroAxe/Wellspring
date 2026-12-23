@@ -256,7 +256,7 @@ test('the sheet link opens in a new window', () => {
   expect(document.querySelector('iframe')).toBeNull()
 })
 
-test('the sheet can be embedded below the strip, with a warning', () => {
+test('the sheet can be embedded, with nothing else below the strip', () => {
   startAtLevel(5)
   tap('Edit Vex')
   fill('Sheet link', 'https://example.com/vex')
@@ -266,7 +266,8 @@ test('the sheet can be embedded below the strip, with a warning', () => {
   expect(screen.getByTitle<HTMLIFrameElement>('Character sheet').src).toBe(
     'https://example.com/vex',
   )
-  screen.getByText(/Some sites refuse to be embedded/)
+  // The sheet gets all the room: the advice is on the form instead.
+  expect(document.querySelector('.sheet')?.textContent).toBe('')
   reopen()
   expect(screen.getByTitle('Character sheet')).toBeTruthy()
 })

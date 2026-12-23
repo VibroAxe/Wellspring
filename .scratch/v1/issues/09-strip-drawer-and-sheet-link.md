@@ -11,7 +11,7 @@
 - [x] Usable at 360 px wide, and in a window around 300 px tall without the strip scrolling out of reach
 - [x] Tap targets are comfortably large and do not shift as numbers change
 - [x] The sheet link opens in a new window
-- [x] With the embed option on, the sheet link is framed below the strip, with a clear message that some sites refuse to be embedded
+- [x] With the embed option on, the sheet link is framed below the strip, and the form says that some sites refuse to be embedded
 - [x] Light and dark appearance follow the device setting
 
 ## Comments

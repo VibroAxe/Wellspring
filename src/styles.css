@@ -678,16 +678,6 @@ dialog > * + * {
   flex-direction: column;
 }
 
-.sheet p {
-  padding: 6px 10px;
-  color: var(--muted);
-  font-size: 0.85rem;
-}
-
-.sheet .button {
-  padding: 4px 10px;
-}
-
 .sheet iframe {
   flex: 1;
   width: 100%;

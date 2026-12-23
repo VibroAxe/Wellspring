@@ -5,3 +5,10 @@ The wish was to show the tracker above an embedded D&D Beyond character sheet. D
 ## Considered options
 
 - A browser userscript that injects the tracker into the sheet page: works on desktop, awkward on Android, and ties the project to another site's markup.
+
+## Amended after version 1
+
+James found that D&D Beyond does now load in the embed, so the embed is useful, though still off by default. Two limits come from the browser and cannot be overridden by our page:
+
+- **No sign of failure.** The browser fires the same event, and hides the same details, whether the sheet loaded, refused or could not be reached. A warning cannot be shown only when needed, so it is on the character form rather than taking room from every embedded sheet.
+- **Logged out.** The browser may withhold a site's cookies when it is embedded in another site. Only the site (through its cookie settings) or the player (through the browser's third-party cookie setting) can change that. The sheet link in its own window is always logged in as usual.

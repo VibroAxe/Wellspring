@@ -156,7 +156,10 @@ export function CharacterForm(props: CharacterFormProps) {
           />{' '}
           Show the sheet below the strip
         </label>{' '}
-        <small>Some sites refuse to be embedded.</small>
+        <small>
+          Some sites stay blank here, or show you logged out. If so, use Open
+          sheet in the menu instead.
+        </small>
       </p>
       {error && <p role="alert">{error}</p>}
       <div className="buttons">
