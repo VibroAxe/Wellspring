@@ -28,3 +28,5 @@ The drawer starts open in a window at least 600 px tall, unless the sheet is emb
 Checked in Chromium at 360 x 740, 360 x 300, 720 x 400, 840 x 740 and 1280 x 800: no sideways scrolling, every button at least 44 px, no button moves as numbers change, and the strip stays at the top while the drawer scrolls. Not yet tried on a real Galaxy Z Fold.
 
 Changed after James tried the first deploy: the look is now Upwelling, with lightning striking down behind the drawer, and sparks and a glow rising from below. Each bolt is generated afresh (`src/lightning.ts`) and grows down before it flashes, every 5 to 12 seconds. When the device asks for reduced motion, only a still glow remains. The backdrop is not drawn while an embedded sheet covers it. Parchment is kept for the themes tickets.
+
+Changed after James tried it on the Z Fold, side by side with another app, where the window is about 264 px wide: under 340 px the pools stack with undo and menu beside them, and cast, fund and burn buttons go three to a row. Checked down to 240 px with Noto Serif, the font Android uses, which is wider than the one used for the earlier checks.

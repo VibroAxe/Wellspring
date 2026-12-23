@@ -737,6 +737,46 @@ dialog > * + * {
   background: var(--raised);
 }
 
+/* Thin windows, such as a side-by-side split: stack the pools, with undo and
+   menu beside them, and give each row of levels three buttons, not five. */
+@media (max-width: 339px) {
+  .pools {
+    grid-row: 1;
+    grid-auto-flow: row;
+  }
+
+  .strip:has(.pool + .pool) {
+    grid-template-columns: 1fr var(--tap);
+  }
+
+  .strip:has(.pool + .pool) .pools {
+    grid-row: 1 / 3;
+  }
+
+  .casts,
+  .levels,
+  .counter {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .counter button {
+    padding: 4px;
+  }
+
+  .feat {
+    padding: 14px 10px;
+  }
+
+  .explainer th,
+  .explainer td {
+    padding: 5px 2px;
+  }
+
+  .explainer thead th {
+    font-size: 0.75rem;
+  }
+}
+
 /* Wide windows, such as an unfolded phone: fewer, longer rows. */
 @media (min-width: 640px) {
   .strip {
