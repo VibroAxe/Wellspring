@@ -8,7 +8,12 @@ import {
   INNATE_SORCERY_USES,
   MAX_SORCERER_LEVEL,
 } from '../rules/tables'
-import { EMPTY_ROSTER, type Roster, type SavedCharacter } from './roster'
+import {
+  EMPTY_ROSTER,
+  type HistoryEntry,
+  type Roster,
+  type SavedCharacter,
+} from './roster'
 import { isValidSheetLink } from './sheetLink'
 
 export const RECORD_KEY = 'wellspring'
@@ -97,14 +102,25 @@ function isRoster(record: Unchecked<Roster>): record is Roster {
 
 function isSavedCharacter(value: unknown): value is SavedCharacter {
   if (!isObject(value)) return false
-  const { id, name, sheetLink, state }: Unchecked<SavedCharacter> = value
+  const { id, name, sheetLink, state, history }: Unchecked<SavedCharacter> =
+    value
   return (
     isWholeNumber(id, 1) &&
     typeof name === 'string' &&
     name.trim() !== '' &&
     typeof sheetLink === 'string' &&
     isValidSheetLink(sheetLink) &&
-    isCharacter(state)
+    isCharacter(state) &&
+    Array.isArray(history) &&
+    history.every(isHistoryEntry)
+  )
+}
+
+function isHistoryEntry(value: unknown): value is HistoryEntry {
+  return (
+    isObject(value) &&
+    typeof value.label === 'string' &&
+    isCharacter(value.before)
   )
 }
 

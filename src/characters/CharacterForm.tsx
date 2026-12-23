@@ -1,31 +1,29 @@
 import { type FormEvent, useState } from 'react'
 import { ConfirmDialog } from '../ConfirmDialog'
 import { MODES } from '../modes'
-import {
-  type Action,
-  type Character,
-  type Mode,
-  newCharacter,
-  transition,
-} from '../rules/rules'
+import { type Action, type Mode } from '../rules/rules'
 import { MAX_SORCERER_LEVEL } from '../rules/tables'
 import { EXPLAINER_HASH } from '../useView'
-import type { CharacterDetails } from './roster'
+import { NEW_CHARACTER, type SavedCharacter } from './roster'
 import { isValidSheetLink } from './sheetLink'
 
 const LEVELS = Array.from({ length: MAX_SORCERER_LEVEL }, (_, i) => i + 1)
 
 interface CharacterFormProps {
   /** The character to edit; leave out to create one. */
-  character?: CharacterDetails
-  onSave: (details: CharacterDetails) => void
+  character?: SavedCharacter
+  /** Receives the actions that turn the character into what was entered. */
+  onSave: (
+    identity: Pick<SavedCharacter, 'name' | 'sheetLink'>,
+    actions: Action[],
+  ) => void
   /** Leave out when there is nothing to go back to. */
   onCancel?: () => void
 }
 
 export function CharacterForm(props: CharacterFormProps) {
   const { character, onSave, onCancel } = props
-  const state = character?.state ?? newCharacter(1)
+  const state = (character ?? NEW_CHARACTER).state
   const [name, setName] = useState(character?.name ?? '')
   const [sheetLink, setSheetLink] = useState(character?.sheetLink ?? '')
   const [level, setLevel] = useState(state.sorcererLevel)
@@ -40,26 +38,23 @@ export function CharacterForm(props: CharacterFormProps) {
   const [confirmingMode, setConfirmingMode] = useState(false)
 
   function save() {
+    const bonuses = {
+      spellPoints: Number(spellBonus),
+      sorceryPoints: Number(sorceryBonus),
+    }
+    const actions: Action[] = []
     // A change of mode comes first, so that what follows adds to full pools.
-    const actions: Action[] = [
-      { type: 'set-level', sorcererLevel: level },
-      {
-        type: 'set-maximum-bonus',
-        pool: 'spellPoints',
-        bonus: Number(spellBonus),
-      },
-      {
-        type: 'set-maximum-bonus',
-        pool: 'sorceryPoints',
-        bonus: Number(sorceryBonus),
-      },
-    ]
-    if (mode !== state.mode) actions.unshift({ type: 'set-mode', mode })
-    onSave({
-      name: name.trim(),
-      sheetLink: sheetLink.trim(),
-      state: applyAll(state, actions),
-    })
+    if (mode !== state.mode) actions.push({ type: 'set-mode', mode })
+    if (level !== state.sorcererLevel) {
+      actions.push({ type: 'set-level', sorcererLevel: level })
+    }
+    for (const pool of ['spellPoints', 'sorceryPoints'] as const) {
+      const bonus = bonuses[pool]
+      if (bonus !== state.maximumBonus[pool]) {
+        actions.push({ type: 'set-maximum-bonus', pool, bonus })
+      }
+    }
+    onSave({ name: name.trim(), sheetLink: sheetLink.trim() }, actions)
   }
 
   function submit(event: FormEvent) {
@@ -191,11 +186,4 @@ function findProblem(name: string, sheetLink: string, bonuses: string[]) {
     return 'The sheet link must start with https:// or http://.'
   }
   return ''
-}
-
-function applyAll(state: Character, actions: Action[]): Character {
-  return actions.reduce((current, action) => {
-    const result = transition(current, action)
-    return result.ok ? result.character : current
-  }, state)
 }

@@ -4,7 +4,6 @@ import {
   type Action,
   burnOutcome,
   castableSpellLevels,
-  type Character,
   fundableSpellLevels,
   isHighLevelCastUsed,
   overMaximum,
@@ -24,7 +23,9 @@ import {
   SORCERY_POINTS_SORCERER_LEVEL,
   type SpellLevel,
 } from './rules/tables'
+import type { SavedCharacter } from './characters/roster'
 import { MODES } from './modes'
+import { points } from './points'
 
 const REASONS: Record<Refusal, string> = {
   'spell-level-not-castable': 'Your sorcerer level is too low',
@@ -49,25 +50,26 @@ const REASONS: Record<Refusal, string> = {
 
 const QUICK_SPENDS = [1, 2, 3]
 
+const LOG_LENGTH = 10
+
 interface TrackerProps {
-  name: string
-  character: Character
-  onChange: (character: Character) => void
+  character: SavedCharacter
+  onAction: (action: Action) => void
+  onUndo: () => void
 }
 
-export function Tracker({ name, character, onChange }: TrackerProps) {
+export function Tracker({
+  character: { name, state: character, history },
+  onAction,
+  onUndo,
+}: TrackerProps) {
   const { sorcererLevel } = character
   const [burnToConfirm, setBurnToConfirm] = useState<SpellLevel | null>(null)
-
-  function perform(action: Action) {
-    const result = transition(character, action)
-    if (result.ok) onChange(result.character)
-  }
 
   function requestBurn(burner: StandardCharacter, spellLevel: SpellLevel) {
     const { lost, usesHighLevelCast } = burnOutcome(burner, spellLevel)
     if (lost > 0 || usesHighLevelCast) setBurnToConfirm(spellLevel)
-    else perform({ type: 'burn', spellLevel })
+    else onAction({ type: 'burn', spellLevel })
   }
 
   // The rules decide what is allowed; a refused action is a disabled button.
@@ -76,7 +78,7 @@ export function Tracker({ name, character, onChange }: TrackerProps) {
     children: ReactNode,
     {
       label,
-      onTap = () => perform(action),
+      onTap = () => onAction(action),
     }: { label?: string; onTap?: () => void } = {},
   ) {
     const result = transition(character, action)
@@ -124,6 +126,17 @@ export function Tracker({ name, character, onChange }: TrackerProps) {
       <h2>
         {name}, level {sorcererLevel}, {MODES[character.mode]}
       </h2>
+
+      <p>
+        <button
+          type="button"
+          disabled={history.length === 0}
+          title={history.at(-1)?.label ?? 'Nothing to undo'}
+          onClick={onUndo}
+        >
+          Undo
+        </button>
+      </p>
       {character.mode === 'wellspring' && (
         <>
           {poolGroup(
@@ -224,7 +237,7 @@ export function Tracker({ name, character, onChange }: TrackerProps) {
           confirmLabel={`Burn ${ORDINALS[burnToConfirm]}`}
           onCancel={() => setBurnToConfirm(null)}
           onConfirm={() => {
-            perform({ type: 'burn', spellLevel: burnToConfirm })
+            onAction({ type: 'burn', spellLevel: burnToConfirm })
             setBurnToConfirm(null)
           }}
         >
@@ -252,13 +265,20 @@ export function Tracker({ name, character, onChange }: TrackerProps) {
           )}
         </p>
       )}
-      <p>{actionButton({ type: 'long-rest' }, 'Long rest')}</p>{' '}
+      <p>{actionButton({ type: 'long-rest' }, 'Long rest')}</p>
+
+      <h3 id="log">Log</h3>
+      <ul aria-labelledby="log">
+        {history
+          .slice(-LOG_LENGTH)
+          .reverse()
+          .map(({ label }, index) => (
+            <li key={history.length - index}>{label}</li>
+          ))}
+      </ul>
     </section>
   )
 }
-
-const points = (count: number, pool: 'spell' | 'sorcery') =>
-  `${count} ${pool} ${count === 1 ? 'point' : 'points'}`
 
 function BurnWarning({
   character,

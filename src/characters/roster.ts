@@ -1,4 +1,11 @@
-import type { Character } from '../rules/rules'
+import { type Character, newCharacter } from '../rules/rules'
+
+export interface HistoryEntry {
+  /** What the log shows. */
+  label: string
+  /** The state to go back to. */
+  before: Character
+}
 
 export interface SavedCharacter {
   id: number
@@ -7,9 +14,20 @@ export interface SavedCharacter {
   sheetLink: string
   /** Everything the rules know about the character. */
   state: Character
+  /** Actions that can be undone, oldest first. */
+  history: readonly HistoryEntry[]
 }
 
-export type CharacterDetails = Omit<SavedCharacter, 'id'>
+export type CharacterDetails = Omit<SavedCharacter, 'id' | 'history'>
+
+/** What the create form starts from. */
+export const NEW_CHARACTER: SavedCharacter = {
+  id: 0,
+  name: '',
+  sheetLink: '',
+  state: newCharacter(1),
+  history: [],
+}
 
 /** Exactly one character is active, unless there are none. */
 export interface Roster {
@@ -28,13 +46,16 @@ export function addCharacter(
   details: CharacterDetails,
 ): Roster {
   const id = 1 + Math.max(0, ...characters.map((character) => character.id))
-  return { characters: [...characters, { ...details, id }], activeId: id }
+  return {
+    characters: [...characters, { ...details, id, history: [] }],
+    activeId: id,
+  }
 }
 
 export function updateCharacter(
   roster: Roster,
   id: number,
-  change: Partial<CharacterDetails>,
+  change: Partial<Omit<SavedCharacter, 'id'>>,
 ): Roster {
   return {
     ...roster,

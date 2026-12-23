@@ -177,3 +177,60 @@ test('follows changes made in another tab', () => {
   })
   expect(pool('Spell points')).toBe('9 / 27')
 })
+
+const log = () =>
+  within(screen.getByRole('list', { name: 'Log' }))
+    .queryAllByRole('listitem')
+    .map((item) => item.textContent)
+
+test('undo steps back through the session, and the log follows', () => {
+  startAtLevel(5)
+  expect(button('Undo').disabled).toBe(true)
+  tap('Cast 2nd (3)')
+  tap('Long rest')
+  tap('Cast 1st (2)')
+  expect(log()).toEqual([
+    'Cast 1st: −2',
+    'Long rest: +3 spell points',
+    'Cast 2nd: −3',
+  ])
+  tap('Undo')
+  tap('Undo')
+  expect(pool('Spell points')).toBe('24 / 27')
+  expect(log()).toEqual(['Cast 2nd: −3'])
+  tap('Undo')
+  expect(pool('Spell points')).toBe('27 / 27')
+  expect(button('Undo').disabled).toBe(true)
+})
+
+test('undo survives reopening and is separate for each character', () => {
+  startAtLevel(5)
+  tap('Cast 2nd (3)')
+  tap('New character')
+  createCharacter('Ash', 3)
+  expect(button('Undo').disabled).toBe(true)
+  tap('Play Vex')
+  reopen()
+  tap('Undo')
+  expect(pool('Spell points')).toBe('27 / 27')
+})
+
+test('a mistaken change of mode can be undone', () => {
+  startAtLevel(5)
+  tap('Cast 3rd (5)')
+  tap('Edit Vex')
+  fill('Mode', 'wellspring')
+  tap('Save')
+  tap('Switch mode')
+  tap('Undo')
+  expect(playing().textContent).toContain('Standard mode')
+  expect(pool('Spell points')).toBe('22 / 27')
+})
+
+test('renaming a character is not an action', () => {
+  startAtLevel(5)
+  tap('Edit Vex')
+  fill('Name', 'Vexa')
+  tap('Save')
+  expect(log()).toEqual([])
+})

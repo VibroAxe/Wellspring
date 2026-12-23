@@ -5,10 +5,13 @@ import {
   activeCharacter,
   addCharacter,
   makeActive,
+  NEW_CHARACTER,
   removeCharacter,
   type Roster,
+  type SavedCharacter,
   updateCharacter,
 } from './characters/roster'
+import { perform, undo } from './characters/history'
 import { load, RECORD_KEY, save } from './characters/storage'
 import { UnreadableCharacters } from './characters/UnreadableCharacters'
 import { Tracker } from './Tracker'
@@ -68,8 +71,10 @@ function Characters({
   if (!active || form === 'new') {
     return (
       <CharacterForm
-        onSave={(details) => {
-          onChange(addCharacter(roster, details))
+        onSave={(identity, actions) => {
+          // Creating a character is not something to undo, so keep no history.
+          const { state } = actions.reduce(perform, NEW_CHARACTER)
+          onChange(addCharacter(roster, { ...identity, state }))
           close()
         }}
         onCancel={active && close}
@@ -82,8 +87,9 @@ function Characters({
     return (
       <CharacterForm
         character={editing}
-        onSave={(details) => {
-          onChange(updateCharacter(roster, editing.id, details))
+        onSave={(identity, actions) => {
+          const edited = actions.reduce(perform, { ...editing, ...identity })
+          onChange(updateCharacter(roster, editing.id, edited))
           close()
         }}
         onCancel={close}
@@ -91,15 +97,16 @@ function Characters({
     )
   }
 
+  const changeActive = (changed: SavedCharacter) =>
+    onChange(updateCharacter(roster, active.id, changed))
+
   return (
     <>
       <Tracker
         key={active.id}
-        name={active.name}
-        character={active.state}
-        onChange={(state) =>
-          onChange(updateCharacter(roster, active.id, { state }))
-        }
+        character={active}
+        onAction={(action) => changeActive(perform(active, action))}
+        onUndo={() => changeActive(undo(active))}
       />
       <CharacterList
         roster={roster}

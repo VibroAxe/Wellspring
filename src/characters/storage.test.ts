@@ -1,12 +1,13 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import { newCharacter } from '../rules/rules'
-import { addCharacter, EMPTY_ROSTER } from './roster'
+import { perform } from './history'
+import { addCharacter, EMPTY_ROSTER, updateCharacter } from './roster'
 import { load, RECORD_KEY, save, startFresh } from './storage'
 
 beforeEach(() => localStorage.clear())
 afterEach(() => vi.restoreAllMocks())
 
-const roster = addCharacter(
+const two = addCharacter(
   addCharacter(EMPTY_ROSTER, {
     name: 'Ash',
     sheetLink: 'https://example.com/ash',
@@ -19,6 +20,12 @@ const roster = addCharacter(
     },
   }),
   { name: 'Bryn', sheetLink: '', state: newCharacter(5, 'wellspring') },
+)
+
+const roster = updateCharacter(
+  two,
+  1,
+  perform(two.characters[0]!, { type: 'cast', spellLevel: 2 }),
 )
 
 test('loads an empty roster when nothing has been saved', () => {
@@ -96,6 +103,11 @@ describe('an unreadable record', () => {
     [
       'has an impossible high-level cast',
       altered((r) => (r.characters[0].state.usedHighLevelCasts = [3])),
+    ],
+    ['has no history', altered((r) => (r.characters[0].history = null))],
+    [
+      'has a broken state in its history',
+      altered((r) => (r.characters[0].history = [{ label: 'x', before: {} }])),
     ],
     [
       'has too many Innate Sorcery uses',

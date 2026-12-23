@@ -134,7 +134,7 @@ Assumptions made while writing this spec that were not explicitly agreed. Confir
 
 1. Changed: a burn that would exceed the sorcery point maximum asks the player, who can cancel or accept the lost points. (The assumption was that it is refused.)
 2. Confirmed: lowering a character's sorcerer level subtracts the difference in each maximum from the current value, never below zero. (Raising it is agreed: see ADR 0010.)
-3. Undo history is capped (50 actions suggested) and saved with the character.
+3. Confirmed: undo history is capped at 50 actions and saved with the character. Undo also reverses a level up, a change of mode and a change of maximum bonus.
 4. Confirmed: adjust may take Standard mode spell points over-maximum but never takes sorcery points or the Wellspring above their maximum.
 5. Confirmed for version 1: the level 7 option to pay sorcery points to activate Innate Sorcery is not modelled; the player uses the spend or adjust buttons. It has its own later ticket, `.scratch/innate-sorcery/issues/01-pay-to-activate.md`.
 6. Checked: the GitHub repository is `VibroAxe/Wellspring`. The Pages base path follows the repository name; the deploy workflow reads it from GitHub Pages, so a rename or a custom domain needs no code change.
