@@ -486,9 +486,17 @@ dialog > * + * {
   font-size: 1.3rem;
 }
 
-.exchange {
+.exchange,
+.feat-tables {
   display: grid;
   gap: 20px;
+}
+
+@media (min-width: 560px) {
+  .feat-tables {
+    grid-template-columns: 3fr 2fr;
+    align-items: start;
+  }
 }
 
 .explainer table {
@@ -571,16 +579,16 @@ dialog > * + * {
   }
 
   @page {
-    margin: 14mm;
+    margin: 11mm;
   }
 
   body {
-    font-size: 10pt;
-    line-height: 1.35;
+    font-size: 9pt;
+    line-height: 1.3;
   }
 
   .page {
-    gap: 14px;
+    gap: 10px;
     max-width: none;
     padding: 0;
   }
@@ -592,6 +600,11 @@ dialog > * + * {
   .explainer section,
   .explainer article {
     gap: 6px;
+  }
+
+  .feat-tables {
+    grid-template-columns: 3fr 2fr;
+    align-items: start;
   }
 
   .exchange {
@@ -607,11 +620,8 @@ dialog > * + * {
     break-after: avoid;
   }
 
-  .new-sheet {
-    break-before: page;
-  }
-
   .feat,
+  .exchange,
   table {
     break-inside: avoid;
   }

@@ -19,3 +19,8 @@ The "High-level casts" section (ticket 03) and the standard exchange section (ti
 The rest of the page is now built. It prints on two pages, A4 or Letter, dark on white whatever the device setting.
 
 The draft said the feat is more generous in one way, the lossless exchange. It now also tells the DM about a second: sorcery points no longer have a limit of their own.
+
+Changed after James tried the first deploy:
+
+- The feat replaces Font of Magic completely and no longer requires the Spell Points variant, so it now has its own Wellspring and spell cost tables
+- "For the DM: playing with the feat" explains the feat in use, with a worked example, before the page covers play without it

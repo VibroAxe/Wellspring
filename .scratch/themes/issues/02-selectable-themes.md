@@ -24,3 +24,10 @@ The first mock-up (violet and teal, rounded corners, sans-serif) read as psionic
 - Light: aged paper `#e9e4d4` and `#f6f2e6`, ink blue `#1b2a52` cast buttons with gilt lettering `#f3dc9a`, sorcery points in rust `#8a3b12`, text `#141c33`
 - Serif type with small capitals, near-square corners, a thin inner rule on the cast buttons and a double rule under the strip
 - A faint summoning circle behind the drawer, a star before each heading, and a slight glow on the pool numbers
+
+## After the first deploy
+
+James finds Parchment, and the sigils and small capitals of the second Arcane, more wizard than sorcerer: book learning where a sorcerer is raw, natural power. Two looks without any of that were mocked up, sharing the midnight, gold and ember colours, softer corners, plain headings, and cast buttons that grow hotter with spell level:
+
+- Veins: branching veins of power rising from the bottom of the drawer
+- Upwelling: a glow and sparks welling up from below

@@ -6,21 +6,60 @@ Draft text for the explainer page of the Wellspring app. The page is styled like
 
 ## Sorcerous Wellspring
 
-*Homebrew feat. Prerequisite: Sorcerer, at a table using the Spell Points variant. Requires your DM's approval.*
+*Homebrew feat. Prerequisite: Sorcerer. Requires your DM's approval.*
 
 Your magic does not come in two kinds. The power you shape into spells and the power you bend them with rise from the same source.
 
-**One Wellspring.** Your spell points and your sorcery points merge into a single pool, your Wellspring. Its maximum is your spell points for your sorcerer level plus your sorcery points for your sorcerer level.
+**One Wellspring.** You have a single pool of points, your Wellspring, in place of sorcerer spell slots and sorcery points. Your sorcerer level sets its maximum, as shown below.
 
-**Casting.** You cast a spell by spending Wellspring points equal to the spell's cost. As usual for spell points, you can cast one spell of each of 6th, 7th, 8th and 9th level per long rest.
+**Casting.** You cast a sorcerer spell by spending Wellspring points equal to its cost, up to the highest spell level for your sorcerer level. You can cast one spell of each of 6th, 7th, 8th and 9th level per long rest.
 
-**Sorcery.** Whenever a feature asks you to spend sorcery points, such as Metamagic, you spend Wellspring points instead, one for one.
+**Metamagic and sorcery.** Whenever a feature asks you to spend sorcery points, you spend the same number of Wellspring points instead.
 
-**No exchange.** You never convert between the two, so Font of Magic's conversion options do nothing for you. Every point can become a spell or a twist on a spell.
+**Font of Magic.** This feat replaces your Font of Magic feature completely.
 
-**Rests.** A long rest refills your Wellspring. From sorcerer level 5, once per long rest, a short rest returns points equal to half your sorcerer level (rounded down), up to your maximum. At level 10 that is 5 points.
+**Rests.** A long rest refills your Wellspring. From sorcerer level 5, once per long rest, a short rest returns points equal to half your sorcerer level (rounded down), up to your maximum.
 
-### For the DM: what it changes
+| Sorcerer level | Wellspring | Highest spell level |
+|---|---|---|
+| 1 | 4 | 1st |
+| 2 | 8 | 1st |
+| 3 | 17 | 2nd |
+| 4 | 21 | 2nd |
+| 5 | 32 | 3rd |
+| 6 | 38 | 3rd |
+| 7 | 45 | 4th |
+| 8 | 52 | 4th |
+| 9 | 66 | 5th |
+| 10 | 74 | 5th |
+| 11 | 84 | 6th |
+| 12 | 85 | 6th |
+| 13 | 96 | 7th |
+| 14 | 97 | 7th |
+| 15 | 109 | 8th |
+| 16 | 110 | 8th |
+| 17 | 124 | 9th |
+| 18 | 132 | 9th |
+| 19 | 142 | 9th |
+| 20 | 153 | 9th |
+
+| Spell level | Points |
+|---|---|
+| 1st | 2 |
+| 2nd | 3 |
+| 3rd | 5 |
+| 4th | 6 |
+| 5th | 7 |
+| 6th | 9 |
+| 7th | 10 |
+| 8th | 11 |
+| 9th | 13 |
+
+---
+
+## For the DM: playing with the feat
+
+The feat is based on the Spell Points variant, but the rest of your table does not have to use it. It takes the variant's spell points for the sorcerer's level, adds the sorcery points they would have had, and makes one pool of the two.
 
 | Sorcerer level | Spell points | Sorcery points | Wellspring |
 |---|---|---|---|
@@ -29,10 +68,15 @@ Your magic does not come in two kinds. The power you shape into spells and the p
 | 10 | 64 | 10 | 74 |
 | 20 | 133 | 20 | 153 |
 
-The total number of points is the same as without the feat. It is more generous than the standard rules in two ways:
+**In play.** A level 5 sorcerer starts the day with 32 points. Casting a 3rd-level spell costs 5 and leaves 27. Adding a Metamagic option that costs 2 sorcery points takes 2 from the same pool and leaves 25. A short rest returns 2, back up to 27. There is nothing to convert at any point.
 
-- Nothing is lost when power moves from spells to sorcery. Compare the exchange rates below.
+**What stays the same.** Prepared spells, Metamagic options and their costs do not change. The total is what a sorcerer using spell points would have across both pools.
+
+**What to weigh up.** The feat is more generous in these ways:
+
+- Nothing is lost when power moves from spells to sorcery. Compare the standard exchange below.
 - Sorcery points no longer have a limit of their own, so a character could spend far more on Metamagic in a day, at the price of casting fewer spells.
+- Next to spell slots, any points system lets a character cast more of their strongest spells and fewer small ones. The once per long rest limit holds that back only from 6th level.
 
 ---
 
@@ -53,7 +97,7 @@ Each level is counted separately, so casting a 6th-level spell leaves your 7th-l
 
 ## Without the feat: the standard exchange
 
-A spell point sorcerer without this feat keeps two pools and trades between them at the Font of Magic rates.
+A sorcerer using the Spell Points variant without this feat keeps two pools, spell points and sorcery points, and trades between them at the Font of Magic rates.
 
 **Sorcery points into spell points** is an even trade, but only in the amounts that pay for one spell of 1st to 5th level. It can take your spell points above their maximum; the extra is lost on a long rest.
 

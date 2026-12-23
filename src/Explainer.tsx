@@ -29,6 +29,25 @@ const firstCastableAt = (spellLevel: SpellLevel) =>
       BY_SORCERER_LEVEL[Number(level)]?.highestSpellLevel === spellLevel,
   )
 
+/** One day at sorcerer level 5, with its sums done by the rules. */
+function WorkedExample() {
+  const level = 5
+  const maximum = wellspringMaximum(newCharacter(level))
+  const afterCast = maximum - CAST_COST[3]
+  const afterMetamagic = afterCast - 2
+  const recovery = shortRestRecovery(level)
+  return (
+    <p>
+      <strong>In play.</strong> A level {level} sorcerer starts the day with{' '}
+      {maximum} points. Casting a 3rd-level spell costs {CAST_COST[3]} and
+      leaves {afterCast}. Adding a Metamagic option that costs 2 sorcery points
+      takes 2 from the same pool and leaves {afterMetamagic}. A short rest
+      returns {recovery}, back up to {afterMetamagic + recovery}. There is
+      nothing to convert at any point.
+    </p>
+  )
+}
+
 export function Explainer() {
   return (
     <main className="page explainer">
@@ -36,8 +55,7 @@ export function Explainer() {
         <h1>Sorcerous Wellspring</h1>
         <p>
           <em>
-            Homebrew feat. Prerequisite: Sorcerer, at a table using the Spell
-            Points variant. Requires your DM’s approval.
+            Homebrew feat. Prerequisite: Sorcerer. Requires your DM’s approval.
           </em>
         </p>
         <p>
@@ -45,36 +63,61 @@ export function Explainer() {
           and the power you bend them with rise from the same source.
         </p>
         <Rule name="One Wellspring">
-          Your spell points and your sorcery points merge into a single pool,
-          your Wellspring. Its maximum is your spell points for your sorcerer
-          level plus your sorcery points for your sorcerer level.
+          You have a single pool of points, your Wellspring, in place of
+          sorcerer spell slots and sorcery points. Your sorcerer level sets its
+          maximum, as shown below.
         </Rule>
         <Rule name="Casting">
-          You cast a spell by spending Wellspring points equal to the spell’s
-          cost. As usual for spell points, you can cast one spell of each of
-          6th, 7th, 8th and 9th level per long rest.
+          You cast a sorcerer spell by spending Wellspring points equal to its
+          cost, up to the highest spell level for your sorcerer level. You can
+          cast one spell of each of 6th, 7th, 8th and 9th level per long rest.
         </Rule>
-        <Rule name="Sorcery">
-          Whenever a feature asks you to spend sorcery points, such as
-          Metamagic, you spend Wellspring points instead, one for one.
+        <Rule name="Metamagic and sorcery">
+          Whenever a feature asks you to spend sorcery points, you spend the
+          same number of Wellspring points instead.
         </Rule>
-        <Rule name="No exchange">
-          You never convert between the two, so Font of Magic’s conversion
-          options do nothing for you. Every point can become a spell or a twist
-          on a spell.
+        <Rule name="Font of Magic">
+          This feat replaces your Font of Magic feature completely.
         </Rule>
         <Rule name="Rests">
           A long rest refills your Wellspring. From sorcerer level{' '}
           {SHORT_REST_SORCERER_LEVEL}, once per long rest, a short rest returns
           points equal to half your sorcerer level (rounded down), up to your
-          maximum. At level 10 that is {shortRestRecovery(10)} points.
+          maximum.
         </Rule>
+        <div className="feat-tables">
+          <Table
+            caption="Wellspring by sorcerer level"
+            headings={['Sorcerer level', 'Wellspring', 'Highest spell level']}
+            rows={Object.entries(BY_SORCERER_LEVEL).map(
+              ([level, { highestSpellLevel }]) => [
+                level,
+                wellspringMaximum(newCharacter(Number(level))),
+                ORDINALS[highestSpellLevel],
+              ],
+            )}
+          />
+          <Table
+            caption="Cost to cast"
+            headings={['Spell level', 'Points']}
+            rows={SPELL_LEVELS.map((level) => [
+              ORDINALS[level],
+              CAST_COST[level],
+            ])}
+          />
+        </div>
       </article>
 
       <section>
-        <h2>For the DM: what it changes</h2>
+        <h2>For the DM: playing with the feat</h2>
+        <p>
+          The feat is based on the Spell Points variant, but the rest of your
+          table does not have to use it. It takes the variant’s spell points for
+          the sorcerer’s level, adds the sorcery points they would have had, and
+          makes one pool of the two.
+        </p>
         <Table
-          caption="Points by sorcerer level"
+          caption="Where the number comes from"
           headings={[
             'Sorcerer level',
             'Spell points',
@@ -91,19 +134,30 @@ export function Explainer() {
             ]
           })}
         />
+        <WorkedExample />
         <p>
-          The total number of points is the same as without the feat. It is more
-          generous than the standard rules in two ways:
+          <strong>What stays the same.</strong> Prepared spells, Metamagic
+          options and their costs do not change. The total is what a sorcerer
+          using spell points would have across both pools.
+        </p>
+        <p>
+          <strong>What to weigh up.</strong> The feat is more generous in these
+          ways:
         </p>
         <ul>
           <li>
             Nothing is lost when power moves from spells to sorcery. Compare the
-            exchange rates below.
+            standard exchange below.
           </li>
           <li>
             Sorcery points no longer have a limit of their own, so a character
             could spend far more on Metamagic in a day, at the price of casting
             fewer spells.
+          </li>
+          <li>
+            Next to spell slots, any points system lets a character cast more of
+            their strongest spells and fewer small ones. The once per long rest
+            limit holds that back only from 6th level.
           </li>
         </ul>
       </section>
@@ -137,11 +191,12 @@ export function Explainer() {
         </p>
       </section>
 
-      <section className="new-sheet">
+      <section>
         <h2>Without the feat: the standard exchange</h2>
         <p>
-          A spell point sorcerer without this feat keeps two pools and trades
-          between them at the Font of Magic rates.
+          A sorcerer using the Spell Points variant without this feat keeps two
+          pools, spell points and sorcery points, and trades between them at the
+          Font of Magic rates.
         </p>
         <div className="exchange">
           <div>

@@ -44,7 +44,40 @@ test('the explainer takes its tables from the rules', () => {
       .getAllByRole('row')
       .slice(1)
       .map((row) => [...row.children].map((cell) => cell.textContent).join(' '))
-  expect(table('Points by sorcerer level')).toEqual([
+  expect(table('Wellspring by sorcerer level')).toEqual([
+    '1 4 1st',
+    '2 8 1st',
+    '3 17 2nd',
+    '4 21 2nd',
+    '5 32 3rd',
+    '6 38 3rd',
+    '7 45 4th',
+    '8 52 4th',
+    '9 66 5th',
+    '10 74 5th',
+    '11 84 6th',
+    '12 85 6th',
+    '13 96 7th',
+    '14 97 7th',
+    '15 109 8th',
+    '16 110 8th',
+    '17 124 9th',
+    '18 132 9th',
+    '19 142 9th',
+    '20 153 9th',
+  ])
+  expect(table('Cost to cast')).toEqual([
+    '1st 2',
+    '2nd 3',
+    '3rd 5',
+    '4th 6',
+    '5th 7',
+    '6th 9',
+    '7th 10',
+    '8th 11',
+    '9th 13',
+  ])
+  expect(table('Where the number comes from')).toEqual([
     '3 14 3 17',
     '5 27 5 32',
     '10 64 10 74',
@@ -82,9 +115,23 @@ test('the explainer stands on its own', () => {
   expect(document.title).toBe('Sorcerous Wellspring')
   const text = screen.getByRole('main').textContent
   expect(text).toContain('Requires your DM’s approval')
-  for (const rule of ['One Wellspring', 'Casting', 'Sorcery', 'Rests']) {
+  for (const rule of [
+    'One Wellspring',
+    'Casting',
+    'Metamagic and sorcery',
+    'Font of Magic',
+    'Rests',
+  ]) {
     screen.getByText(`${rule}.`)
   }
+  expect(text).toContain('This feat replaces your Font of Magic feature')
+  expect(text).not.toContain('at a table using the Spell Points variant')
+  screen.getByRole('heading', { name: 'For the DM: playing with the feat' })
+  // A worked example, at sorcerer level 5.
+  expect(text).toContain('starts the day with 32 points')
+  expect(text).toContain('leaves 27')
+  expect(text).toContain('leaves 25')
+  expect(text).toContain('back up to 27')
   expect(text).toContain('Unofficial fan content')
 })
 
