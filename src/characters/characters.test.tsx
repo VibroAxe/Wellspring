@@ -40,6 +40,12 @@ test('the first visit leads straight to creating a character', () => {
   render(<App />)
   screen.getByRole('heading', { name: 'New character' })
   expect(screen.queryByRole('button', { name: 'Cancel' })).toBeNull()
+  const mode = screen.getByLabelText<HTMLSelectElement>('Mode')
+  expect(mode.value).toBe('wellspring')
+  expect([...mode.options].map((option) => option.text)).toEqual([
+    'Wellspring mode',
+    'Standard mode',
+  ])
   expect(
     screen.getByRole('link', { name: /What is the difference/ }),
   ).toHaveProperty('hash', '#/explainer')

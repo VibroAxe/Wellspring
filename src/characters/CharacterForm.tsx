@@ -25,7 +25,7 @@ export function CharacterForm(props: CharacterFormProps) {
   const [sheetLink, setSheetLink] = useState(character?.sheetLink ?? '')
   const [embedSheet, setEmbedSheet] = useState(character?.embedSheet ?? false)
   const [level, setLevel] = useState(state.sorcererLevel)
-  const [mode, setMode] = useState(state.mode)
+  const [mode, setMode] = useState(character ? state.mode : 'wellspring')
   const [spellBonus, setSpellBonus] = useState(
     bonusText(state.maximumBonus.spellPoints),
   )
