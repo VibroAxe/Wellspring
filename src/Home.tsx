@@ -16,6 +16,11 @@ import { load, RECORD_KEY, save } from './characters/storage'
 import { UnreadableCharacters } from './characters/UnreadableCharacters'
 import { applyLook, DEFAULT_LOOK } from './look'
 import { LookSettings } from './LookSettings'
+import {
+  checkForNewVersion,
+  forgetCheck,
+  hasCheckedForNewVersion,
+} from './newVersion'
 import { Tracker } from './Tracker'
 import { Upwelling } from './Upwelling'
 import { useLightning } from './useLightning'
@@ -40,6 +45,11 @@ export function Home() {
   // Before the browser draws, so that a switch does not flash the old colours.
   useLayoutEffect(() => applyLook({ theme, appearance }), [theme, appearance])
 
+  useEffect(() => {
+    if (loaded.ok) forgetCheck()
+    else if (!hasCheckedForNewVersion()) checkForNewVersion()
+  }, [loaded])
+
   function change(roster: Roster) {
     setLoaded({ ok: true, roster })
     setSaveFailed(!save(roster))
@@ -57,7 +67,14 @@ export function Home() {
         <Characters roster={loaded.roster} onChange={change} />
       ) : (
         <Page>
-          <UnreadableCharacters onReload={() => setLoaded(load())} />
+          {hasCheckedForNewVersion() ? (
+            <UnreadableCharacters
+              newer={loaded.newer}
+              onReload={() => setLoaded(load())}
+            />
+          ) : (
+            <p role="status">Checking for a new version of Wellspring.</p>
+          )}
         </Page>
       )}
     </>

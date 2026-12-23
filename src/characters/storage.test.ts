@@ -99,7 +99,7 @@ describe('an unreadable record', () => {
   test.each<[string, string]>([
     ['is not JSON', '{"version":2,'],
     ['is not an object', 'null'],
-    ['has an unknown version', altered((r) => (r.version = 3))],
+    ['has an unknown version', altered((r) => (r.version = 0))],
     ['has no characters', '{"version":2,"activeId":null}'],
     ['has no such active character', altered((r) => (r.activeId = 99))],
     ['repeats an id', altered((r) => (r.characters[0].id = 2))],
@@ -155,8 +155,13 @@ describe('an unreadable record', () => {
     ],
   ])('is reported, not changed, when it %s', (_why, record) => {
     localStorage.setItem(RECORD_KEY, record)
-    expect(load()).toEqual({ ok: false })
+    expect(load()).toEqual({ ok: false, newer: false })
     expect(localStorage.getItem(RECORD_KEY)).toBe(record)
+  })
+
+  test('is told apart when a newer version of the app saved it', () => {
+    localStorage.setItem(RECORD_KEY, '{"version":3,"anything":true}')
+    expect(load()).toEqual({ ok: false, newer: true })
   })
 
   test('is copied before starting fresh, without replacing earlier copies', () => {

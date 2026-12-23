@@ -17,9 +17,13 @@ import {
   startAtLevel,
   tap,
 } from '../testApp'
+import { reloadPage } from '../newVersion'
 import { RECORD_KEY } from './storage'
 
-beforeEach(() => localStorage.clear())
+beforeEach(() => {
+  localStorage.clear()
+  sessionStorage.clear()
+})
 afterEach(() => {
   cleanup()
   vi.restoreAllMocks()
@@ -153,9 +157,37 @@ test('deleting asks first, then moves to the next character', () => {
   screen.getByRole('heading', { name: 'New character' })
 })
 
-test('unreadable characters are only wiped after a yes', () => {
-  localStorage.setItem(RECORD_KEY, 'broken')
+/** Opens the app as the page does, reloading once if it asks to. */
+function openUnreadable(record: string) {
+  const reload = vi.spyOn(reloadPage, 'now').mockReturnValue()
+  localStorage.setItem(RECORD_KEY, record)
   render(<App />)
+  screen.getByText(/Checking for a new version/)
+  expect(reload).toHaveBeenCalledTimes(1)
+  reopen()
+  expect(reload).toHaveBeenCalledTimes(1)
+  return reload
+}
+
+test('characters from a newer version are never offered for wiping', () => {
+  const reload = openUnreadable('{"version":99}')
+  screen.getByRole('heading', { name: 'Wellspring needs to update' })
+  expect(screen.queryByRole('button', { name: /start fresh/ })).toBeNull()
+  tap('Check again')
+  expect(reload).toHaveBeenCalledTimes(2)
+  expect(localStorage.getItem(RECORD_KEY)).toBe('{"version":99}')
+})
+
+test('a later failure checks for a new version again', () => {
+  openUnreadable('broken')
+  tap('Yes, start fresh')
+  cleanup()
+  vi.restoreAllMocks()
+  openUnreadable('broken again')
+})
+
+test('unreadable characters are only wiped after a yes', () => {
+  openUnreadable('broken')
   screen.getByRole('heading', { name: 'Your characters could not be read' })
   tap('No, leave them')
   screen.getByText(/Nothing has been changed/)

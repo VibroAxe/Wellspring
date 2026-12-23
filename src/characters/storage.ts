@@ -25,7 +25,10 @@ const COPY_KEY = 'wellspring-unreadable-'
 // 2: each character has a look.
 const VERSION = 2
 
-export type Loaded = { ok: true; roster: Roster } | { ok: false }
+export type Loaded =
+  | { ok: true; roster: Roster }
+  /** Newer: saved by a later version of the app, so probably not damaged. */
+  | { ok: false; newer: boolean }
 
 /** Reads the saved characters. Never changes what is stored. */
 export function load(): Loaded {
@@ -51,10 +54,13 @@ export function load(): Loaded {
       }))
       return { ok: true, roster: { characters, activeId } }
     }
+    if (isObject(record) && isWholeNumber(record.version, VERSION + 1)) {
+      return { ok: false, newer: true }
+    }
   } catch {
     // Not JSON.
   }
-  return { ok: false }
+  return { ok: false, newer: false }
 }
 
 /** Returns whether the characters were saved. */
