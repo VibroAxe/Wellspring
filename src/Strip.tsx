@@ -1,14 +1,16 @@
 import { ActionButton, type ActionProps } from './ActionButton'
 import { ORDINALS } from './ordinals'
 import {
+  type Action,
   castableSpellLevels,
+  innateSorceryCost,
   isHighLevelCastUsed,
   overMaximum,
   sorceryPointMaximum,
   spellPointMaximum,
   wellspringMaximum,
 } from './rules/rules'
-import { CAST_COST } from './rules/tables'
+import { CAST_COST, INNATE_SORCERY_USES } from './rules/tables'
 
 const QUICK_SPENDS = [1, 2, 3]
 
@@ -80,21 +82,17 @@ export function Strip(props: StripProps) {
         </svg>
       </button>
 
-      {canSpend && (
-        <div className="spends">
-          <span>Spend</span>
-          {QUICK_SPENDS.map((points) => (
-            <ActionButton
-              key={points}
-              {...actionProps}
-              action={{ type: 'spend', points }}
-              label={`Spend ${points}`}
-            >
-              {points}
-            </ActionButton>
-          ))}
-        </div>
-      )}
+      <div className="resources">
+        {canSpend && (
+          <QuickAmounts
+            {...actionProps}
+            name="Spend"
+            amounts={QUICK_SPENDS}
+            actionFor={(points) => ({ type: 'spend', points })}
+          />
+        )}
+        <InnateSorcery {...actionProps} />
+      </div>
 
       <div className="casts" role="group" aria-label="Cast">
         {castableSpellLevels(character.sorcererLevel).map((spellLevel) => {
@@ -116,6 +114,63 @@ export function Strip(props: StripProps) {
         })}
       </div>
     </header>
+  )
+}
+
+interface QuickAmountsProps extends ActionProps {
+  name: string
+  amounts: readonly number[]
+  actionFor: (amount: number) => Action
+}
+
+/** A resource's one-tap amounts, such as "Spend 1 2 3". */
+function QuickAmounts(props: QuickAmountsProps) {
+  const { name, amounts, actionFor, ...actionProps } = props
+  return (
+    <div className="amounts">
+      <span>{name}</span>
+      {amounts.map((amount) => (
+        <ActionButton
+          key={amount}
+          {...actionProps}
+          action={actionFor(amount)}
+          label={`${name} ${amount}`}
+        >
+          {amount}
+        </ActionButton>
+      ))}
+    </div>
+  )
+}
+
+/** The count and the button in one: a dot for each use, then what it costs. */
+function InnateSorcery(actionProps: ActionProps) {
+  const { innateSorceryUses: left } = actionProps.character
+  const cost = innateSorceryCost(actionProps.character)
+  const status =
+    cost === null
+      ? 'used'
+      : cost > 0
+        ? `${cost} points`
+        : `${left} of ${INNATE_SORCERY_USES} left`
+  return (
+    <ActionButton
+      {...actionProps}
+      action={{ type: 'use-innate-sorcery' }}
+      label={`Use Innate Sorcery (${status})`}
+      className={cost === null ? 'innate used' : 'innate'}
+    >
+      <b>Innate</b>
+      {cost === 0 ? (
+        <span className="uses">
+          {Array.from({ length: INNATE_SORCERY_USES }, (_, use) => (
+            <i key={use} className={use < left ? 'left' : undefined} />
+          ))}
+        </span>
+      ) : (
+        <small>{status}</small>
+      )}
+    </ActionButton>
   )
 }
 

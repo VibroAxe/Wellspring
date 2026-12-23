@@ -248,9 +248,52 @@ button.used {
   color: var(--accent);
 }
 
-.spends {
-  display: grid;
+.resources {
+  display: flex;
+  flex-wrap: wrap;
   grid-column: 1 / -1;
+  gap: var(--gap);
+}
+
+.innate {
+  display: grid;
+  flex: 1 0 5.5rem;
+  gap: 3px;
+  place-content: center;
+  place-items: center;
+  padding: 2px 8px;
+  border-color: var(--sorcery);
+  line-height: 1.1;
+}
+
+.innate:disabled {
+  border-color: var(--line);
+}
+
+.innate small {
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
+
+.uses {
+  display: flex;
+  gap: 6px;
+}
+
+.uses i {
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--sorcery);
+  border-radius: 50%;
+}
+
+.uses .left {
+  background: var(--sorcery);
+}
+
+.amounts {
+  display: grid;
+  flex: 3 0 13rem;
   grid-template-columns: auto repeat(3, 1fr);
   gap: var(--gap);
   align-items: center;
@@ -258,7 +301,7 @@ button.used {
   font-size: 0.9rem;
 }
 
-.spends button {
+.amounts button {
   font-size: 1rem;
 }
 
@@ -803,15 +846,24 @@ dialog > * + * {
 }
 
 /* Wide windows, such as an unfolded phone: fewer, longer rows. */
-@media (min-width: 640px) {
+@media (min-width: 700px) {
   .strip {
     grid-template-columns: 1fr auto var(--tap) var(--tap);
   }
 
-  .spends {
-    grid-column: 2;
-    grid-row: 1;
-    grid-template-columns: auto repeat(3, 60px);
+  .resources {
+    flex-wrap: nowrap;
+    grid-area: 1 / 2;
+  }
+
+  .amounts {
+    flex: none;
+    grid-template-columns: auto repeat(3, 48px);
+  }
+
+  .innate {
+    flex: none;
+    width: 5.5rem;
   }
 
   .pools {
@@ -834,7 +886,7 @@ dialog > * + * {
 /* Short windows, such as split-screen: an open drawer needs the room, so the
    strip keeps only its top row until the drawer closes. */
 @media (max-height: 480px) {
-  .drawer-open .spends,
+  .drawer-open .resources,
   .drawer-open .casts {
     display: none;
   }

@@ -106,7 +106,7 @@ A browser-only tracker, hosted on GitHub Pages, in which the player sets up a so
 - **Adjust bounds.** Current values never go below zero. Sorcery points and the Wellspring never go above their maximum. Standard mode spell points may go above their maximum.
 - **History.** Each character keeps a capped stack of previous play states with a label per action. Undo pops it; the log reads the labels. It is saved with the character so that a tab reload mid-session does not lose it.
 - **Persistence.** One versioned record in local storage holds the characters and the active character's id. Loading validates the record and migrates older versions.
-- **Interface.** React components render from the active character and dispatch actions. The strip is always visible; the drawer holds rests, fund and burn, adjust, Innate Sorcery, the log, character switching and settings.
+- **Interface.** React components render from the active character and dispatch actions. The strip is always visible and holds the pools, spend, Innate Sorcery and cast buttons; the drawer holds rests, fund and burn, adjust, the log, character switching and settings.
 - **Routing.** Hash-based, with the tracker as the default view and the explainer at its own hash address.
 - **Offline.** A web app manifest and a service worker that caches the built assets.
 - **Delivery.** Vite build with the base path set to the repository name; a GitHub Actions workflow runs the tests, builds and publishes to GitHub Pages on each push to main.

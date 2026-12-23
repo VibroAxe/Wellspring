@@ -41,7 +41,7 @@ export function Tracker(props: TrackerProps) {
   const onAction = (action: Action) => {
     props.onAction(action)
     // Under an embedded sheet there is no sky to strike from.
-    if (!sheetShown) strikeFor(action)
+    if (!sheetShown) strikeFor(action, state)
   }
 
   const openSheet = sheetLink !== '' && (

@@ -33,7 +33,7 @@ export function describeAction(
     case 'restore-high-level-cast':
       return `Restore ${ORDINALS[action.spellLevel]}`
     case 'use-innate-sorcery':
-      return 'Use Innate Sorcery'
+      return withChange('Use Innate Sorcery')
     case 'restore-innate-sorcery':
       return 'Restore Innate Sorcery'
     case 'short-rest':

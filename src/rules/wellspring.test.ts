@@ -252,3 +252,14 @@ describe('changing mode', () => {
     )
   })
 })
+
+test('Innate Sorcery costs 2 Wellspring points once both uses are gone', () => {
+  const noneLeft = { ...fresh(7), innateSorceryUses: 0 }
+  expect(apply(noneLeft, { type: 'use-innate-sorcery' })).toEqual({
+    ...noneLeft,
+    wellspring: noneLeft.wellspring - 2,
+  })
+  expect(
+    transition({ ...noneLeft, wellspring: 1 }, { type: 'use-innate-sorcery' }),
+  ).toEqual({ ok: false, refusal: 'not-enough-wellspring-points' })
+})

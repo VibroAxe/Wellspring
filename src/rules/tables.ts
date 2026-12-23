@@ -12,6 +12,9 @@ export const HIGH_LEVELS = [6, 7, 8, 9] as const
 export type HighLevel = (typeof HIGH_LEVELS)[number]
 
 export const INNATE_SORCERY_USES = 2
+/** What another activation costs once the uses are gone, and from when. */
+export const INNATE_SORCERY_COST = 2
+export const INNATE_SORCERY_COST_SORCERER_LEVEL = 7
 
 export const SORCERY_POINTS_SORCERER_LEVEL = 2
 

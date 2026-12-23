@@ -157,17 +157,35 @@ test.each(['standard', 'wellspring'])(
   },
 )
 
-test('counts Innate Sorcery uses', () => {
+test('the strip counts Innate Sorcery uses', () => {
   startAtLevel(1)
-  expect(pool('Innate Sorcery')).toBe('2 / 2')
-  expect(button('Restore Innate Sorcery').disabled).toBe(true)
-  tap('Use Innate Sorcery')
-  tap('Use Innate Sorcery')
-  expect(pool('Innate Sorcery')).toBe('0 / 2')
-  expect(button('Use Innate Sorcery').disabled).toBe(true)
+  expect(screen.queryByRole('button', { name: /^Restore/ })).toBeNull()
+  tap('Use Innate Sorcery (2 of 2 left)')
+  tap('Use Innate Sorcery (1 of 2 left)')
+  expect(button('Use Innate Sorcery (used)').disabled).toBe(true)
   tap('Restore Innate Sorcery')
-  expect(pool('Innate Sorcery')).toBe('1 / 2')
+  expect(button('Use Innate Sorcery (1 of 2 left)').disabled).toBe(false)
 })
+
+test.each([
+  ['standard', 'Sorcery points', '5 / 7', '7 / 7'],
+  ['wellspring', 'Wellspring', '43 / 45', '45 / 45'],
+])(
+  'from level 7 Innate Sorcery can be paid for in %s mode',
+  (mode, name, paid, full) => {
+    startAtLevel(7, mode)
+    tap('Use Innate Sorcery (2 of 2 left)')
+    tap('Use Innate Sorcery (1 of 2 left)')
+    expect(pool(name)).toBe(full)
+    expect(bolt()).toBeUndefined()
+    tap('Use Innate Sorcery (2 points)')
+    expect(pool(name)).toBe(paid)
+    expect(bolt()).toBeDefined()
+    screen.getByText(/^Use Innate Sorcery: −2/)
+    tap('Undo')
+    expect(pool(name)).toBe(full)
+  },
+)
 
 test('Wellspring mode has one pool with quick spends and no conversion', () => {
   startAtLevel(5, 'wellspring')
@@ -243,7 +261,7 @@ test('lightning strikes for each cast and each use of sorcery points', () => {
 test('no lightning for anything else', () => {
   startAtLevel(17)
   tap('Add 1 spell point')
-  tap('Use Innate Sorcery')
+  tap('Use Innate Sorcery (2 of 2 left)')
   tap('Long rest')
   tap('Undo')
   expect(bolt()).toBeUndefined()

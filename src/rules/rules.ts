@@ -6,6 +6,8 @@ import {
   type FundLevel,
   HIGH_LEVELS,
   type HighLevel,
+  INNATE_SORCERY_COST,
+  INNATE_SORCERY_COST_SORCERER_LEVEL,
   INNATE_SORCERY_USES,
   MAX_SORCERER_LEVEL,
   SHORT_REST_SORCERER_LEVEL,
@@ -126,6 +128,15 @@ export function fundableSpellLevels(sorcererLevel: number): FundLevel[] {
   )
 }
 
+/** The sorcery points the next Innate Sorcery costs: none while a use is left,
+    and null when it cannot be activated at all. */
+export function innateSorceryCost(character: Character): number | null {
+  if (character.innateSorceryUses > 0) return 0
+  return character.sorcererLevel >= INNATE_SORCERY_COST_SORCERER_LEVEL
+    ? INNATE_SORCERY_COST
+    : null
+}
+
 /** The points a short rest returns: none before it is available. */
 export function shortRestRecovery(sorcererLevel: number): number {
   return sorcererLevel >= SHORT_REST_SORCERER_LEVEL
@@ -230,9 +241,9 @@ export function transition(character: Character, action: Action): Result {
     case 'restore-high-level-cast':
       return restoreHighLevelCast(character, action.spellLevel)
     case 'use-innate-sorcery':
-      return changeInnateSorceryUses(character, -1)
+      return activateInnateSorcery(character)
     case 'restore-innate-sorcery':
-      return changeInnateSorceryUses(character, 1)
+      return restoreInnateSorcery(character)
     case 'short-rest':
       return shortRest(character)
     case 'long-rest':
@@ -348,9 +359,16 @@ function restoreHighLevelCast(
   })
 }
 
-function changeInnateSorceryUses(character: Character, by: 1 | -1): Result {
-  const innateSorceryUses = character.innateSorceryUses + by
-  if (innateSorceryUses < 0) return refuse('no-innate-sorcery-uses')
+function activateInnateSorcery(character: Character): Result {
+  const cost = innateSorceryCost(character)
+  if (cost === null) return refuse('no-innate-sorcery-uses')
+  if (cost > 0) return spend(character, cost)
+  const innateSorceryUses = character.innateSorceryUses - 1
+  return allow({ ...character, innateSorceryUses })
+}
+
+function restoreInnateSorcery(character: Character): Result {
+  const innateSorceryUses = character.innateSorceryUses + 1
   if (innateSorceryUses > INNATE_SORCERY_USES) {
     return refuse('all-innate-sorcery-uses-left')
   }

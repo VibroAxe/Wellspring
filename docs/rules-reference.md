@@ -112,4 +112,4 @@ A level up can happen mid-session, even mid-fight, with DM approval, so it is no
 
 ## Innate Sorcery
 
-Two uses per long rest, tracked as a simple counter. The app does not model its effects.
+Two uses per long rest, tracked as a simple counter. From sorcerer level 7, once both are gone, it can be activated again for 2 sorcery points each time (2 Wellspring points in Wellspring mode); the count stays at zero. The app does not model its effects. Cost and level confirmed by James.

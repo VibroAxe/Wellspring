@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'vitest'
 import {
+  innateSorceryCost,
   burnOutcome,
   castableSpellLevels,
   fundableSpellLevels,
@@ -481,6 +482,42 @@ describe('Innate Sorcery uses', () => {
     expect(refusal(newCharacter(1), { type: 'restore-innate-sorcery' })).toBe(
       'all-innate-sorcery-uses-left',
     )
+  })
+
+  describe('once both are gone', () => {
+    const noneLeft = (level: number) => ({
+      ...newCharacter(level),
+      innateSorceryUses: 0,
+    })
+
+    test('costs 2 sorcery points from sorcerer level 7', () => {
+      expect(innateSorceryCost(noneLeft(7))).toBe(2)
+      expect(apply(noneLeft(7), { type: 'use-innate-sorcery' })).toEqual({
+        ...noneLeft(7),
+        sorceryPoints: 5,
+      })
+    })
+
+    test('is refused below sorcerer level 7', () => {
+      expect(innateSorceryCost(noneLeft(6))).toBeNull()
+      expect(refusal(noneLeft(6), { type: 'use-innate-sorcery' })).toBe(
+        'no-innate-sorcery-uses',
+      )
+    })
+
+    test('is refused without the sorcery points, whatever the spell points', () => {
+      const poor = { ...noneLeft(7), sorceryPoints: 1 }
+      expect(refusal(poor, { type: 'use-innate-sorcery' })).toBe(
+        'not-enough-sorcery-points',
+      )
+    })
+  })
+
+  test('costs nothing while a use is left', () => {
+    expect(innateSorceryCost(newCharacter(20))).toBe(0)
+    expect(
+      apply(newCharacter(20), { type: 'use-innate-sorcery' }).sorceryPoints,
+    ).toBe(20)
   })
 
   test('a level up leaves them as they are', () => {

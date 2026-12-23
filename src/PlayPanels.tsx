@@ -36,6 +36,7 @@ export function PlayPanels({ history, ...actionProps }: PlayPanelsProps) {
   const { sorcererLevel, shortRestUsed } = character
   const recovery = shortRestRecovery(sorcererLevel)
   const over = overMaximum(character)
+  const innateSorceryUsed = character.innateSorceryUses < INNATE_SORCERY_USES
 
   return (
     <>
@@ -62,29 +63,6 @@ export function PlayPanels({ history, ...actionProps }: PlayPanelsProps) {
         )}
       </section>
 
-      <section>
-        <h3>Innate Sorcery</h3>
-        <div role="group" aria-label="Innate Sorcery" className="counter">
-          <ActionButton
-            {...actionProps}
-            action={{ type: 'use-innate-sorcery' }}
-            label="Use Innate Sorcery"
-          >
-            Use
-          </ActionButton>
-          <output>
-            {character.innateSorceryUses} / {INNATE_SORCERY_USES}
-          </output>
-          <ActionButton
-            {...actionProps}
-            action={{ type: 'restore-innate-sorcery' }}
-            label="Restore Innate Sorcery"
-          >
-            Restore
-          </ActionButton>
-        </div>
-      </section>
-
       {character.mode === 'standard' &&
         sorcererLevel >= SORCERY_POINTS_SORCERER_LEVEL && (
           <Conversion {...actionProps} character={character} />
@@ -107,7 +85,7 @@ export function PlayPanels({ history, ...actionProps }: PlayPanelsProps) {
             )}
           </>
         )}
-        {character.usedHighLevelCasts.length > 0 && (
+        {(character.usedHighLevelCasts.length > 0 || innateSorceryUsed) && (
           <div className="buttons">
             {HIGH_LEVELS.filter((level) =>
               isHighLevelCastUsed(character, level),
@@ -120,6 +98,14 @@ export function PlayPanels({ history, ...actionProps }: PlayPanelsProps) {
                 Restore {ORDINALS[spellLevel]}
               </ActionButton>
             ))}
+            {innateSorceryUsed && (
+              <ActionButton
+                {...actionProps}
+                action={{ type: 'restore-innate-sorcery' }}
+              >
+                Restore Innate Sorcery
+              </ActionButton>
+            )}
           </div>
         )}
       </section>

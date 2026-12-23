@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { type Bolt, strikes } from './lightning'
-import type { Action } from './rules/rules'
+import { type Action, type Character, innateSorceryCost } from './rules/rules'
 
 /** One bolt, or several in quick succession. */
 export interface Storm {
@@ -19,13 +19,15 @@ const LEAST_ROOM_PX = 40
 let struckOnLoad = false
 
 /** The spell level an action strikes like, or null if it does not strike. */
-function levelOf(action: Action): number | null {
+function levelOf(action: Action, character: Character): number | null {
   switch (action.type) {
     case 'cast':
     case 'fund':
       return action.spellLevel
     case 'spend':
       return action.points
+    case 'use-innate-sorcery':
+      return innateSorceryCost(character) || null
     default:
       return null
   }
@@ -62,8 +64,8 @@ export function useLightning() {
     return () => window.clearTimeout(timer)
   }, [storm])
 
-  function strikeFor(action: Action) {
-    const level = levelOf(action)
+  function strikeFor(action: Action, before: Character) {
+    const level = levelOf(action, before)
     if (level !== null) strikeLike(level)
   }
 

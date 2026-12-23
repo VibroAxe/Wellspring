@@ -83,7 +83,7 @@ The recovery of points equal to half the sorcerer level (rounded down), once per
 _Avoid_: partial reset, Sorcerous Restoration (name the feature only when explaining the rule)
 
 **Innate Sorcery use**:
-One of the two uses per long rest of the sorcerer's Innate Sorcery feature, tracked as a counter.
+One of the two uses per long rest of the sorcerer's Innate Sorcery feature, tracked as a counter. Once both are gone, a sorcerer of level 7 or above can pay sorcery points to activate it again, which is not a use.
 _Avoid_: rage, charges
 
 ### App
@@ -101,7 +101,7 @@ The character's level in the sorcerer class, 1 to 20, which sizes every pool; ne
 _Avoid_: character level, level (unqualified)
 
 **Strip**:
-The slim, always-visible bar holding the pool numbers, spend buttons, cast buttons, undo and the menu button.
+The slim, always-visible bar holding the pool numbers, spend buttons, Innate Sorcery uses, cast buttons, undo and the menu button.
 _Avoid_: header, toolbar, bar
 
 **Drawer**:
