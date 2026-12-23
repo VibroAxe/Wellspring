@@ -1,12 +1,13 @@
-import { type ReactNode, useState } from 'react'
+import { Fragment, type ReactNode, useState } from 'react'
 import { ConfirmDialog } from './ConfirmDialog'
 import {
   type Action,
   burnOutcome,
-  type Character,
   castableSpellLevels,
+  type Character,
   fundableSpellLevels,
   isHighLevelCastUsed,
+  type Mode,
   newCharacter,
   overMaximum,
   type Pool,
@@ -14,7 +15,9 @@ import {
   shortRestRecovery,
   sorceryPointMaximum,
   spellPointMaximum,
+  type StandardCharacter,
   transition,
+  wellspringMaximum,
 } from './rules/rules'
 import { ORDINALS } from './ordinals'
 import {
@@ -28,6 +31,7 @@ import { EXPLAINER_HASH } from './useView'
 const REASONS: Record<Refusal, string> = {
   'spell-level-not-castable': 'Your sorcerer level is too low',
   'not-enough-spell-points': 'Not enough spell points',
+  'not-enough-wellspring-points': 'Not enough points in the Wellspring',
   'spell-level-not-fundable': 'Your sorcerer level is too low',
   'not-enough-sorcery-points': 'Not enough sorcery points',
   'no-sorcery-points-yet': 'Sorcery points start at sorcerer level 2',
@@ -40,23 +44,32 @@ const REASONS: Record<Refusal, string> = {
   'below-zero': 'Already at zero',
   'above-maximum': 'Already at the maximum',
   'invalid-sorcerer-level': 'Sorcerer level must be from 1 to 20',
+  'not-in-this-mode': 'Not available in this mode',
+  'already-in-this-mode': 'Already in this mode',
 }
+
+const MODES: Record<Mode, string> = {
+  standard: 'Standard mode',
+  wellspring: 'Wellspring mode',
+}
+
+const QUICK_SPENDS = [1, 2, 3]
 
 const LEVELS = Array.from({ length: MAX_SORCERER_LEVEL }, (_, i) => i + 1)
 
 export function Tracker() {
-  const [character, setCharacter] = useState(() => newCharacter(1))
+  const [character, setCharacter] = useState<Character>(() => newCharacter(1))
   const { sorcererLevel } = character
-
   const [burnToConfirm, setBurnToConfirm] = useState<SpellLevel | null>(null)
+  const [modeToConfirm, setModeToConfirm] = useState<Mode | null>(null)
 
   function perform(action: Action) {
     const result = transition(character, action)
     if (result.ok) setCharacter(result.character)
   }
 
-  function requestBurn(spellLevel: SpellLevel) {
-    const { lost, usesHighLevelCast } = burnOutcome(character, spellLevel)
+  function requestBurn(burner: StandardCharacter, spellLevel: SpellLevel) {
+    const { lost, usesHighLevelCast } = burnOutcome(burner, spellLevel)
     if (lost > 0 || usesHighLevelCast) setBurnToConfirm(spellLevel)
     else perform({ type: 'burn', spellLevel })
   }
@@ -84,8 +97,13 @@ export function Tracker() {
     )
   }
 
-  function poolGroup(pool: Pool, name: string, maximum: number) {
-    const point = name.toLowerCase().replace(/s$/, '')
+  function poolGroup(
+    pool: Pool,
+    name: string,
+    point: string,
+    current: number,
+    maximum: number,
+  ) {
     return (
       <div role="group" aria-label={name}>
         <h2>{name}</h2>
@@ -93,7 +111,7 @@ export function Tracker() {
           label: `Remove 1 ${point}`,
         })}{' '}
         <output>
-          {character[pool]} / {maximum}
+          {current} / {maximum}
         </output>{' '}
         {actionButton({ type: 'adjust', pool, by: 1 }, '+', {
           label: `Add 1 ${point}`,
@@ -123,19 +141,80 @@ export function Tracker() {
             <option key={level}>{level}</option>
           ))}
         </select>
+      </label>{' '}
+      <label>
+        Mode{' '}
+        <select
+          value={character.mode}
+          onChange={(event) => setModeToConfirm(event.target.value as Mode)}
+        >
+          {Object.entries(MODES).map(([mode, name]) => (
+            <option key={mode} value={mode}>
+              {name}
+            </option>
+          ))}
+        </select>
       </label>
-
-      {poolGroup(
-        'spellPoints',
-        'Spell points',
-        spellPointMaximum(sorcererLevel),
+      {modeToConfirm && (
+        <ConfirmDialog
+          title={`Switch to ${MODES[modeToConfirm]}?`}
+          confirmLabel="Switch mode"
+          onCancel={() => setModeToConfirm(null)}
+          onConfirm={() => {
+            perform({ type: 'set-mode', mode: modeToConfirm })
+            setModeToConfirm(null)
+          }}
+        >
+          <p>
+            This resets your character as a long rest would: every point and
+            every use comes back.
+          </p>
+          {modeToConfirm === 'wellspring' && (
+            <p>Wellspring mode is homebrew and needs your DM’s approval.</p>
+          )}
+        </ConfirmDialog>
       )}
+      {character.mode === 'wellspring' && (
+        <>
+          {poolGroup(
+            'wellspring',
+            'Wellspring',
+            'Wellspring point',
+            character.wellspring,
+            wellspringMaximum(sorcererLevel),
+          )}
+          <p>
+            {QUICK_SPENDS.map((points) => (
+              <Fragment key={points}>
+                {actionButton(
+                  { type: 'spend', points },
+                  `Spend ${points}`,
+                )}{' '}
+              </Fragment>
+            ))}
+          </p>
+        </>
+      )}
+      {character.mode === 'standard' &&
+        poolGroup(
+          'spellPoints',
+          'Spell points',
+          'spell point',
+          character.spellPoints,
+          spellPointMaximum(sorcererLevel),
+        )}
       {overMaximum(character) > 0 && (
         <p>{overMaximum(character)} over-maximum, lost on a long rest</p>
       )}
-      {sorceryMaximum > 0 &&
-        poolGroup('sorceryPoints', 'Sorcery points', sorceryMaximum)}
-
+      {character.mode === 'standard' &&
+        sorceryMaximum > 0 &&
+        poolGroup(
+          'sorceryPoints',
+          'Sorcery points',
+          'sorcery point',
+          character.sorceryPoints,
+          sorceryMaximum,
+        )}
       <h2>Cast</h2>
       <ul>
         {castableSpellLevels(sorcererLevel).map((spellLevel) => {
@@ -156,8 +235,7 @@ export function Tracker() {
           )
         })}
       </ul>
-
-      {sorceryMaximum > 0 && (
+      {character.mode === 'standard' && sorceryMaximum > 0 && (
         <>
           <h2>Fund</h2>
           <ul>
@@ -181,7 +259,7 @@ export function Tracker() {
                   {actionButton(
                     { type: 'burn', spellLevel },
                     `Burn ${ORDINALS[spellLevel]} (${used ? 'used' : rate})`,
-                    { onTap: () => requestBurn(spellLevel) },
+                    { onTap: () => requestBurn(character, spellLevel) },
                   )}
                 </li>
               )
@@ -189,8 +267,7 @@ export function Tracker() {
           </ul>
         </>
       )}
-
-      {burnToConfirm && (
+      {character.mode === 'standard' && burnToConfirm && (
         <ConfirmDialog
           title={`Burn ${ORDINALS[burnToConfirm]} level?`}
           confirmLabel={`Burn ${ORDINALS[burnToConfirm]}`}
@@ -203,7 +280,6 @@ export function Tracker() {
           <BurnWarning character={character} spellLevel={burnToConfirm} />
         </ConfirmDialog>
       )}
-
       <div role="group" aria-label="Innate Sorcery">
         <h2>Innate Sorcery</h2>
         {actionButton({ type: 'use-innate-sorcery' }, 'Use', {
@@ -216,7 +292,6 @@ export function Tracker() {
           label: 'Restore Innate Sorcery',
         })}
       </div>
-
       <h2>Rest</h2>
       {recovery > 0 && (
         <p>
@@ -227,7 +302,6 @@ export function Tracker() {
         </p>
       )}
       <p>{actionButton({ type: 'long-rest' }, 'Long rest')}</p>
-
       <a href={EXPLAINER_HASH}>About the Sorcerous Wellspring feat</a>
     </main>
   )
@@ -240,7 +314,7 @@ function BurnWarning({
   character,
   spellLevel,
 }: {
-  character: Character
+  character: StandardCharacter
   spellLevel: SpellLevel
 }) {
   const { cost, gained, lost, usesHighLevelCast } = burnOutcome(

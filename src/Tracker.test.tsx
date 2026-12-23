@@ -169,3 +169,45 @@ test('counts Innate Sorcery uses', () => {
   tap('Restore Innate Sorcery')
   expect(pool('Innate Sorcery')).toBe('1 / 2')
 })
+
+const mode = () => screen.getByLabelText<HTMLSelectElement>('Mode')
+const chooseMode = (value: string) =>
+  fireEvent.change(mode(), { target: { value } })
+
+test('switching mode asks first, then resets the character', () => {
+  renderAtLevel(5)
+  tap('Cast 3rd (5)')
+  chooseMode('wellspring')
+  expect(screen.getByRole('dialog').textContent).toContain('long rest')
+  tap('Cancel')
+  expect(mode().value).toBe('standard')
+  expect(pool('Spell points')).toBe('22 / 27')
+
+  chooseMode('wellspring')
+  tap('Switch mode')
+  expect(mode().value).toBe('wellspring')
+  expect(pool('Wellspring')).toBe('32 / 32')
+
+  tap('Cast 1st (2)')
+  chooseMode('standard')
+  tap('Switch mode')
+  expect(pool('Spell points')).toBe('27 / 27')
+  expect(pool('Sorcery points')).toBe('5 / 5')
+})
+
+test('Wellspring mode has one pool with quick spends and no conversion', () => {
+  renderAtLevel(5)
+  chooseMode('wellspring')
+  tap('Switch mode')
+  expect(screen.queryByRole('group', { name: /points$/ })).toBeNull()
+  expect(screen.queryByRole('button', { name: /^(Fund|Burn)/ })).toBeNull()
+
+  tap('Cast 3rd (5)')
+  tap('Spend 1')
+  tap('Spend 2')
+  tap('Spend 3')
+  tap('Remove 1 Wellspring point')
+  expect(pool('Wellspring')).toBe('20 / 32')
+  tap('Short rest (2)')
+  expect(pool('Wellspring')).toBe('22 / 32')
+})

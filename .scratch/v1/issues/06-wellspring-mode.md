@@ -4,11 +4,11 @@
 
 **Blocked by:** 03, 04, 05
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] Wellspring maximum is correct for every sorcerer level, covered by tests
-- [ ] Casting spends from the Wellspring; high-level casts remain once per long rest
-- [ ] Quick spend buttons for 1, 2 and 3 points, plus adjust
-- [ ] No fund, burn or over-maximum in Wellspring mode
-- [ ] Short rest restores half the sorcerer level into the Wellspring, capped at its maximum, once per long rest
-- [ ] Switching mode in either direction confirms, then produces a fresh long-rested state
+- [x] Wellspring maximum is correct for every sorcerer level, covered by tests
+- [x] Casting spends from the Wellspring; high-level casts remain once per long rest
+- [x] Quick spend buttons for 1, 2 and 3 points, plus adjust
+- [x] No fund, burn or over-maximum in Wellspring mode
+- [x] Short rest restores half the sorcerer level into the Wellspring, capped at its maximum, once per long rest
+- [x] Switching mode in either direction confirms, then produces a fresh long-rested state

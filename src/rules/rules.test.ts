@@ -9,6 +9,7 @@ import {
   type Action,
   newCharacter,
   type Refusal,
+  type StandardCharacter,
   sorceryPointMaximum,
   spellPointMaximum,
   transition,
@@ -52,9 +53,11 @@ const COSTS = [
   [9, 13],
 ] as const
 
-function apply(character: Character, action: Action): Character {
+/** Applies an action that must be allowed and leave a Standard mode character. */
+function apply(character: Character, action: Action): StandardCharacter {
   const result = transition(character, action)
   if (!result.ok) throw new Error(`refused: ${result.refusal}`)
+  if (result.character.mode !== 'standard') throw new Error('changed mode')
   return result.character
 }
 
@@ -73,6 +76,7 @@ describe('sorcerer level sizes the pools', () => {
         [1, 2, 3, 4, 5, 6, 7, 8, 9].slice(0, highest),
       )
       expect(newCharacter(level)).toEqual({
+        mode: 'standard',
         sorcererLevel: level,
         spellPoints,
         sorceryPoints,
@@ -342,7 +346,7 @@ describe('burn', () => {
 })
 
 describe('adjust', () => {
-  const spent: Character = {
+  const spent: StandardCharacter = {
     ...newCharacter(5),
     spellPoints: 10,
     sorceryPoints: 3,
@@ -411,7 +415,7 @@ describe('short rest', () => {
   ])(
     'at sorcerer level %i restores %i sorcery points and nothing else',
     (level, recovered) => {
-      const spent: Character = {
+      const spent: StandardCharacter = {
         ...newCharacter(level),
         spellPoints: 0,
         sorceryPoints: 0,
@@ -432,7 +436,7 @@ describe('short rest', () => {
   })
 
   test('leaves over-maximum spell points and used high-level casts alone', () => {
-    const character: Character = {
+    const character: StandardCharacter = {
       ...newCharacter(11),
       spellPoints: 80,
       usedHighLevelCasts: [6],
