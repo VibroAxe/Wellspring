@@ -13,6 +13,8 @@ export type HighLevel = (typeof HIGH_LEVELS)[number]
 
 export const INNATE_SORCERY_USES = 2
 
+export const SORCERY_POINTS_SORCERER_LEVEL = 2
+
 export const SHORT_REST_SORCERER_LEVEL = 5
 
 export const MAX_SORCERER_LEVEL = 20

@@ -1,0 +1,179 @@
+import { act, cleanup, render, screen, within } from '@testing-library/react'
+import { afterEach, beforeEach, expect, test, vi } from 'vitest'
+import { App } from '../App'
+import {
+  button,
+  createCharacter,
+  field,
+  fill,
+  pool,
+  startAtLevel,
+  tap,
+} from '../testApp'
+import { RECORD_KEY } from './storage'
+
+beforeEach(() => localStorage.clear())
+afterEach(() => {
+  cleanup()
+  vi.restoreAllMocks()
+})
+
+const playing = () => screen.getByRole('heading', { level: 2, name: /level/ })
+const listed = () =>
+  within(screen.getByRole('list', { name: 'Characters' }))
+    .getAllByRole('listitem')
+    .map((item) => item.querySelector('strong')?.textContent)
+
+function reopen() {
+  cleanup()
+  render(<App />)
+}
+
+test('the first visit leads straight to creating a character', () => {
+  render(<App />)
+  screen.getByRole('heading', { name: 'New character' })
+  expect(screen.queryByRole('button', { name: 'Cancel' })).toBeNull()
+  expect(
+    screen.getByRole('link', { name: /What is the difference/ }),
+  ).toHaveProperty('hash', '#/explainer')
+  createCharacter('Vex', 5, 'wellspring')
+  expect(playing().textContent).toBe('Vex, level 5, Wellspring mode')
+  expect(pool('Wellspring')).toBe('32 / 32')
+})
+
+test('a character needs a name and a web address for its sheet link', () => {
+  render(<App />)
+  createCharacter('  ')
+  screen.getByText('Give your character a name.')
+  fill('Sheet link', 'javascript:alert(1)')
+  createCharacter('Vex')
+  screen.getByText('The sheet link must start with https:// or http://.')
+  fill('Sheet link', 'https://example.com/vex')
+  createCharacter('Vex')
+  expect(playing().textContent).toContain('Vex')
+})
+
+test('switching changes what the tracker shows', () => {
+  startAtLevel(5)
+  tap('Cast 1st (2)')
+  tap('New character')
+  createCharacter('Ash', 3)
+  expect(listed()).toEqual(['Vex', 'Ash'])
+  expect(pool('Spell points')).toBe('14 / 14')
+  tap('Play Vex')
+  expect(playing().textContent).toContain('Vex')
+  expect(pool('Spell points')).toBe('25 / 27')
+})
+
+test('characters and their points are still there after reopening', () => {
+  startAtLevel(5)
+  tap('Cast 3rd (5)')
+  tap('New character')
+  createCharacter('Ash', 3)
+  tap('Play Vex')
+  reopen()
+  expect(listed()).toEqual(['Vex', 'Ash'])
+  expect(playing().textContent).toContain('Vex')
+  expect(pool('Spell points')).toBe('22 / 27')
+})
+
+test('editing levels up without a rest and sets a maximum bonus', () => {
+  startAtLevel(4)
+  tap('Cast 2nd (3)')
+  tap('Edit Vex')
+  fill('Name', 'Vexa')
+  fill('Sorcerer level', '5')
+  fill('Spell point maximum bonus', '10')
+  tap('Save')
+  expect(playing().textContent).toContain('Vexa, level 5')
+  expect(pool('Spell points')).toBe('34 / 37')
+
+  tap('Edit Vexa')
+  expect(field('Spell point maximum bonus').value).toBe('10')
+  fill('Spell point maximum bonus', '')
+  tap('Save')
+  expect(pool('Spell points')).toBe('24 / 27')
+})
+
+test('cancelling an edit changes nothing', () => {
+  startAtLevel(4)
+  tap('Edit Vex')
+  fill('Sorcerer level', '5')
+  tap('Cancel')
+  expect(playing().textContent).toContain('level 4')
+})
+
+test('changing mode asks first, then resets the character', () => {
+  startAtLevel(5)
+  tap('Cast 3rd (5)')
+  tap('Edit Vex')
+  fill('Mode', 'wellspring')
+  tap('Save')
+  expect(screen.getByRole('dialog').textContent).toContain('long rest')
+  tap('Cancel')
+  tap('Cancel')
+  expect(pool('Spell points')).toBe('22 / 27')
+
+  tap('Edit Vex')
+  fill('Mode', 'wellspring')
+  tap('Save')
+  tap('Switch mode')
+  expect(pool('Wellspring')).toBe('32 / 32')
+})
+
+test('deleting asks first, then moves to the next character', () => {
+  startAtLevel(5)
+  tap('New character')
+  createCharacter('Ash', 3)
+  tap('Play Vex')
+  tap('Delete Vex')
+  tap('Cancel')
+  expect(listed()).toEqual(['Vex', 'Ash'])
+
+  tap('Delete Vex')
+  tap('Delete')
+  expect(listed()).toEqual(['Ash'])
+  expect(playing().textContent).toContain('Ash')
+
+  tap('Delete Ash')
+  tap('Delete')
+  screen.getByRole('heading', { name: 'New character' })
+})
+
+test('unreadable characters are only wiped after a yes', () => {
+  localStorage.setItem(RECORD_KEY, 'broken')
+  render(<App />)
+  screen.getByRole('heading', { name: 'Your characters could not be read' })
+  tap('No, leave them')
+  screen.getByText(/Nothing has been changed/)
+  expect(localStorage.getItem(RECORD_KEY)).toBe('broken')
+  expect(localStorage.length).toBe(1)
+
+  tap('Try again')
+  tap('Yes, start fresh')
+  screen.getByRole('heading', { name: 'New character' })
+  expect(localStorage.getItem(RECORD_KEY)).toBeNull()
+  expect(Object.values({ ...localStorage })).toEqual(['broken'])
+})
+
+test('says so when a change cannot be saved', () => {
+  startAtLevel(5)
+  vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+    throw new DOMException('full', 'QuotaExceededError')
+  })
+  tap('Cast 1st (2)')
+  expect(screen.getByRole('alert').textContent).toContain('could not be saved')
+  expect(button('Cast 1st (2)').disabled).toBe(false)
+})
+
+test('follows changes made in another tab', () => {
+  startAtLevel(5)
+  const elsewhere = localStorage
+    .getItem(RECORD_KEY)!
+    .replace('"spellPoints":27', '"spellPoints":9')
+  localStorage.setItem(RECORD_KEY, elsewhere)
+  act(() => {
+    window.dispatchEvent(new StorageEvent('storage', { key: RECORD_KEY }))
+  })
+  expect(pool('Spell points')).toBe('9 / 27')
+})

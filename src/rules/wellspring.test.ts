@@ -53,10 +53,11 @@ function refusal(character: Character, action: Action): Refusal | undefined {
 test.each(MAXIMUMS)(
   'at sorcerer level %i the Wellspring maximum is %i',
   (level, maximum) => {
-    expect(wellspringMaximum(level)).toBe(maximum)
+    expect(wellspringMaximum(fresh(level))).toBe(maximum)
     expect(fresh(level)).toEqual({
       mode: 'wellspring',
       sorcererLevel: level,
+      maximumBonus: { spellPoints: 0, sorceryPoints: 0 },
       wellspring: maximum,
       usedHighLevelCasts: [],
       shortRestUsed: false,

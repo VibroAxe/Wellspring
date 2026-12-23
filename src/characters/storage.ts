@@ -1,0 +1,137 @@
+import {
+  type Character,
+  sorceryPointMaximum,
+  wellspringMaximum,
+} from '../rules/rules'
+import {
+  HIGH_LEVELS,
+  INNATE_SORCERY_USES,
+  MAX_SORCERER_LEVEL,
+} from '../rules/tables'
+import { EMPTY_ROSTER, type Roster, type SavedCharacter } from './roster'
+import { isValidSheetLink } from './sheetLink'
+
+export const RECORD_KEY = 'wellspring'
+const COPY_KEY = 'wellspring-unreadable-'
+
+// Raise this when the record's shape changes, and convert older versions in
+// load() so that nobody loses a character (ADR 0006).
+const VERSION = 1
+
+export type Loaded = { ok: true; roster: Roster } | { ok: false }
+
+/** Reads the saved characters. Never changes what is stored. */
+export function load(): Loaded {
+  let text: string | null
+  try {
+    text = localStorage.getItem(RECORD_KEY)
+  } catch {
+    // Storage is blocked, so there is nothing to lose; saving will report it.
+    return { ok: true, roster: EMPTY_ROSTER }
+  }
+  if (text === null) return { ok: true, roster: EMPTY_ROSTER }
+  try {
+    const record: unknown = JSON.parse(text)
+    if (isObject(record) && record.version === VERSION && isRoster(record)) {
+      const { characters, activeId } = record
+      return { ok: true, roster: { characters, activeId } }
+    }
+  } catch {
+    // Not JSON.
+  }
+  return { ok: false }
+}
+
+/** Returns whether the characters were saved. */
+export function save(roster: Roster): boolean {
+  try {
+    localStorage.setItem(
+      RECORD_KEY,
+      JSON.stringify({ version: VERSION, ...roster }),
+    )
+    return true
+  } catch {
+    return false
+  }
+}
+
+/** Sets an unreadable record aside. Returns false, wiping nothing, on failure. */
+export function startFresh(): boolean {
+  try {
+    const text = localStorage.getItem(RECORD_KEY)
+    if (text !== null) {
+      let copy = 1
+      while (localStorage.getItem(COPY_KEY + copy) !== null) copy++
+      localStorage.setItem(COPY_KEY + copy, text)
+      localStorage.removeItem(RECORD_KEY)
+    }
+    return true
+  } catch {
+    return false
+  }
+}
+
+type Unchecked<T> = { [K in keyof T]?: unknown }
+
+function isObject(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null
+}
+
+function isWholeNumber(value: unknown, min: number, max = Infinity) {
+  return (
+    Number.isSafeInteger(value) && Number(value) >= min && Number(value) <= max
+  )
+}
+
+function isRoster(record: Unchecked<Roster>): record is Roster {
+  const { characters, activeId } = record
+  if (!Array.isArray(characters) || !characters.every(isSavedCharacter)) {
+    return false
+  }
+  const ids = characters.map(({ id }) => id)
+  if (new Set(ids).size !== ids.length) return false
+  return ids.length === 0
+    ? activeId === null
+    : ids.some((id) => id === activeId)
+}
+
+function isSavedCharacter(value: unknown): value is SavedCharacter {
+  if (!isObject(value)) return false
+  const { id, name, sheetLink, state }: Unchecked<SavedCharacter> = value
+  return (
+    isWholeNumber(id, 1) &&
+    typeof name === 'string' &&
+    name.trim() !== '' &&
+    typeof sheetLink === 'string' &&
+    isValidSheetLink(sheetLink) &&
+    isCharacter(state)
+  )
+}
+
+function isCharacter(value: unknown): value is Character {
+  if (!isObject(value)) return false
+  const { maximumBonus, usedHighLevelCasts } = value
+  const sized =
+    isWholeNumber(value.sorcererLevel, 1, MAX_SORCERER_LEVEL) &&
+    isObject(maximumBonus) &&
+    Number.isSafeInteger(maximumBonus.spellPoints) &&
+    Number.isSafeInteger(maximumBonus.sorceryPoints) &&
+    Array.isArray(usedHighLevelCasts) &&
+    usedHighLevelCasts.every((level) => HIGH_LEVELS.includes(level)) &&
+    typeof value.shortRestUsed === 'boolean' &&
+    isWholeNumber(value.innateSorceryUses, 0, INNATE_SORCERY_USES)
+  if (!sized) return false
+  // The level and bonuses are sound, so the maximums can be worked out.
+  const size = value as unknown as Character
+  switch (value.mode) {
+    case 'standard':
+      return (
+        isWholeNumber(value.spellPoints, 0) &&
+        isWholeNumber(value.sorceryPoints, 0, sorceryPointMaximum(size))
+      )
+    case 'wellspring':
+      return isWholeNumber(value.wellspring, 0, wellspringMaximum(size))
+    default:
+      return false
+  }
+}

@@ -1,8 +1,8 @@
 import { Explainer } from './Explainer'
-import { Tracker } from './Tracker'
+import { Home } from './Home'
 import { useView } from './useView'
 
 export function App() {
   const view = useView()
-  return view === 'explainer' ? <Explainer /> : <Tracker />
+  return view === 'explainer' ? <Explainer /> : <Home />
 }

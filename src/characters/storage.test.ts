@@ -1,0 +1,135 @@
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
+import { newCharacter } from '../rules/rules'
+import { addCharacter, EMPTY_ROSTER } from './roster'
+import { load, RECORD_KEY, save, startFresh } from './storage'
+
+beforeEach(() => localStorage.clear())
+afterEach(() => vi.restoreAllMocks())
+
+const roster = addCharacter(
+  addCharacter(EMPTY_ROSTER, {
+    name: 'Ash',
+    sheetLink: 'https://example.com/ash',
+    state: {
+      ...newCharacter(11),
+      spellPoints: 80,
+      usedHighLevelCasts: [6],
+      shortRestUsed: true,
+      innateSorceryUses: 0,
+    },
+  }),
+  { name: 'Bryn', sheetLink: '', state: newCharacter(5, 'wellspring') },
+)
+
+test('loads an empty roster when nothing has been saved', () => {
+  expect(load()).toEqual({ ok: true, roster: EMPTY_ROSTER })
+})
+
+test('loads what was saved', () => {
+  expect(save(roster)).toBe(true)
+  expect(load()).toEqual({ ok: true, roster })
+})
+
+test('the record carries a schema version', () => {
+  save(roster)
+  expect(JSON.parse(localStorage.getItem(RECORD_KEY)!)).toMatchObject({
+    version: 1,
+  })
+})
+
+describe('an unreadable record', () => {
+  const saved = JSON.stringify({ version: 1, ...roster })
+  type LooseCharacter = Record<string, unknown> & {
+    state: Record<string, unknown>
+  }
+  interface LooseRecord {
+    version: unknown
+    activeId: unknown
+    characters: [LooseCharacter, LooseCharacter]
+  }
+  const altered = (change: (record: LooseRecord) => void) => {
+    const record: LooseRecord = JSON.parse(saved)
+    change(record)
+    return JSON.stringify(record)
+  }
+
+  test.each<[string, string]>([
+    ['is not JSON', '{"version":1,'],
+    ['is not an object', 'null'],
+    ['has an unknown version', altered((r) => (r.version = 2))],
+    ['has no characters', '{"version":1,"activeId":null}'],
+    ['has no such active character', altered((r) => (r.activeId = 99))],
+    ['repeats an id', altered((r) => (r.characters[0].id = 2))],
+    ['has a blank name', altered((r) => (r.characters[0].name = ' '))],
+    [
+      'has an unsafe sheet link',
+      altered((r) => (r.characters[0].sheetLink = 'javascript:alert(1)')),
+    ],
+    [
+      'has an impossible sorcerer level',
+      altered((r) => (r.characters[0].state.sorcererLevel = 21)),
+    ],
+    [
+      'has an unknown mode',
+      altered((r) => (r.characters[0].state.mode = 'other')),
+    ],
+    [
+      'has points that are not a number',
+      altered((r) => (r.characters[0].state.spellPoints = '80')),
+    ],
+    [
+      'has negative points',
+      altered((r) => (r.characters[0].state.spellPoints = -1)),
+    ],
+    [
+      'has too many sorcery points',
+      altered((r) => (r.characters[0].state.sorceryPoints = 12)),
+    ],
+    [
+      'has too many Wellspring points',
+      altered((r) => (r.characters[1].state.wellspring = 33)),
+    ],
+    [
+      'has a broken maximum bonus',
+      altered((r) => (r.characters[0].state.maximumBonus = null)),
+    ],
+    [
+      'has an impossible high-level cast',
+      altered((r) => (r.characters[0].state.usedHighLevelCasts = [3])),
+    ],
+    [
+      'has too many Innate Sorcery uses',
+      altered((r) => (r.characters[0].state.innateSorceryUses = 3)),
+    ],
+  ])('is reported, not changed, when it %s', (_why, record) => {
+    localStorage.setItem(RECORD_KEY, record)
+    expect(load()).toEqual({ ok: false })
+    expect(localStorage.getItem(RECORD_KEY)).toBe(record)
+  })
+
+  test('is copied before starting fresh, without replacing earlier copies', () => {
+    for (const record of ['broken once', 'broken twice']) {
+      localStorage.setItem(RECORD_KEY, record)
+      expect(startFresh()).toBe(true)
+      expect(load()).toEqual({ ok: true, roster: EMPTY_ROSTER })
+    }
+    const kept = Object.values({ ...localStorage })
+    expect(kept.sort()).toEqual(['broken once', 'broken twice'])
+  })
+
+  test('is not wiped if the copy cannot be made', () => {
+    localStorage.setItem(RECORD_KEY, 'broken')
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new DOMException('full', 'QuotaExceededError')
+    })
+    expect(startFresh()).toBe(false)
+    expect(localStorage.getItem(RECORD_KEY)).toBe('broken')
+  })
+})
+
+test('reports a failed save', () => {
+  vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+    throw new DOMException('full', 'QuotaExceededError')
+  })
+  expect(save(roster)).toBe(false)
+})

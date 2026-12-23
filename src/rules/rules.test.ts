@@ -70,14 +70,15 @@ describe('sorcerer level sizes the pools', () => {
   test.each(BY_SORCERER_LEVEL)(
     'level %i: %i spell points, %i sorcery points, highest spell level %i',
     (level, spellPoints, sorceryPoints, highest) => {
-      expect(spellPointMaximum(level)).toBe(spellPoints)
-      expect(sorceryPointMaximum(level)).toBe(sorceryPoints)
+      expect(spellPointMaximum(newCharacter(level))).toBe(spellPoints)
+      expect(sorceryPointMaximum(newCharacter(level))).toBe(sorceryPoints)
       expect(castableSpellLevels(level)).toEqual(
         [1, 2, 3, 4, 5, 6, 7, 8, 9].slice(0, highest),
       )
       expect(newCharacter(level)).toEqual({
         mode: 'standard',
         sorcererLevel: level,
+        maximumBonus: { spellPoints: 0, sorceryPoints: 0 },
         spellPoints,
         sorceryPoints,
         usedHighLevelCasts: [],

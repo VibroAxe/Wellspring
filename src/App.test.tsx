@@ -4,6 +4,7 @@ import { App } from './App'
 
 beforeEach(() => {
   window.location.hash = ''
+  localStorage.clear()
 })
 afterEach(cleanup)
 

@@ -9,14 +9,22 @@ import {
   INNATE_SORCERY_USES,
   MAX_SORCERER_LEVEL,
   SHORT_REST_SORCERER_LEVEL,
+  SORCERY_POINTS_SORCERER_LEVEL,
   SPELL_LEVELS,
   type SpellLevel,
 } from './tables'
 
 export type Mode = 'standard' | 'wellspring'
 
+/** Added to each pool's table value. Zero unless the player sets it. */
+export interface MaximumBonus {
+  spellPoints: number
+  sorceryPoints: number
+}
+
 interface AnyCharacter {
   sorcererLevel: number
+  maximumBonus: MaximumBonus
   usedHighLevelCasts: readonly HighLevel[]
   shortRestUsed: boolean
   innateSorceryUses: number
@@ -51,6 +59,7 @@ export type Action =
   | { type: 'long-rest' }
   | { type: 'set-level'; sorcererLevel: number }
   | { type: 'set-mode'; mode: Mode }
+  | { type: 'set-maximum-bonus'; pool: keyof MaximumBonus; bonus: number }
 
 export type Refusal =
   | 'spell-level-not-castable'
@@ -68,6 +77,7 @@ export type Refusal =
   | 'below-zero'
   | 'above-maximum'
   | 'invalid-sorcerer-level'
+  | 'invalid-maximum-bonus'
   | 'not-in-this-mode'
   | 'already-in-this-mode'
 
@@ -80,16 +90,29 @@ function rowFor(sorcererLevel: number) {
   return row
 }
 
-export function spellPointMaximum(sorcererLevel: number): number {
-  return rowFor(sorcererLevel).spellPoints
+const NO_BONUS: MaximumBonus = { spellPoints: 0, sorceryPoints: 0 }
+
+/** What sizes a character's pools, apart from the tables. */
+type PoolSize = Pick<AnyCharacter, 'sorcererLevel' | 'maximumBonus'>
+
+const spellPointsWithBonus = ({ sorcererLevel, maximumBonus }: PoolSize) =>
+  rowFor(sorcererLevel).spellPoints + maximumBonus.spellPoints
+
+const sorceryPointsWithBonus = ({ sorcererLevel, maximumBonus }: PoolSize) =>
+  (sorcererLevel >= SORCERY_POINTS_SORCERER_LEVEL ? sorcererLevel : 0) +
+  maximumBonus.sorceryPoints
+
+// A bonus may be negative, but a maximum may not.
+export function spellPointMaximum(size: PoolSize): number {
+  return Math.max(0, spellPointsWithBonus(size))
 }
 
-export function sorceryPointMaximum(sorcererLevel: number): number {
-  return sorcererLevel >= 2 ? sorcererLevel : 0
+export function sorceryPointMaximum(size: PoolSize): number {
+  return Math.max(0, sorceryPointsWithBonus(size))
 }
 
-export function wellspringMaximum(sorcererLevel: number): number {
-  return spellPointMaximum(sorcererLevel) + sorceryPointMaximum(sorcererLevel)
+export function wellspringMaximum(size: PoolSize): number {
+  return Math.max(0, spellPointsWithBonus(size) + sorceryPointsWithBonus(size))
 }
 
 export function castableSpellLevels(sorcererLevel: number): SpellLevel[] {
@@ -110,7 +133,7 @@ export function shortRestRecovery(sorcererLevel: number): number {
     : 0
 }
 
-/** A character at the given sorcerer level, as after a long rest. */
+/** A character with no maximum bonuses, as after a long rest. */
 export function newCharacter(
   sorcererLevel: number,
   mode?: 'standard',
@@ -124,20 +147,28 @@ export function newCharacter(
   sorcererLevel: number,
   mode: Mode = 'standard',
 ): Character {
+  return longRested({ sorcererLevel, maximumBonus: NO_BONUS }, mode)
+}
+
+function longRested(
+  { sorcererLevel, maximumBonus }: PoolSize,
+  mode: Mode,
+): Character {
   const rested: AnyCharacter = {
     sorcererLevel,
+    maximumBonus,
     usedHighLevelCasts: [],
     shortRestUsed: false,
     innateSorceryUses: INNATE_SORCERY_USES,
   }
   if (mode === 'wellspring') {
-    return { ...rested, mode, wellspring: wellspringMaximum(sorcererLevel) }
+    return { ...rested, mode, wellspring: wellspringMaximum(rested) }
   }
   return {
     ...rested,
     mode,
-    spellPoints: spellPointMaximum(sorcererLevel),
-    sorceryPoints: sorceryPointMaximum(sorcererLevel),
+    spellPoints: spellPointMaximum(rested),
+    sorceryPoints: sorceryPointMaximum(rested),
   }
 }
 
@@ -157,10 +188,7 @@ export function isHighLevelCastUsed(
 /** How many spell points are held above the maximum. */
 export function overMaximum(character: Character): number {
   if (character.mode === 'wellspring') return 0
-  return Math.max(
-    0,
-    character.spellPoints - spellPointMaximum(character.sorcererLevel),
-  )
+  return Math.max(0, character.spellPoints - spellPointMaximum(character))
 }
 
 export interface BurnOutcome {
@@ -176,8 +204,7 @@ export function burnOutcome(
   character: StandardCharacter,
   spellLevel: SpellLevel,
 ): BurnOutcome {
-  const room =
-    sorceryPointMaximum(character.sorcererLevel) - character.sorceryPoints
+  const room = sorceryPointMaximum(character) - character.sorceryPoints
   const gained = Math.min(spellLevel, room)
   return {
     cost: CAST_COST[spellLevel],
@@ -209,11 +236,13 @@ export function transition(character: Character, action: Action): Result {
     case 'short-rest':
       return shortRest(character)
     case 'long-rest':
-      return allow(newCharacter(character.sorcererLevel, character.mode))
+      return allow(longRested(character, character.mode))
     case 'set-level':
       return setLevel(character, action.sorcererLevel)
     case 'set-mode':
       return setMode(character, action.mode)
+    case 'set-maximum-bonus':
+      return setMaximumBonus(character, action.pool, action.bonus)
   }
 }
 
@@ -293,7 +322,7 @@ function fund(character: Character, spellLevel: FundLevel): Result {
 // burnOutcome (ADR 0003).
 function burn(character: Character, spellLevel: SpellLevel): Result {
   if (character.mode !== 'standard') return refuse('not-in-this-mode')
-  if (sorceryPointMaximum(character.sorcererLevel) === 0) {
+  if (character.sorcererLevel < SORCERY_POINTS_SORCERER_LEVEL) {
     return refuse('no-sorcery-points-yet')
   }
   const { gained } = burnOutcome(character, spellLevel)
@@ -338,7 +367,7 @@ function shortRest(character: Character): Result {
       ...rested,
       wellspring: Math.min(
         rested.wellspring + recovery,
-        wellspringMaximum(rested.sorcererLevel),
+        wellspringMaximum(rested),
       ),
     })
   }
@@ -346,18 +375,17 @@ function shortRest(character: Character): Result {
     ...rested,
     sorceryPoints: Math.min(
       rested.sorceryPoints + recovery,
-      sorceryPointMaximum(rested.sorcererLevel),
+      sorceryPointMaximum(rested),
     ),
   })
 }
 
 function adjust(character: Character, pool: Pool, by: number): Result {
-  const { sorcererLevel } = character
   if (character.mode === 'wellspring') {
     if (pool !== 'wellspring') return refuse('not-in-this-mode')
     const wellspring = character.wellspring + by
     return (
-      outOfBounds(wellspring, wellspringMaximum(sorcererLevel)) ??
+      outOfBounds(wellspring, wellspringMaximum(character)) ??
       allow({ ...character, wellspring })
     )
   }
@@ -365,7 +393,7 @@ function adjust(character: Character, pool: Pool, by: number): Result {
   const value = character[pool] + by
   // Spell points have no upper bound: they may go over-maximum (ADR 0003).
   const maximum =
-    pool === 'spellPoints' ? Infinity : sorceryPointMaximum(sorcererLevel)
+    pool === 'spellPoints' ? Infinity : sorceryPointMaximum(character)
   return outOfBounds(value, maximum) ?? allow({ ...character, [pool]: value })
 }
 
@@ -374,7 +402,6 @@ function outOfBounds(value: number, maximum: number): Result | undefined {
   if (value > maximum) return refuse('above-maximum')
 }
 
-// A level up is not a rest: it only adds the growth in each maximum (ADR 0010).
 function setLevel(character: Character, sorcererLevel: number): Result {
   if (
     !Number.isInteger(sorcererLevel) ||
@@ -383,28 +410,40 @@ function setLevel(character: Character, sorcererLevel: number): Result {
   ) {
     return refuse('invalid-sorcerer-level')
   }
-  const follow = (current: number, maximum: (level: number) => number) =>
-    Math.max(
-      0,
-      current + maximum(sorcererLevel) - maximum(character.sorcererLevel),
-    )
-  if (character.mode === 'wellspring') {
-    return allow({
-      ...character,
-      sorcererLevel,
-      wellspring: follow(character.wellspring, wellspringMaximum),
-    })
+  return allow(resize(character, { sorcererLevel }))
+}
+
+function setMaximumBonus(
+  character: Character,
+  pool: keyof MaximumBonus,
+  bonus: number,
+): Result {
+  if (!Number.isSafeInteger(bonus)) return refuse('invalid-maximum-bonus')
+  const maximumBonus = { ...character.maximumBonus, [pool]: bonus }
+  return allow(resize(character, { maximumBonus }))
+}
+
+// Not a rest: it only adds the growth in each maximum to the current value, and
+// never takes a pool below zero (ADR 0010).
+function resize(character: Character, change: Partial<PoolSize>): Character {
+  const resized = { ...character, ...change }
+  const follow = (current: number, maximum: (size: PoolSize) => number) =>
+    Math.max(0, current + maximum(resized) - maximum(character))
+  if (resized.mode === 'wellspring') {
+    return {
+      ...resized,
+      wellspring: follow(resized.wellspring, wellspringMaximum),
+    }
   }
-  return allow({
-    ...character,
-    sorcererLevel,
-    spellPoints: follow(character.spellPoints, spellPointMaximum),
-    sorceryPoints: follow(character.sorceryPoints, sorceryPointMaximum),
-  })
+  return {
+    ...resized,
+    spellPoints: follow(resized.spellPoints, spellPointMaximum),
+    sorceryPoints: follow(resized.sorceryPoints, sorceryPointMaximum),
+  }
 }
 
 // Changing mode resets the character as a long rest would (ADR 0001).
 function setMode(character: Character, mode: Mode): Result {
   if (mode === character.mode) return refuse('already-in-this-mode')
-  return allow(newCharacter(character.sorcererLevel, mode))
+  return allow(longRested(character, mode))
 }
