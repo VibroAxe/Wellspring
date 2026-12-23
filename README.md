@@ -2,7 +2,7 @@
 
 A browser-only tracker for a D&D sorcerer who uses spell points: the 2024 (5.5e) sorcerer combined with the optional Spell Points rule from the 2014 Dungeon Master's Guide. Its homebrew single-pool option is written up as a feat, Sorcerous Wellspring. It tracks spell points and sorcery points, handles conversion between them, and resets on rests.
 
-Status: in development. The tracker and the explainer work; `.scratch/v1/issues/` shows what is still to come.
+Status: version 1 is complete. `.scratch/v1/issues/` holds its tickets; the other folders in `.scratch/` hold what may come next.
 
 ## Where things are
 
@@ -37,6 +37,8 @@ Then each task is one command:
 | Type-check and build into `dist/` | `npm run build` |
 
 The tracker is the default view; the explainer is at `#/explainer`.
+
+After one visit the app works offline, and the browser's menu can install it to the home screen. Only a build does this, not `npm run dev`: the service worker is in `pwa/`, and the icons and manifest are in `public/`.
 
 ## Deployment
 
