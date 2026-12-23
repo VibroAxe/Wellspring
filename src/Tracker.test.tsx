@@ -334,6 +334,35 @@ describe.each(['standard', 'wellspring'])('hit points in %s mode', (mode) => {
     expect(button('Hit points 18 of 30, 5 temporary')).toBeTruthy()
   })
 
+  test('temporary ones have a number and bar of their own while they last', () => {
+    start()
+    const counts = () =>
+      [...document.querySelectorAll('.count')].map((count) => [
+        count.querySelector('.pool-value')?.textContent,
+        count.querySelector<HTMLElement>('.gauge span')?.style.width,
+      ])
+    expect(counts()).toEqual([['30/30', '100%']])
+    tap('Hit points 30 of 30')
+    enter('10')
+    fireEvent.click(screen.getByRole('button', { name: /^Temp/ }))
+    expect(counts()).toEqual([
+      ['30/30', '100%'],
+      ['10/10', '100%'],
+    ])
+    tap('Hit points 30 of 30, 10 temporary')
+    enter('4')
+    fireEvent.click(screen.getByRole('button', { name: /^Damage/ }))
+    expect(counts()).toEqual([
+      ['30/30', '100%'],
+      ['6/10', '60%'],
+    ])
+    tap('Hit points 30 of 30, 6 temporary')
+    screen.getByRole('heading', { name: 'Hit points 30/30, temp 6/10' })
+    enter('12')
+    fireEvent.click(screen.getByRole('button', { name: /^Damage/ }))
+    expect(counts()).toEqual([['24/30', '80%']])
+  })
+
   test('a hit flashes red and healing bursts gold, but nothing else does', () => {
     start()
     const effect = () => document.querySelector('.hurt, .burst')?.className

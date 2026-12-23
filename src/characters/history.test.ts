@@ -22,7 +22,7 @@ const merged: Character = { ...newCharacter(11, 'wellspring'), wellspring: 40 }
 
 const hurt: Character = {
   ...newCharacter(5, 'wellspring'),
-  hitPoints: { maximum: 30, current: 20, temporary: 5 },
+  hitPoints: { maximum: 30, current: 20, temporary: 5, temporaryMaximum: 5 },
 }
 
 describe('each action can be undone, and is logged in plain words', () => {

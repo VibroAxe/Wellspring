@@ -24,7 +24,8 @@ const COPY_KEY = 'wellspring-unreadable-'
 // load() so that nobody loses a character (ADR 0006).
 // 2: each character has a look.
 // 3: each state has hit points.
-const VERSION = 3
+// 4: and how many temporary ones were gained.
+const VERSION = 4
 
 export type Loaded =
   | { ok: true; roster: Roster }
@@ -93,16 +94,20 @@ export function startFresh(): boolean {
   }
 }
 
-/** Fills in what version 3 added, in a freshly parsed record. */
+/** Fills in what versions 3 and 4 added, in a freshly parsed record. */
 function upgraded(record: unknown): unknown {
-  if (!isObject(record) || !isWholeNumber(record.version, 1, 2)) return record
+  if (!isObject(record) || !isWholeNumber(record.version, 1, 3)) return record
   const { characters } = record
   if (!Array.isArray(characters)) return record
   for (const character of characters) {
     const history = Array.isArray(character?.history) ? character.history : []
     const befores = history.map((entry: HistoryEntry) => entry?.before)
     for (const state of [character?.state, ...befores]) {
-      if (isObject(state)) state.hitPoints = null
+      if (!isObject(state)) continue
+      if (Number(record.version) < 3) state.hitPoints = null
+      else if (isObject(state.hitPoints)) {
+        state.hitPoints.temporaryMaximum = state.hitPoints.temporary
+      }
     }
   }
   return record
@@ -164,7 +169,8 @@ function isHitPoints(value: unknown): value is Character['hitPoints'] {
     isObject(value) &&
     isWholeNumber(value.maximum, 1) &&
     isWholeNumber(value.current, 0, Number(value.maximum)) &&
-    isWholeNumber(value.temporary, 0)
+    isWholeNumber(value.temporaryMaximum, 0) &&
+    isWholeNumber(value.temporary, 0, Number(value.temporaryMaximum))
   )
 }
 

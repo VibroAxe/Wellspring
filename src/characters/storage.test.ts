@@ -46,7 +46,7 @@ test('loads what was saved', () => {
 test('the record carries a schema version', () => {
   save(roster)
   expect(JSON.parse(localStorage.getItem(RECORD_KEY)!)).toMatchObject({
-    version: 3,
+    version: 4,
   })
 })
 
@@ -59,12 +59,31 @@ test.each([1, 2])('version %i characters load whole', (version) => {
   expect(load()).toEqual({ ok: true, roster })
 })
 
+test('version 3 temporary hit points count as all those gained', () => {
+  const hurt = perform(roster.characters[1]!, {
+    type: 'set-hit-point-maximum',
+    maximum: 30,
+  })
+  const saved = updateCharacter(
+    roster,
+    2,
+    perform(hurt, { type: 'set-temporary-hit-points', points: 5 }),
+  )
+  localStorage.setItem(
+    RECORD_KEY,
+    JSON.stringify({ version: 3, ...saved }, (key, value: unknown) =>
+      key === 'temporaryMaximum' ? undefined : value,
+    ),
+  )
+  expect(load()).toEqual({ ok: true, roster: saved })
+})
+
 test('a character with a damaged look still loads', () => {
   const [ash, bryn] = JSON.parse(JSON.stringify(roster.characters))
   ash.look = { theme: 'gone', appearance: 'dark' }
   localStorage.setItem(
     RECORD_KEY,
-    JSON.stringify({ version: 3, activeId: 2, characters: [ash, bryn] }),
+    JSON.stringify({ version: 4, activeId: 2, characters: [ash, bryn] }),
   )
   expect(load()).toMatchObject({
     ok: true,
@@ -78,7 +97,7 @@ test('a character with a damaged look still loads', () => {
 })
 
 describe('an unreadable record', () => {
-  const saved = JSON.stringify({ version: 3, ...roster })
+  const saved = JSON.stringify({ version: 4, ...roster })
   type LooseCharacter = Record<string, unknown> & {
     state: Record<string, unknown>
   }
@@ -94,10 +113,10 @@ describe('an unreadable record', () => {
   }
 
   test.each<[string, string]>([
-    ['is not JSON', '{"version":3,'],
+    ['is not JSON', '{"version":4,'],
     ['is not an object', 'null'],
     ['has an unknown version', altered((r) => (r.version = 0))],
-    ['has no characters', '{"version":3,"activeId":null}'],
+    ['has no characters', '{"version":4,"activeId":null}'],
     ['has no such active character', altered((r) => (r.activeId = 99))],
     ['repeats an id', altered((r) => (r.characters[0].id = 2))],
     ['has a blank name', altered((r) => (r.characters[0].name = ' '))],
@@ -154,6 +173,7 @@ describe('an unreadable record', () => {
             maximum: 30,
             current: 31,
             temporary: 0,
+            temporaryMaximum: 0,
           }),
       ),
     ],
@@ -168,7 +188,7 @@ describe('an unreadable record', () => {
   })
 
   test('is told apart when a newer version of the app saved it', () => {
-    localStorage.setItem(RECORD_KEY, '{"version":4,"anything":true}')
+    localStorage.setItem(RECORD_KEY, '{"version":5,"anything":true}')
     expect(load()).toEqual({ ok: false, newer: true })
   })
 

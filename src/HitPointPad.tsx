@@ -53,11 +53,7 @@ export function HitPointPad(props: HitPointPadProps) {
   }
 
   return (
-    <Dialog
-      title={`Hit points ${total(hitPoints)} / ${hitPoints.maximum}`}
-      className="pad"
-      onClose={onClose}
-    >
+    <Dialog title={title(hitPoints)} className="pad" onClose={onClose}>
       <div className="pad-body" onKeyDown={onKeyDown}>
         <output aria-label="Amount">{entered || '0'}</output>
         <div className="keys">
@@ -93,3 +89,9 @@ export function HitPointPad(props: HitPointPadProps) {
 /** Such as "38" or "38 +5", with the temporary ones after. */
 const total = ({ current, temporary }: HitPoints) =>
   temporary > 0 ? `${current} +${temporary}` : String(current)
+
+const title = (hitPoints: HitPoints) => {
+  const { current, maximum, temporary, temporaryMaximum } = hitPoints
+  const main = `Hit points ${current}/${maximum}`
+  return temporary > 0 ? `${main}, temp ${temporary}/${temporaryMaximum}` : main
+}

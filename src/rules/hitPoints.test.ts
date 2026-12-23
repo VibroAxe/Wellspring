@@ -14,9 +14,13 @@ function refusal(character: Character, action: Action) {
 
 describe.each(['standard', 'wellspring'] as const)('in %s mode', (mode) => {
   const none = newCharacter(5, mode)
-  const having = (current: number, temporary = 0): Character => ({
+  const having = (
+    current: number,
+    temporary = 0,
+    temporaryMaximum = temporary,
+  ): Character => ({
     ...none,
-    hitPoints: { maximum: 30, current, temporary },
+    hitPoints: { maximum: 30, current, temporary, temporaryMaximum },
   })
 
   test('a new character has none until a maximum is set', () => {
@@ -38,7 +42,7 @@ describe.each(['standard', 'wellspring'] as const)('in %s mode', (mode) => {
 
   test('damage comes off temporary hit points first', () => {
     expect(apply(having(20, 5), { type: 'damage', points: 3 })).toEqual(
-      having(20, 2),
+      having(20, 2, 5),
     )
     expect(apply(having(20, 5), { type: 'damage', points: 12 })).toEqual(
       having(13),
@@ -87,6 +91,7 @@ describe.each(['standard', 'wellspring'] as const)('in %s mode', (mode) => {
       maximum: 36,
       current: 18,
       temporary: 2,
+      temporaryMaximum: 2,
     })
     expect(set(having(12), 25)?.current).toBe(12)
     expect(set(having(30), 25)?.current).toBe(25)

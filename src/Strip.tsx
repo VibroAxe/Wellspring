@@ -180,31 +180,46 @@ function InnateSorcery(actionProps: ActionProps) {
   )
 }
 
-/** Tap it to change it: hits vary too much for one-tap amounts. */
+/** Tap it to change it: hits vary too much for one-tap amounts. Temporary hit
+    points have a number and a bar of their own while there are any. */
 function HitPointGauge(props: ActionProps & { hitPoints: HitPoints }) {
-  const { maximum, current, temporary } = props.hitPoints
+  const { maximum, current, temporary, temporaryMaximum } = props.hitPoints
   const [padOpen, setPadOpen] = useState(false)
-  const extra = temporary > 0 ? `, ${temporary} temporary` : ''
+  const spoken = temporary > 0 ? `, ${temporary} temporary` : ''
   return (
     <>
       <button
         type="button"
         className="pool hit-points"
-        aria-label={`Hit points ${current} of ${maximum}${extra}`}
+        aria-label={`Hit points ${current} of ${maximum}${spoken}`}
         onClick={() => setPadOpen(true)}
       >
-        <span className="pool-name">
-          Hit points{temporary > 0 && <strong> +{temporary}</strong>}
-        </span>
-        <span className="pool-value">
-          <b>{current}</b> / {maximum}
-        </span>
-        <span className="gauge">
-          <span style={{ width: `${(current / maximum) * 100}%` }} />
-        </span>
+        <HitPointCount name="Hit points" current={current} maximum={maximum} />
+        {temporary > 0 && (
+          <HitPointCount
+            name="Temp"
+            current={temporary}
+            maximum={temporaryMaximum}
+          />
+        )}
       </button>
       {padOpen && <HitPointPad {...props} onClose={() => setPadOpen(false)} />}
     </>
+  )
+}
+
+function HitPointCount({ name, current, maximum }: PoolGaugeProps) {
+  return (
+    <span className="count">
+      <span className="pool-name">{name}</span>
+      <span className="pool-value">
+        <b>{current}</b>
+        <span className="of">/{maximum}</span>
+      </span>
+      <span className="gauge">
+        <span style={{ width: `${(current / maximum) * 100}%` }} />
+      </span>
+    </span>
   )
 }
 

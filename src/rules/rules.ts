@@ -29,6 +29,8 @@ export interface HitPoints {
   current: number
   /** Lost before the rest, and never healed or added together. */
   temporary: number
+  /** How many were gained, while any are left. */
+  temporaryMaximum: number
 }
 
 interface AnyCharacter {
@@ -199,6 +201,7 @@ function longRested(
       ...hitPoints,
       current: hitPoints.maximum,
       temporary: 0,
+      temporaryMaximum: 0,
     },
   }
   if (mode === 'wellspring') {
@@ -465,15 +468,17 @@ function changeHitPoints(
   if (!Number.isSafeInteger(points) || points < 1) {
     return refuse('invalid-amount')
   }
-  const { maximum, current, temporary } = hitPoints
+  const { maximum, current, temporary, temporaryMaximum } = hitPoints
   const to = (changed: Partial<HitPoints>) =>
     allow({ ...character, hitPoints: { ...hitPoints, ...changed } })
   switch (change) {
     case 'damage': {
       if (current + temporary === 0) return refuse('below-zero')
       const absorbed = Math.min(temporary, points)
+      const left = temporary - absorbed
       return to({
-        temporary: temporary - absorbed,
+        temporary: left,
+        temporaryMaximum: left > 0 ? temporaryMaximum : 0,
         current: Math.max(0, current - (points - absorbed)),
       })
     }
@@ -481,8 +486,15 @@ function changeHitPoints(
       if (current === maximum) return refuse('above-maximum')
       return to({ current: Math.min(maximum, current + points) })
     case 'set-temporary-hit-points':
-      return to({ temporary: points })
+      return to({ temporary: points, temporaryMaximum: points })
   }
+}
+
+const NO_HIT_POINTS: HitPoints = {
+  maximum: 0,
+  current: 0,
+  temporary: 0,
+  temporaryMaximum: 0,
 }
 
 // As for the pools, growth is added to the current value (ADR 0010).
@@ -494,7 +506,7 @@ function setHitPointMaximum(
   if (!Number.isSafeInteger(maximum) || maximum < 1) {
     return refuse('invalid-hit-point-maximum')
   }
-  const before = character.hitPoints ?? { maximum: 0, current: 0, temporary: 0 }
+  const before = character.hitPoints ?? NO_HIT_POINTS
   const growth = Math.max(0, maximum - before.maximum)
   const current = Math.min(maximum, before.current + growth)
   return allow({ ...character, hitPoints: { ...before, maximum, current } })

@@ -23,6 +23,7 @@
   --warning: light-dark(#a62a0a, #ff8a4a);
 
   --health: light-dark(#2c6a3c, #7fd694);
+  --temporary: light-dark(#1f66a8, #7cc0ff);
   --hurt: light-dark(#c4101c, #e0202c);
   --heal: light-dark(#d08a00, #ffd36b);
 
@@ -191,6 +192,9 @@ button.used {
 
 .pool.hit-points {
   --pool: var(--health);
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0 6px;
+  align-content: stretch;
   padding: 1px 8px;
   border-color: var(--health);
   text-align: left;
@@ -215,12 +219,25 @@ button.used {
   text-shadow: 0 0 16px color-mix(in srgb, var(--pool) 45%, transparent);
 }
 
-.hit-points .pool-name strong {
-  color: var(--health);
+.pool.hit-points:has(.count + .count) {
+  grid-template-columns: minmax(max-content, 2fr) minmax(max-content, 1fr);
+}
+
+.count {
+  display: grid;
+  align-content: space-between;
+}
+
+.count + .count {
+  --pool: var(--temporary);
+}
+
+.pool-value {
+  font-size: 0.8rem;
 }
 
 .pool-value b {
-  font-size: 1.3rem;
+  font-size: 1.25rem;
   line-height: 1;
 }
 
@@ -1007,6 +1024,13 @@ dialog > * + * {
   }
 }
 
+/* Room for hit points and temporary ones side by side. */
+@media (min-width: 340px) {
+  .pools:has(.pool:first-child + .hit-points) {
+    grid-template-columns: 1fr 1.25fr;
+  }
+}
+
 /* Standard mode with hit points has three pools: hit points go underneath, with
    undo and menu stacked beside them. */
 @media (min-width: 340px) and (max-width: 699px) {
@@ -1064,6 +1088,28 @@ dialog > * + * {
 
   .casts {
     grid-template-columns: repeat(9, 1fr);
+  }
+}
+
+/* Three pools in one row: with temporary ones, only the numbers left fit. */
+@media (min-width: 700px) and (max-width: 899px) {
+  .hit-points:nth-child(3):has(.count + .count) .of {
+    display: none;
+  }
+
+  /* Its colour has to do, but the row stays, to line up the two bars. */
+  .hit-points:nth-child(3) .count + .count .pool-name {
+    width: 0;
+    visibility: hidden;
+  }
+
+  /* The name may run on above the temporary ones. */
+  .hit-points:nth-child(3):has(.count + .count) {
+    grid-template-columns: minmax(0, 2fr) minmax(max-content, 1fr);
+  }
+
+  .hit-points:nth-child(3) .pool-name {
+    overflow: visible;
   }
 }
 

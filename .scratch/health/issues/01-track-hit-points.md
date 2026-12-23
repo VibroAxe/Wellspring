@@ -39,3 +39,5 @@ James's answers: track temporary hit points; show hit points in both modes; no d
 First cut: hit points are a pool in the strip, and tapping them opens a pad (`src/HitPointPad.tsx`) to enter an amount and choose Damage, Heal or Temp. Each shows what it would leave. The saved record is version 3. In Wellspring mode the strip is no taller at 360 or 720 px, and one row taller at 264 px; Standard mode gains a row below 700 px.
 
 James confirmed the temporary hit point rules and asked for effects: a hit flashes red around the edges of the window, and healing bursts gold out of the hit points. Both are stronger for a bigger share of the maximum, and are left out in Parchment and for anyone who has asked their device for less motion.
+
+After trying it, James found "+5" by the name too easy to miss, because the bar did not change. Temporary hit points now have a number and a bar of their own in the box, out of the most recent amount gained, for as long as any are left. The saved record is version 4, which remembers that amount.
