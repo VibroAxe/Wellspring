@@ -1,6 +1,6 @@
 import { cleanup, screen } from '@testing-library/react'
 import { afterEach, beforeEach, expect, test } from 'vitest'
-import { button, pool, startAtLevel, tap } from './testApp'
+import { button, createCharacter, pool, startAtLevel, tap } from './testApp'
 
 beforeEach(() => localStorage.clear())
 afterEach(cleanup)
@@ -237,4 +237,21 @@ test('no lightning for anything else', () => {
   tap('Long rest')
   tap('Undo')
   expect(bolt()).toBeUndefined()
+})
+
+test('the drawer returns to its top when a form opens or closes', () => {
+  startAtLevel(5)
+  const page = document.documentElement
+  for (const name of ['New character', 'Cancel', 'New character']) {
+    page.scrollTop = 300
+    tap(name)
+    expect(page.scrollTop, name).toBe(0)
+  }
+  page.scrollTop = 300
+  createCharacter('Ash', 9, 'wellspring')
+  expect(page.scrollTop).toBe(0)
+  // Playing on must not move the page.
+  page.scrollTop = 300
+  tap('Short rest (4)')
+  expect(page.scrollTop).toBe(300)
 })

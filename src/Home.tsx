@@ -59,10 +59,10 @@ export function Home() {
 
 /** The layout when there is no character to show a strip for. */
 function Page({ children }: { children: ReactNode }) {
-  const { bolt } = useLightning()
+  const { storm } = useLightning()
   return (
     <main className="page">
-      <Upwelling bolt={bolt} />
+      <Upwelling storm={storm} />
       <h1>Wellspring</h1>
       {children}
       <ExplainerLink />

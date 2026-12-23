@@ -1,70 +1,71 @@
 import { useEffect, useState } from 'react'
-import { type Bolt, strike } from './lightning'
+import { type Bolt, strikes } from './lightning'
 import type { Action } from './rules/rules'
 
-export interface Strike extends Bolt {
+/** One bolt, or several in quick succession. */
+export interface Storm {
   id: number
-  power: number
+  level: number
+  bolts: Bolt[]
 }
 
 const LOAD_DELAY_MS = 600
-// Longer than the animation in styles.css, so that a finished bolt is removed.
-const STRIKE_MS = 1500
+const LOAD_LEVEL = 8
+// Longer than the animation in styles.css, so that finished bolts are removed.
+const STORM_MS = 2200
 const LEAST_ROOM_PX = 40
 
 // Once per page load, not each time a view with lightning appears.
 let struckOnLoad = false
 
-/** How hard an action strikes, from 0 to 1, or null if it does not. */
-function powerOf(action: Action): number | null {
+/** The spell level an action strikes like, or null if it does not strike. */
+function levelOf(action: Action): number | null {
   switch (action.type) {
     case 'cast':
     case 'fund':
-      return action.spellLevel / 9
+      return action.spellLevel
     case 'spend':
-      return action.points / 9
+      return action.points
     default:
       return null
   }
 }
 
-/** One bolt when the page loads, then one for each cast and each use of sorcery
+/** Lightning when the page loads, then for each cast and each use of sorcery
     points. */
 export function useLightning() {
-  const [bolt, setBolt] = useState<Strike | null>(null)
+  const [storm, setStorm] = useState<Storm | null>(null)
 
-  function strikeWith(power: number) {
+  function strikeLike(level: number) {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
     const strip = document.querySelector('.strip')
     const top = strip ? strip.getBoundingClientRect().bottom - 6 : 0
     const ground = window.innerHeight
     if (ground - top < LEAST_ROOM_PX) return
-    setBolt((last) => ({
-      id: (last?.id ?? 0) + 1,
-      power,
-      ...strike(document.documentElement.clientWidth, top, ground, power),
-    }))
+    const width = document.documentElement.clientWidth
+    const bolts = strikes({ width, top, ground }, level)
+    setStorm((last) => ({ id: (last?.id ?? 0) + 1, level, bolts }))
   }
 
   useEffect(() => {
     if (struckOnLoad) return
     const timer = window.setTimeout(() => {
       struckOnLoad = true
-      strikeWith(1)
+      strikeLike(LOAD_LEVEL)
     }, LOAD_DELAY_MS)
     return () => window.clearTimeout(timer)
   }, [])
 
   useEffect(() => {
-    if (!bolt) return
-    const timer = window.setTimeout(() => setBolt(null), STRIKE_MS)
+    if (!storm) return
+    const timer = window.setTimeout(() => setStorm(null), STORM_MS)
     return () => window.clearTimeout(timer)
-  }, [bolt])
+  }, [storm])
 
   function strikeFor(action: Action) {
-    const power = powerOf(action)
-    if (power !== null) strikeWith(power)
+    const level = levelOf(action)
+    if (level !== null) strikeLike(level)
   }
 
-  return { bolt, strikeFor }
+  return { storm, strikeFor }
 }

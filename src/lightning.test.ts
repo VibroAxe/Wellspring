@@ -1,29 +1,37 @@
 import { expect, test } from 'vitest'
-import { strike } from './lightning'
+import { strikes } from './lightning'
+
+const SKY = { width: 360, top: 230, ground: 740 }
+const LEVELS = [1, 2, 3, 4, 5, 6, 7, 8, 9]
+const boltsOfEveryLevel = () => LEVELS.flatMap((level) => strikes(SKY, level))
 
 test('a bolt runs from the sky to the ground', () => {
-  for (let n = 0; n < 50; n++) {
-    const { trunk } = strike(360, 230, 740)
+  for (const { trunk } of boltsOfEveryLevel()) {
     expect(trunk[0]?.y).toBe(230)
     expect(trunk.at(-1)?.y).toBe(740)
   }
 })
 
-test('forks split off the bolt in order, and head for the ground', () => {
-  for (let n = 0; n < 50; n++) {
-    const { trunk, forks } = strike(360, 230, 740)
-    const starts = forks.map(({ from }) => from)
-    expect(starts).toEqual([...starts].sort((a, b) => a - b))
-    for (const { points } of forks) {
-      const [root] = points
-      expect(trunk).toContainEqual(root)
-      expect(points.at(-1)?.y).toBeGreaterThan(root?.y ?? Infinity)
+test('forks split off along the bolt and head for the ground', () => {
+  for (const { trunk, forks } of boltsOfEveryLevel()) {
+    const joints = [trunk, ...forks.map(({ points }) => points)].flat()
+    for (const { points, from } of forks) {
+      expect(joints).toContainEqual(points[0])
+      expect(points.at(-1)?.y).toBeGreaterThan(points[0]?.y ?? Infinity)
+      expect(from).toBeGreaterThanOrEqual(0)
+      expect(from).toBeLessThan(1.1)
     }
   }
 })
 
-test('more power means more forks', () => {
-  const least = strike(360, 230, 740, 1 / 9).forks.length
-  const most = strike(360, 230, 740, 1).forks.length
-  expect(most).toBeGreaterThan(least)
+test('higher levels fork more, above all from 6th', () => {
+  const forks = LEVELS.map((level) => strikes(SKY, level)[0]?.forks.length ?? 0)
+  expect(forks).toEqual([...forks].sort((a, b) => a - b))
+  expect(forks[5]).toBeGreaterThanOrEqual(2 * (forks[4] ?? Infinity))
+})
+
+test('9th level brings down three bolts, and other levels one', () => {
+  expect(LEVELS.map((level) => strikes(SKY, level).length)).toEqual([
+    1, 1, 1, 1, 1, 1, 1, 1, 3,
+  ])
 })

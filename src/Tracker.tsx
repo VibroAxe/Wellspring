@@ -1,4 +1,4 @@
-import { type ReactNode, useState } from 'react'
+import { type ReactNode, useEffect, useState } from 'react'
 import type { SavedCharacter } from './characters/roster'
 import { MODES } from './modes'
 import { PlayPanels } from './PlayPanels'
@@ -30,7 +30,14 @@ export function Tracker(props: TrackerProps) {
   )
   const sheetShown = embedded && !drawerOpen
 
-  const { bolt, strikeFor } = useLightning()
+  // A form is often opened from far down the drawer. Without this, what comes
+  // next would start out of sight, behind the strip.
+  const formOpen = Boolean(form)
+  useEffect(() => {
+    document.documentElement.scrollTop = 0
+  }, [character.id, formOpen])
+
+  const { storm, strikeFor } = useLightning()
   const onAction = (action: Action) => {
     props.onAction(action)
     // Under an embedded sheet there is no sky to strike from.
@@ -46,7 +53,7 @@ export function Tracker(props: TrackerProps) {
   return (
     <div className={drawerOpen ? 'tracker drawer-open' : 'tracker'}>
       <h1 className="visually-hidden">Wellspring</h1>
-      {!sheetShown && <Upwelling bolt={bolt} />}
+      {!sheetShown && <Upwelling storm={storm} />}
       <Strip
         character={state}
         onAction={onAction}

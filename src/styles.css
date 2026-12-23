@@ -329,7 +329,7 @@ button.used {
 
 /* Upwelling: the backdrop. The glow and sparks animate only opacity and
    transform, which costs the least battery. A bolt is drawn only when one
-   strikes, and flashes twice. */
+   strikes. */
 
 .upwelling {
   position: fixed;
@@ -362,14 +362,16 @@ button.used {
    channel flashes, flickers once and dies away, the forks first. */
 .bolt {
   --fall: 220ms;
-  --width: calc(1.4px + 3.4px * var(--power));
+  --width: calc(1.2px + 4.6px * var(--power));
+  --start: calc(350ms * var(--order));
+  --land: calc(var(--start) + var(--fall));
   fill: none;
   stroke: var(--bolt-core);
   stroke-linecap: round;
   stroke-linejoin: round;
   filter: drop-shadow(0 0 2px var(--bolt)) drop-shadow(0 0 8px var(--bolt))
     drop-shadow(0 0 20px var(--glow));
-  animation: flash 1000ms var(--fall) both;
+  animation: flash 1000ms var(--land) both;
 }
 
 .bolt path {
@@ -380,18 +382,18 @@ button.used {
 .bolt .trunk {
   stroke-width: 1.2;
   animation:
-    grow var(--fall) linear forwards,
-    surge 1000ms var(--fall) forwards;
+    grow var(--fall) linear var(--start) forwards,
+    surge 1000ms var(--land) forwards;
 }
 
 .bolt .forks {
-  stroke-width: 0.9;
-  animation: die-back 420ms var(--fall) forwards;
+  stroke-width: calc(0.7px + 1.1px * var(--power));
+  animation: die-back 420ms var(--land) forwards;
 }
 
 .bolt .forks path {
-  animation: grow calc(var(--fall) * 0.4) linear calc(var(--fall) * var(--from))
-    forwards;
+  animation: grow calc(var(--fall) * 0.4) linear
+    calc(var(--start) + var(--fall) * var(--from)) forwards;
 }
 
 .bolt .impact {
@@ -399,7 +401,17 @@ button.used {
   stroke: none;
   opacity: 0;
   filter: blur(18px);
-  animation: impact 700ms var(--fall);
+  animation: impact 700ms var(--land);
+}
+
+/* Bolts in quick succession flash once each, without the flicker, which keeps
+   them to three flashes a second. */
+.quick .bolt {
+  animation-name: flash-once;
+}
+
+.quick .trunk {
+  animation-name: grow, surge-once;
 }
 
 .upwelling .spark {
@@ -450,6 +462,27 @@ button.used {
   }
   24% {
     stroke-width: calc(var(--width) * 0.8);
+  }
+  100% {
+    stroke-width: 0.6;
+  }
+}
+
+@keyframes flash-once {
+  0% {
+    opacity: 0.6;
+  }
+  4% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes surge-once {
+  4% {
+    stroke-width: var(--width);
   }
   100% {
     stroke-width: 0.6;

@@ -55,17 +55,26 @@ function lengthTo(points: Point[], index: number): number {
   return length
 }
 
-/** A new bolt, in pixels, from the sky at `top` down to the ground. More power,
-    from 0 to 1, means more forks. */
-export function strike(
-  width: number,
-  top: number,
-  ground: number,
-  power = 0.5,
-  random: Random = Math.random,
+/** Where a bolt can fall, in pixels. */
+export interface Sky {
+  width: number
+  top: number
+  ground: number
+}
+
+/** How many forks a bolt has: from 6th level, many more. */
+const forkCount = (level: number) =>
+  level < 6 ? 2 + Math.round(level * 0.7) : 9 + (level - 6) * 2
+
+/** A new bolt, starting between two fractions of the sky's width. */
+function strike(
+  { width, top, ground }: Sky,
+  level: number,
+  [west, east]: readonly [number, number],
+  random: Random,
 ): Bolt {
   const height = ground - top
-  const start = { x: width * between(random, 0.15, 0.85), y: top }
+  const start = { x: width * between(random, west, east), y: top }
   const lean = Math.min(width, height) * between(random, -0.3, 0.3)
   const end = {
     x: Math.min(width * 0.95, Math.max(width * 0.05, start.x + lean)),
@@ -75,7 +84,17 @@ export function strike(
 
   const length = lengthTo(trunk, trunk.length - 1)
   const forks: Fork[] = []
-  const count = Math.round(2 + power * 6 + random())
+  const fork = (root: Point, reach: number, side: number, from: number) => {
+    const tip = {
+      x: root.x + side * reach * between(random, 0.4, 0.9),
+      y: Math.min(ground, root.y + reach),
+    }
+    const points = crooked(root, tip, reach * 0.14, 4, random)
+    forks.push({ from, points })
+    return points
+  }
+
+  const count = forkCount(level)
   for (let n = 0; n < count; n++) {
     // Spread down the bolt, and shorter towards the ground.
     const index = Math.floor(
@@ -86,11 +105,30 @@ export function strike(
     const from = lengthTo(trunk, index) / length
     const reach = height * between(random, 0.12, 0.32) * (1 - from * 0.6)
     const side = random() < 0.5 ? -1 : 1
-    const tip = {
-      x: root.x + side * reach * between(random, 0.4, 0.9),
-      y: Math.min(ground, root.y + reach),
+    const points = fork(root, reach, side, from)
+    // From 6th level, every other fork splits again.
+    const split = points[Math.floor(points.length / 2)]
+    if (level >= 6 && n % 2 === 0 && split) {
+      fork(split, reach * 0.5, -side, from + 0.1)
     }
-    forks.push({ from, points: crooked(root, tip, reach * 0.14, 4, random) })
   }
   return { trunk, forks }
+}
+
+/** What a spell of this level brings down: one bolt, or for 9th level three in
+    quick succession, in different parts of the sky. */
+export function strikes(
+  sky: Sky,
+  level: number,
+  random: Random = Math.random,
+): Bolt[] {
+  const parts: [number, number][] =
+    level < 9
+      ? [[0.15, 0.85]]
+      : [
+          [0.08, 0.3],
+          [0.7, 0.92],
+          [0.4, 0.6],
+        ]
+  return parts.map((part) => strike(sky, level, part, random))
 }

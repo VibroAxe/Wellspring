@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react'
-import type { Point } from './lightning'
-import type { Strike } from './useLightning'
+import type { Bolt, Point } from './lightning'
+import type { Storm } from './useLightning'
 
 /** Left edge in %, size in px, seconds to rise, head start, drift in px. */
 const SPARKS = [
@@ -23,11 +23,22 @@ const SPARKS = [
 ]
 
 /** The backdrop: lightning from above, and a glow and sparks rising to meet it. */
-export function Upwelling({ bolt }: { bolt: Strike | null }) {
+export function Upwelling({ storm }: { storm: Storm | null }) {
   return (
     <div className="upwelling" aria-hidden="true">
       <div className="glow" />
-      <Lightning bolt={bolt} />
+      {/* A new key starts the animations again. */}
+      {storm && (
+        <svg
+          key={storm.id}
+          className={storm.bolts.length > 1 ? 'sky quick' : 'sky'}
+          style={{ '--power': storm.level / 9 } as CSSProperties}
+        >
+          {storm.bolts.map((bolt, index) => (
+            <Lightning key={index} bolt={bolt} order={index} />
+          ))}
+        </svg>
+      )}
       {SPARKS.map(([left, size, duration, headStart, drift], index) => (
         <span
           key={index}
@@ -48,38 +59,29 @@ export function Upwelling({ bolt }: { bolt: Strike | null }) {
   )
 }
 
-function Lightning({ bolt }: { bolt: Strike | null }) {
-  const ground = bolt?.trunk.at(-1)
+function Lightning({ bolt, order }: { bolt: Bolt; order: number }) {
+  const ground = bolt.trunk.at(-1)
   return (
-    <svg className="sky">
-      {/* A new key starts the animations again. */}
-      {bolt && ground && (
-        <g
-          key={bolt.id}
-          className="bolt"
-          style={{ '--power': bolt.power } as CSSProperties}
-        >
-          <ellipse
-            className="impact"
-            cx={ground.x}
-            cy={ground.y}
-            rx="90"
-            ry="34"
+    <g className="bolt" style={{ '--order': order } as CSSProperties}>
+      <ellipse
+        className="impact"
+        cx={ground?.x}
+        cy={ground?.y}
+        rx="90"
+        ry="34"
+      />
+      <g className="forks">
+        {bolt.forks.map(({ points, from }, index) => (
+          <path
+            key={index}
+            pathLength={1}
+            d={line(points)}
+            style={{ '--from': from } as CSSProperties}
           />
-          <g className="forks">
-            {bolt.forks.map(({ points, from }, index) => (
-              <path
-                key={index}
-                pathLength={1}
-                d={line(points)}
-                style={{ '--from': from } as CSSProperties}
-              />
-            ))}
-          </g>
-          <path className="trunk" pathLength={1} d={line(bolt.trunk)} />
-        </g>
-      )}
-    </svg>
+        ))}
+      </g>
+      <path className="trunk" pathLength={1} d={line(bolt.trunk)} />
+    </g>
   )
 }
 
