@@ -72,7 +72,7 @@ A browser-only tracker, hosted on GitHub Pages, in which the player sets up a so
 40. As a sorcerer of level 5 or above, I want a short rest button that returns half my sorcerer level in points once per long rest, so that the recovery feature is tracked.
 41. As a Standard mode player, I want the short rest to restore sorcery points only, so that it does not hand back spell points.
 42. As a Wellspring mode player, I want the short rest to restore into the Wellspring up to its maximum, so that it works with one pool.
-43. As a player below sorcerer level 5, I want no short rest recovery offered, so that I am not given a feature I lack.
+43. As a player below sorcerer level 5, I want the short rest shown but disabled, with the reason, so that I am not given a feature I lack or left looking for it.
 44. As a player, I want to track my two Innate Sorcery uses, so that I know whether I can activate it.
 45. As a player, I want manual plus and minus on every current value, so that I can correct mistakes and apply rulings.
 

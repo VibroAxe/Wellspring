@@ -19,6 +19,7 @@ import {
   CAST_COST,
   HIGH_LEVELS,
   INNATE_SORCERY_USES,
+  SHORT_REST_SORCERER_LEVEL,
   SORCERY_POINTS_SORCERER_LEVEL,
   type SpellLevel,
 } from './rules/tables'
@@ -48,12 +49,17 @@ export function PlayPanels({ history, ...actionProps }: PlayPanelsProps) {
           >
             Long rest
           </ActionButton>
-          {recovery > 0 && (
-            <ActionButton {...actionProps} action={{ type: 'short-rest' }}>
-              Short rest ({shortRestUsed ? 'used' : recovery})
-            </ActionButton>
-          )}
+          <ActionButton {...actionProps} action={{ type: 'short-rest' }}>
+            Short rest
+            {recovery > 0 && ` (${shortRestUsed ? 'used' : recovery})`}
+          </ActionButton>
         </div>
+        {recovery === 0 && (
+          <p>
+            Short rests return points from sorcerer level{' '}
+            {SHORT_REST_SORCERER_LEVEL}.
+          </p>
+        )}
       </section>
 
       <section>

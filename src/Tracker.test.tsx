@@ -142,10 +142,20 @@ test('a short rest restores sorcery points once, without asking', () => {
   expect(button('Short rest (2)').disabled).toBe(false)
 })
 
-test('offers no short rest below sorcerer level 5', () => {
-  startAtLevel(4)
-  expect(screen.queryByRole('button', { name: /^Short rest/ })).toBeNull()
-})
+test.each(['standard', 'wellspring'])(
+  'explains why there is no short rest below sorcerer level 5 in %s mode',
+  (mode) => {
+    const reason = 'Short rests return points from sorcerer level 5.'
+    startAtLevel(4, mode)
+    expect(button('Short rest').disabled).toBe(true)
+    screen.getByText(reason)
+    cleanup()
+    localStorage.clear()
+    startAtLevel(5, mode)
+    expect(button('Short rest (2)').disabled).toBe(false)
+    expect(screen.queryByText(reason)).toBeNull()
+  },
+)
 
 test('counts Innate Sorcery uses', () => {
   startAtLevel(1)
