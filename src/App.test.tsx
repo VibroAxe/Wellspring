@@ -44,6 +44,12 @@ test('the explainer takes its tables from the rules', () => {
       .getAllByRole('row')
       .slice(1)
       .map((row) => [...row.children].map((cell) => cell.textContent).join(' '))
+  expect(table('Points by sorcerer level')).toEqual([
+    '3 14 3 17',
+    '5 27 5 32',
+    '10 64 10 74',
+    '20 133 20 153',
+  ])
   expect(table('High-level casts')).toEqual([
     '6th 9 11',
     '7th 10 13',
@@ -68,4 +74,21 @@ test('the explainer takes its tables from the rules', () => {
     '8th 11 8',
     '9th 13 9',
   ])
+})
+
+test('the explainer stands on its own', () => {
+  window.location.hash = '#/explainer'
+  render(<App />)
+  expect(document.title).toBe('Sorcerous Wellspring')
+  const text = screen.getByRole('main').textContent
+  expect(text).toContain('Requires your DM’s approval')
+  for (const rule of ['One Wellspring', 'Casting', 'Sorcery', 'Rests']) {
+    screen.getByText(`${rule}.`)
+  }
+  expect(text).toContain('Unofficial fan content')
+})
+
+test('the title follows the view', () => {
+  render(<App />)
+  expect(document.title).toBe('Wellspring')
 })

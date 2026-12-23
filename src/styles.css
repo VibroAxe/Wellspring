@@ -451,22 +451,72 @@ dialog > * + * {
   background: #fff;
 }
 
-/* Tables on the explainer */
+/* Explainer */
 
-.page table {
+.explainer section,
+.explainer article,
+.explainer footer,
+.exchange > div {
+  display: grid;
+  gap: 12px;
+  align-content: start;
+}
+
+.explainer ul {
+  margin: 0;
+  padding-left: 1.3em;
+}
+
+.feat {
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-top: 4px double var(--accent);
+  border-bottom: 4px double var(--accent);
+  background: var(--surface);
+}
+
+.feat h1,
+.explainer h2 {
+  color: var(--accent);
+}
+
+.explainer h2 {
+  padding-bottom: 2px;
+  border-bottom: 1px solid var(--line);
+  font-size: 1.3rem;
+}
+
+.exchange {
+  display: grid;
+  gap: 20px;
+}
+
+.explainer table {
+  width: 100%;
   border-collapse: collapse;
 }
 
-.page caption {
+.explainer caption {
+  padding-bottom: 4px;
   text-align: left;
   font-weight: 700;
 }
 
-.page th,
-.page td {
-  padding: 4px 10px;
-  border-bottom: 1px solid var(--line);
+.explainer th,
+.explainer td {
+  padding: 5px 8px;
   text-align: center;
+}
+
+.explainer thead th {
+  border-bottom: 2px solid var(--line);
+  font-size: 0.85rem;
+  line-height: 1.2;
+  vertical-align: bottom;
+}
+
+.explainer tbody tr:nth-child(odd) {
+  background: var(--raised);
 }
 
 /* Wide windows, such as an unfolded phone: fewer, longer rows. */
@@ -504,5 +554,69 @@ dialog > * + * {
   .drawer-open .spends,
   .drawer-open .casts {
     display: none;
+  }
+}
+
+/* On paper: dark on white whatever the device setting, and no links. */
+@media print {
+  :root {
+    color-scheme: light;
+    --page: #fff;
+    --surface: #fff;
+    --raised: #f0ece2;
+    --line: #999;
+    --ink: #000;
+    --muted: #333;
+    --accent: #5c1414;
+  }
+
+  @page {
+    margin: 14mm;
+  }
+
+  body {
+    font-size: 10pt;
+    line-height: 1.35;
+  }
+
+  .page {
+    gap: 14px;
+    max-width: none;
+    padding: 0;
+  }
+
+  .screen-only {
+    display: none;
+  }
+
+  .explainer section,
+  .explainer article {
+    gap: 6px;
+  }
+
+  .exchange {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .explainer th,
+  .explainer td {
+    padding: 2px 6px;
+  }
+
+  .explainer h2 {
+    break-after: avoid;
+  }
+
+  .new-sheet {
+    break-before: page;
+  }
+
+  .feat,
+  table {
+    break-inside: avoid;
+  }
+
+  .explainer tbody tr {
+    print-color-adjust: exact;
   }
 }

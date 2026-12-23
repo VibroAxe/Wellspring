@@ -4,14 +4,18 @@
 
 **Blocked by:** 01
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] The page is reachable directly by its hash address and reads sensibly on its own, without the tracker
-- [ ] It contains the feat text, the comparison table and both exchange rate tables
-- [ ] Its numbers come from the same tables as the rules module, not a second copy
-- [ ] All wording is original; no rulebook text is reproduced, and the fan-content notice is shown
-- [ ] It prints cleanly on one or two pages
+- [x] The page is reachable directly by its hash address and reads sensibly on its own, without the tracker
+- [x] It contains the feat text, the comparison table and both exchange rate tables
+- [x] Its numbers come from the same tables as the rules module, not a second copy
+- [x] All wording is original; no rulebook text is reproduced, and the fan-content notice is shown
+- [x] It prints cleanly on one or two pages
 
 ## Comments
 
 The "High-level casts" section (ticket 03) and the standard exchange section (ticket 04) are already on the page and in the draft. The rest of the draft is still to be built.
+
+The rest of the page is now built. It prints on two pages, A4 or Letter, dark on white whatever the device setting.
+
+The draft said the feat is more generous in one way, the lossless exchange. It now also tells the DM about a second: sorcery points no longer have a limit of their own.

@@ -2,7 +2,7 @@
 
 A browser-only tracker for a D&D sorcerer who uses spell points: the 2024 (5.5e) sorcerer combined with the optional Spell Points rule from the 2014 Dungeon Master's Guide. Its homebrew single-pool option is written up as a feat, Sorcerous Wellspring. It tracks spell points and sorcery points, handles conversion between them, and resets on rests.
 
-Status: in development. The tracker keeps saved characters in either mode; `.scratch/v1/issues/` shows what is still to come.
+Status: in development. The tracker and the explainer work; `.scratch/v1/issues/` shows what is still to come.
 
 ## Where things are
 
