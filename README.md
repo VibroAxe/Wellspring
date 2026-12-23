@@ -2,7 +2,7 @@
 
 A browser-only tracker for a D&D sorcerer who uses spell points: the 2024 (5.5e) sorcerer combined with the optional Spell Points rule from the 2014 Dungeon Master's Guide. Its homebrew single-pool option is written up as a feat, Sorcerous Wellspring. It tracks spell points and sorcery points, handles conversion between them, and resets on rests.
 
-Status: specified, not yet built.
+Status: in development. The scaffold is in place; the tracker itself is not built yet.
 
 ## Where things are
 
@@ -18,8 +18,34 @@ Status: specified, not yet built.
 
 React, TypeScript, Vite and Vitest, deployed to GitHub Pages by a GitHub Actions workflow. No server and no accounts: everything is stored in the browser.
 
+## Development
+
+Needs Node.js 22.22.2 or later. Install the dependencies once:
+
+```bash
+npm install
+```
+
+Then each task is one command:
+
+| Task | Command |
+|---|---|
+| Run locally | `npm run dev` |
+| Run the tests | `npm test` |
+| Lint and check formatting | `npm run lint` |
+| Fix formatting | `npm run format` |
+| Type-check and build into `dist/` | `npm run build` |
+
+The tracker is the default view; the explainer is at `#/explainer`.
+
+## Deployment
+
+Every push to `main` runs `.github/workflows/deploy.yml`, which lints, tests, builds and publishes to GitHub Pages. A failing check stops the deploy. In the repository's settings, under Pages, the source must be set to GitHub Actions once before the first deploy.
+
+The workflow takes the base path from GitHub Pages, so it follows the repository name (`/Wellspring/`), or is `/` on a custom domain. Local builds use `/`.
+
 ## Licence
 
-MIT (to be added with the scaffold).
+MIT. See `LICENSE`.
 
 This is an unofficial fan tool. It describes rules in its own words and does not reproduce rulebook text.

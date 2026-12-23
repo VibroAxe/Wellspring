@@ -137,6 +137,6 @@ Assumptions made while writing this spec that were not explicitly agreed. Confir
 3. Undo history is capped (50 actions suggested) and saved with the character.
 4. Adjust may take Standard mode spell points over-maximum but never takes sorcery points or the Wellspring above their maximum.
 5. The level 7 option to pay sorcery points to activate Innate Sorcery is not modelled; the player uses the spend or adjust buttons.
-6. The GitHub repository is named `wellspring` (the local folder is `spell-point-sorcerer`); the Pages base path follows the repository name.
-7. The MIT licence names James Kinsman as the copyright holder.
+6. Checked: the GitHub repository is `VibroAxe/Wellspring`. The Pages base path follows the repository name; the deploy workflow reads it from GitHub Pages, so a rename or a custom domain needs no code change.
+7. Confirmed: the MIT licence names James Kinsman as the copyright holder.
 8. The tables in `docs/rules-reference.md` were written from memory and must be checked against the books.
