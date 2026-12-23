@@ -10,7 +10,7 @@ export interface Storm {
 }
 
 const LOAD_DELAY_MS = 600
-const LOAD_LEVEL = 8
+const LOAD_LEVEL = 6
 // Longer than the animation in styles.css, so that finished bolts are removed.
 const STORM_MS = 2200
 const LEAST_ROOM_PX = 40

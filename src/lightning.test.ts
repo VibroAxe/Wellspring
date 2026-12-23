@@ -24,14 +24,14 @@ test('forks split off along the bolt and head for the ground', () => {
   }
 })
 
-test('higher levels fork more, above all from 6th', () => {
+test('higher levels fork more, above all from 5th', () => {
   const forks = LEVELS.map((level) => strikes(SKY, level)[0]?.forks.length ?? 0)
   expect(forks).toEqual([...forks].sort((a, b) => a - b))
-  expect(forks[5]).toBeGreaterThanOrEqual(2 * (forks[4] ?? Infinity))
+  expect(forks[4]).toBeGreaterThanOrEqual(2 * (forks[3] ?? Infinity))
 })
 
-test('9th level brings down three bolts, and other levels one', () => {
+test('7th and 8th level bring down two bolts, 9th three and the rest one', () => {
   expect(LEVELS.map((level) => strikes(SKY, level).length)).toEqual([
-    1, 1, 1, 1, 1, 1, 1, 1, 3,
+    1, 1, 1, 1, 1, 1, 2, 2, 3,
   ])
 })

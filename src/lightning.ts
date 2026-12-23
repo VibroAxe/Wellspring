@@ -62,9 +62,9 @@ export interface Sky {
   ground: number
 }
 
-/** How many forks a bolt has: from 6th level, many more. */
+/** How many forks a bolt has: from 5th level, many more. */
 const forkCount = (level: number) =>
-  level < 6 ? 2 + Math.round(level * 0.7) : 9 + (level - 6) * 2
+  level < 5 ? 2 + Math.round(level * 0.6) : 9 + Math.round((level - 5) * 1.5)
 
 /** A new bolt, starting between two fractions of the sky's width. */
 function strike(
@@ -106,29 +106,37 @@ function strike(
     const reach = height * between(random, 0.12, 0.32) * (1 - from * 0.6)
     const side = random() < 0.5 ? -1 : 1
     const points = fork(root, reach, side, from)
-    // From 6th level, every other fork splits again.
+    // From 5th level, every other fork splits again.
     const split = points[Math.floor(points.length / 2)]
-    if (level >= 6 && n % 2 === 0 && split) {
+    if (level >= 5 && n % 2 === 0 && split) {
       fork(split, reach * 0.5, -side, from + 0.1)
     }
   }
   return { trunk, forks }
 }
 
-/** What a spell of this level brings down: one bolt, or for 9th level three in
-    quick succession, in different parts of the sky. */
+/** The parts of the sky that a spell's bolts fall in, in order. */
+function partsOfSky(level: number): [number, number][] {
+  if (level < 7) return [[0.15, 0.85]]
+  if (level < 9) {
+    return [
+      [0.12, 0.4],
+      [0.6, 0.88],
+    ]
+  }
+  return [
+    [0.08, 0.3],
+    [0.7, 0.92],
+    [0.4, 0.6],
+  ]
+}
+
+/** What a spell of this level brings down: one bolt, two in quick succession
+    from 7th level, or three for 9th. */
 export function strikes(
   sky: Sky,
   level: number,
   random: Random = Math.random,
 ): Bolt[] {
-  const parts: [number, number][] =
-    level < 9
-      ? [[0.15, 0.85]]
-      : [
-          [0.08, 0.3],
-          [0.7, 0.92],
-          [0.4, 0.6],
-        ]
-  return parts.map((part) => strike(sky, level, part, random))
+  return partsOfSky(level).map((part) => strike(sky, level, part, random))
 }
