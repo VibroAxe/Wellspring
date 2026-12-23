@@ -327,9 +327,9 @@ button.used {
   --heat: 100%;
 }
 
-/* Upwelling: the backdrop. Only opacity and transform are animated, which costs
-   the least battery. Each bolt has its own share of one cycle, so no two flash
-   together, and a strike is two pulses: well under three flashes a second. */
+/* Upwelling: the backdrop. The glow and sparks animate only opacity and
+   transform, which costs the least battery. A bolt is drawn only when one
+   strikes, and flashes twice: well under three flashes a second. */
 
 .upwelling {
   position: fixed;
@@ -350,33 +350,54 @@ button.used {
   animation: breathe 7s ease-in-out infinite alternate;
 }
 
-.upwelling .bolt {
+.sky {
   position: absolute;
-  top: 0;
-  left: max(0px, 50% - 280px);
-  width: min(100%, 560px);
-  height: 96%;
-  fill: none;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  opacity: 0;
-  animation: strike 13s linear infinite;
+  inset: 0;
+  width: 100%;
+  height: 100%;
 }
 
-.bolt g {
+/* A thin leader grows down, forking as it goes. When it lands, the whole
+   channel flashes, flickers once and dies away, the forks first. */
+.bolt {
+  --fall: 300ms;
+  fill: none;
   stroke: var(--bolt-core);
-  stroke-width: 2.2;
-  filter: drop-shadow(0 0 2px var(--bolt)) drop-shadow(0 0 7px var(--bolt))
-    drop-shadow(0 0 18px var(--glow));
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 0 2px var(--bolt)) drop-shadow(0 0 8px var(--bolt))
+    drop-shadow(0 0 20px var(--glow));
+  animation: flash 1000ms var(--fall) both;
 }
 
 .bolt path {
-  /* The bolt stretches to fit the window, but its thickness does not. */
-  vector-effect: non-scaling-stroke;
+  stroke-dasharray: 1 2;
+  stroke-dashoffset: 1.02;
+}
+
+.bolt .trunk {
+  stroke-width: 1.2;
+  animation:
+    grow var(--fall) linear forwards,
+    surge 1000ms var(--fall) forwards;
 }
 
 .bolt .forks {
-  stroke-width: 1;
+  stroke-width: 0.9;
+  animation: die-back 420ms var(--fall) forwards;
+}
+
+.bolt .forks path {
+  animation: grow calc(var(--fall) * 0.4) linear calc(var(--fall) * var(--from))
+    forwards;
+}
+
+.bolt .impact {
+  fill: var(--bolt);
+  stroke: none;
+  opacity: 0;
+  filter: blur(18px);
+  animation: impact 700ms var(--fall);
 }
 
 .upwelling .spark {
@@ -394,22 +415,54 @@ button.used {
   }
 }
 
-@keyframes strike {
-  0% {
-    opacity: 0;
+@keyframes grow {
+  to {
+    stroke-dashoffset: 0;
   }
-  0.6% {
+}
+
+@keyframes flash {
+  0% {
+    opacity: 0.6;
+  }
+  4% {
     opacity: 1;
   }
-  2% {
-    opacity: 0.2;
+  16% {
+    opacity: 0.35;
   }
-  3.6% {
-    opacity: 0.75;
+  24% {
+    opacity: 0.9;
   }
-  9%,
   100% {
     opacity: 0;
+  }
+}
+
+@keyframes surge {
+  4% {
+    stroke-width: 3.6;
+  }
+  16% {
+    stroke-width: 1.8;
+  }
+  24% {
+    stroke-width: 3;
+  }
+  100% {
+    stroke-width: 0.6;
+  }
+}
+
+@keyframes die-back {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes impact {
+  8% {
+    opacity: 0.8;
   }
 }
 
@@ -427,14 +480,10 @@ button.used {
   }
 }
 
-/* A still picture for anyone who has asked their device for less motion. */
+/* Only the glow for anyone who has asked their device for less motion. */
 @media (prefers-reduced-motion: reduce) {
   .upwelling * {
     animation: none !important;
-  }
-
-  .upwelling .bolt:nth-of-type(2) {
-    opacity: 0.2;
   }
 }
 
