@@ -1,27 +1,18 @@
-import { useState } from 'react'
-import {
-  APPEARANCES,
-  applyLook,
-  loadLook,
-  type Look,
-  saveLook,
-  THEMES,
-} from './look'
+import { APPEARANCES, type Look, THEMES } from './look'
 
-/** Applies each choice at once, and remembers it in this browser. */
-export function LookSettings() {
-  const [look, setLook] = useState(loadLook)
+interface LookSettingsProps {
+  /** Whose look it is. */
+  name: string
+  look: Look
+  onChange: (look: Look) => void
+}
 
-  function choose(choice: Partial<Look>) {
-    const chosen = { ...look, ...choice }
-    setLook(chosen)
-    applyLook(chosen)
-    saveLook(chosen)
-  }
-
+/** The active character's look. Each choice applies at once. */
+export function LookSettings({ name, look, onChange }: LookSettingsProps) {
+  const choose = (choice: Partial<Look>) => onChange({ ...look, ...choice })
   return (
     <section>
-      <h3>Look</h3>
+      <h3>Look for {name}</h3>
       <div className="form">
         <Choice
           label="Theme"

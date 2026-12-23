@@ -14,4 +14,4 @@
 
 ## Comments
 
-In the drawer under Look. It is a setting of this browser, not of a character, so it has its own key in local storage (`wellspring-look`) and the characters' record is unchanged. `index.html` applies it before anything is drawn.
+In the drawer under Look. `index.html` applies it before anything is drawn. James then asked for it to belong to the character: see ticket 02.

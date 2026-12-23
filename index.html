@@ -21,15 +21,19 @@
     <link rel="icon" href="/icon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <script>
-      // Before anything is drawn, so that the wrong colours never show. The
-      // key is LOOK_KEY in src/look.ts; styles.css ignores unknown values.
+      // The active character's look, before anything is drawn, so that the
+      // wrong colours never show. See src/characters/storage.ts for the record;
+      // styles.css ignores unknown values.
       try {
+        const { characters, activeId } = JSON.parse(
+          localStorage.getItem('wellspring'),
+        )
         Object.assign(
           document.documentElement.dataset,
-          JSON.parse(localStorage.getItem('wellspring-look')),
+          characters.find(({ id }) => id === activeId).look,
         )
       } catch {
-        // Nothing usable is saved, so the look is the default.
+        // There is no character yet, so the look is the default.
       }
     </script>
     <title>Wellspring</title>

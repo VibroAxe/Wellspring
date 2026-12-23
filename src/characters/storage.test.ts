@@ -46,12 +46,42 @@ test('loads what was saved', () => {
 test('the record carries a schema version', () => {
   save(roster)
   expect(JSON.parse(localStorage.getItem(RECORD_KEY)!)).toMatchObject({
-    version: 1,
+    version: 2,
+  })
+})
+
+test('version 1 characters load whole, with the default look', () => {
+  const characters = roster.characters.map((character) => ({
+    ...character,
+    look: undefined, // JSON leaves it out.
+  }))
+  localStorage.setItem(
+    RECORD_KEY,
+    JSON.stringify({ version: 1, activeId: roster.activeId, characters }),
+  )
+  expect(load()).toEqual({ ok: true, roster })
+})
+
+test('a character with a damaged look still loads', () => {
+  const [ash, bryn] = JSON.parse(JSON.stringify(roster.characters))
+  ash.look = { theme: 'gone', appearance: 'dark' }
+  localStorage.setItem(
+    RECORD_KEY,
+    JSON.stringify({ version: 2, activeId: 2, characters: [ash, bryn] }),
+  )
+  expect(load()).toMatchObject({
+    ok: true,
+    roster: {
+      characters: [
+        { name: 'Ash', look: { theme: 'upwelling', appearance: 'dark' } },
+        { name: 'Bryn' },
+      ],
+    },
   })
 })
 
 describe('an unreadable record', () => {
-  const saved = JSON.stringify({ version: 1, ...roster })
+  const saved = JSON.stringify({ version: 2, ...roster })
   type LooseCharacter = Record<string, unknown> & {
     state: Record<string, unknown>
   }
@@ -67,10 +97,10 @@ describe('an unreadable record', () => {
   }
 
   test.each<[string, string]>([
-    ['is not JSON', '{"version":1,'],
+    ['is not JSON', '{"version":2,'],
     ['is not an object', 'null'],
-    ['has an unknown version', altered((r) => (r.version = 2))],
-    ['has no characters', '{"version":1,"activeId":null}'],
+    ['has an unknown version', altered((r) => (r.version = 3))],
+    ['has no characters', '{"version":2,"activeId":null}'],
     ['has no such active character', altered((r) => (r.activeId = 99))],
     ['repeats an id', altered((r) => (r.characters[0].id = 2))],
     ['has a blank name', altered((r) => (r.characters[0].name = ' '))],

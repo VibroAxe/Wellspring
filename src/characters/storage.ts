@@ -1,3 +1,4 @@
+import { knownLook } from '../look'
 import {
   type Character,
   sorceryPointMaximum,
@@ -21,7 +22,8 @@ const COPY_KEY = 'wellspring-unreadable-'
 
 // Raise this when the record's shape changes, and convert older versions in
 // load() so that nobody loses a character (ADR 0006).
-const VERSION = 1
+// 2: each character has a look.
+const VERSION = 2
 
 export type Loaded = { ok: true; roster: Roster } | { ok: false }
 
@@ -37,8 +39,16 @@ export function load(): Loaded {
   if (text === null) return { ok: true, roster: EMPTY_ROSTER }
   try {
     const record: unknown = JSON.parse(text)
-    if (isObject(record) && record.version === VERSION && isRoster(record)) {
-      const { characters, activeId } = record
+    if (
+      isObject(record) &&
+      (record.version === 1 || record.version === VERSION) &&
+      isRoster(record)
+    ) {
+      const { activeId } = record
+      const characters = record.characters.map((character) => ({
+        ...character,
+        look: knownLook(character.look),
+      }))
       return { ok: true, roster: { characters, activeId } }
     }
   } catch {
@@ -88,6 +98,7 @@ function isWholeNumber(value: unknown, min: number, max = Infinity) {
   )
 }
 
+/** Leaves out the look, which load() puts right instead. */
 function isRoster(record: Unchecked<Roster>): record is Roster {
   const { characters, activeId } = record
   if (!Array.isArray(characters) || !characters.every(isSavedCharacter)) {

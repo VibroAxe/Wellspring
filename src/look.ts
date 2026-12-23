@@ -1,4 +1,4 @@
-// How the app looks, which is a setting of this browser and not of a character.
+// How the app looks while a character is active. Each has a look of its own.
 
 export const APPEARANCES = {
   device: 'Same as device',
@@ -16,33 +16,17 @@ export interface Look {
   appearance: keyof typeof APPEARANCES
 }
 
-// index.html reads this too, so that the page opens in the right colours.
-export const LOOK_KEY = 'wellspring-look'
+export const DEFAULT_LOOK: Look = { theme: 'upwelling', appearance: 'device' }
 
-const DEFAULT_LOOK: Look = { theme: 'upwelling', appearance: 'device' }
-
-/** The saved look, with the default for anything missing or unknown. */
-export function loadLook(): Look {
-  try {
-    const saved = JSON.parse(localStorage.getItem(LOOK_KEY) ?? '{}') as Look
-    return {
-      theme: Object.hasOwn(THEMES, saved.theme)
-        ? saved.theme
-        : DEFAULT_LOOK.theme,
-      appearance: Object.hasOwn(APPEARANCES, saved.appearance)
-        ? saved.appearance
-        : DEFAULT_LOOK.appearance,
-    }
-  } catch {
-    return DEFAULT_LOOK
-  }
-}
-
-export function saveLook(look: Look) {
-  try {
-    localStorage.setItem(LOOK_KEY, JSON.stringify(look))
-  } catch {
-    // It still applies until the page closes.
+/** A saved look, with the default for anything missing or unknown: how a
+    character looks is never a reason to refuse to load it. */
+export function knownLook(saved: unknown): Look {
+  const { theme, appearance } = { ...DEFAULT_LOOK, ...(saved as Look | null) }
+  return {
+    theme: Object.hasOwn(THEMES, theme) ? theme : DEFAULT_LOOK.theme,
+    appearance: Object.hasOwn(APPEARANCES, appearance)
+      ? appearance
+      : DEFAULT_LOOK.appearance,
   }
 }
 

@@ -1,3 +1,4 @@
+import { DEFAULT_LOOK, type Look } from '../look'
 import { type Character, newCharacter } from '../rules/rules'
 
 export interface HistoryEntry {
@@ -14,6 +15,7 @@ export interface SavedCharacter {
   sheetLink: string
   /** Whether to frame the sheet below the strip. */
   embedSheet: boolean
+  look: Look
   /** Everything the rules know about the character. */
   state: Character
   /** Actions that can be undone, oldest first. */
@@ -23,7 +25,7 @@ export interface SavedCharacter {
 /** What the rules know nothing about, so undo leaves alone. */
 export type Identity = Pick<SavedCharacter, 'name' | 'sheetLink' | 'embedSheet'>
 
-export type CharacterDetails = Omit<SavedCharacter, 'id' | 'history'>
+export type CharacterDetails = Omit<SavedCharacter, 'id' | 'look' | 'history'>
 
 /** What the create form starts from. */
 export const NEW_CHARACTER: SavedCharacter = {
@@ -31,6 +33,7 @@ export const NEW_CHARACTER: SavedCharacter = {
   name: '',
   sheetLink: '',
   embedSheet: false,
+  look: DEFAULT_LOOK,
   state: newCharacter(1),
   history: [],
 }
@@ -53,7 +56,10 @@ export function addCharacter(
 ): Roster {
   const id = 1 + Math.max(0, ...characters.map((character) => character.id))
   return {
-    characters: [...characters, { ...details, id, history: [] }],
+    characters: [
+      ...characters,
+      { ...details, id, look: DEFAULT_LOOK, history: [] },
+    ],
     activeId: id,
   }
 }

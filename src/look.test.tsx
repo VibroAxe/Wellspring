@@ -2,8 +2,8 @@ import { cleanup, render } from '@testing-library/react'
 import { afterEach, beforeEach, expect, test } from 'vitest'
 import page from '../index.html?raw'
 import { App } from './App'
-import { loadLook, LOOK_KEY } from './look'
-import { field, fill, startAtLevel } from './testApp'
+import { knownLook } from './look'
+import { createCharacter, field, fill, startAtLevel, tap } from './testApp'
 
 const root = document.documentElement
 
@@ -24,7 +24,7 @@ afterEach(cleanup)
 test('follows the device until the player chooses light or dark', () => {
   startAtLevel(1)
   expect(field('Light or dark').value).toBe('device')
-  expect(root.dataset.appearance).toBeUndefined()
+  expect(root.dataset.appearance).toBe('device')
   fill('Light or dark', 'dark')
   expect(root.dataset.appearance).toBe('dark')
 })
@@ -46,22 +46,48 @@ test('the player can change theme without changing light or dark', () => {
   fill('Theme', 'parchment')
   openPage()
   expect(root.dataset).toMatchObject({ theme: 'parchment', appearance: 'dark' })
-  expect(loadLook()).toEqual({ theme: 'parchment', appearance: 'dark' })
 })
 
-test('a setting saved before there were themes keeps its light or dark', () => {
-  localStorage.setItem(LOOK_KEY, '{"appearance":"dark"}')
-  expect(loadLook()).toEqual({ theme: 'upwelling', appearance: 'dark' })
-})
-
-test.each([
-  '',
-  'not JSON',
-  'null',
-  '7',
-  '{"appearance":"toString","theme":"x"}',
-])('a damaged setting (%j) falls back to the default look', (saved) => {
-  localStorage.setItem(LOOK_KEY, saved)
+test('each character has a look of its own', () => {
+  startAtLevel(1)
+  fill('Theme', 'parchment')
+  tap('New character')
+  createCharacter('Ash')
+  expect(root.dataset.theme).toBe('upwelling')
+  fill('Light or dark', 'dark')
+  tap('Play Vex')
+  expect(root.dataset).toMatchObject({
+    theme: 'parchment',
+    appearance: 'device',
+  })
+  tap('Play Ash')
+  expect(root.dataset).toMatchObject({ theme: 'upwelling', appearance: 'dark' })
   openPage()
-  expect(loadLook()).toEqual({ theme: 'upwelling', appearance: 'device' })
+  expect(root.dataset).toMatchObject({ theme: 'upwelling', appearance: 'dark' })
 })
+
+test('undo leaves the look alone', () => {
+  startAtLevel(1)
+  tap('Cast 1st (2)')
+  fill('Theme', 'parchment')
+  tap('Undo')
+  expect(root.dataset.theme).toBe('parchment')
+})
+
+test('with no characters left the look is the default', () => {
+  startAtLevel(1)
+  fill('Theme', 'parchment')
+  tap('Delete Vex')
+  tap('Delete')
+  expect(root.dataset.theme).toBe('upwelling')
+})
+
+test.each([undefined, null, 7, 'x', { theme: 'x', appearance: 'toString' }])(
+  'a missing or damaged look (%j) becomes the default',
+  (saved) => {
+    expect(knownLook(saved)).toEqual({
+      theme: 'upwelling',
+      appearance: 'device',
+    })
+  },
+)

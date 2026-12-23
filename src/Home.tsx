@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useState } from 'react'
+import { type ReactNode, useEffect, useLayoutEffect, useState } from 'react'
 import { CharacterForm } from './characters/CharacterForm'
 import { CharacterList } from './characters/CharacterList'
 import {
@@ -14,6 +14,7 @@ import {
 import { perform, undo } from './characters/history'
 import { load, RECORD_KEY, save } from './characters/storage'
 import { UnreadableCharacters } from './characters/UnreadableCharacters'
+import { applyLook, DEFAULT_LOOK } from './look'
 import { LookSettings } from './LookSettings'
 import { Tracker } from './Tracker'
 import { Upwelling } from './Upwelling'
@@ -33,6 +34,11 @@ export function Home() {
     window.addEventListener('storage', reload)
     return () => window.removeEventListener('storage', reload)
   }, [])
+
+  const active = loaded.ok ? activeCharacter(loaded.roster) : undefined
+  const { theme, appearance } = active?.look ?? DEFAULT_LOOK
+  // Before the browser draws, so that a switch does not flash the old colours.
+  useLayoutEffect(() => applyLook({ theme, appearance }), [theme, appearance])
 
   function change(roster: Roster) {
     setLoaded({ ok: true, roster })
@@ -133,7 +139,11 @@ function Characters({
         onDelete={(id) => onChange(removeCharacter(roster, id))}
         onCreate={() => setForm('new')}
       />
-      <LookSettings />
+      <LookSettings
+        name={active.name}
+        look={active.look}
+        onChange={(look) => changeActive({ ...active, look })}
+      />
       <ExplainerLink />
     </Tracker>
   )

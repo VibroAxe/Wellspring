@@ -36,7 +36,9 @@ James chose Upwelling with lightning and some animation, and it replaced Parchme
 
 ## Comments
 
-Ships Upwelling (the default) and Parchment. James said to go ahead without answering the questions, so two assumptions are open to change: the theme is one setting for the app, like light or dark, and Arcane is left out until wanted.
+Ships Upwelling (the default) and Parchment. James wants the look, both theme and light or dark, to belong to each character. A new character starts with Upwelling, following the device. Arcane is left out until wanted.
+
+The saved record is now version 2. Version 1 records load with the default look.
 
 Parchment has no backdrop, so no lightning either; the drawer says so. To add a theme, name it in `THEMES` in `src/look.ts` and give it a block in `src/styles.css`.
 

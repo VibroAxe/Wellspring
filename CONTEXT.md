@@ -89,7 +89,7 @@ _Avoid_: rage, charges
 ### App
 
 **Character**:
-A saved sorcerer: name, sorcerer level, mode, maximum bonuses, sheet link, and current pool state.
+A saved sorcerer: name, sorcerer level, mode, maximum bonuses, sheet link, look, and current pool state.
 _Avoid_: profile, save, sheet
 
 **Active character**:
@@ -117,7 +117,7 @@ The short list of recent actions shown in the drawer, newest first.
 _Avoid_: history (reserved for the undo stack), audit trail
 
 **Theme**:
-The app's colours, type and ornament, such as Upwelling (the default) or Parchment. Every theme has a light and a dark version, and a choice between those is separate from the theme. Both are settings of the browser, not of a character.
+The app's colours, type and ornament, such as Upwelling (the default) or Parchment. Every theme has a light and a dark version, and a choice between those is separate from the theme. The two together are a character's **look**.
 _Avoid_: skin, mode (reserved for Standard and Wellspring)
 
 **Explainer**:

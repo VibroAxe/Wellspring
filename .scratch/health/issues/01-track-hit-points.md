@@ -22,7 +22,7 @@
 - **Rules:** hit points are not a pool of points to cast from, so they belong beside `innateSorceryUses` in the state that both modes share, not in `Pool`. Actions: take damage, heal, set temporary hit points, set maximum.
 - **Strip:** `PoolGauge` in `src/Strip.tsx` can show hit points, and `QuickAmounts` is there if one-tap amounts turn out to be wanted. They go in the `resources` row, which wraps.
 - **Room:** see the strip heights in the comments. Another row costs 52 px, so a short window may have to choose what to show.
-- **Storage:** version 1 is deployed, so saved records need a version 2 and a step that upgrades version 1. This will be the first (ADR 0006).
+- **Storage:** saved records need a version 3, and `load()` in `src/characters/storage.ts` must fill in what versions 1 and 2 lack, as it already does for the look (ADR 0006).
 
 ## Questions
 
