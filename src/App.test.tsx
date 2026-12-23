@@ -34,3 +34,16 @@ test('follows the hash address as it changes', () => {
   })
   expect(heading()).toBe('Sorcerous Wellspring')
 })
+
+test('the explainer sets out the high-level cast limit', () => {
+  window.location.hash = '#/explainer'
+  render(<App />)
+  const rows = screen.getAllByRole('row').map((row) => row.textContent)
+  expect(rows).toEqual([
+    'Spell levelPoint costAvailable from sorcerer level',
+    '6th911',
+    '7th1013',
+    '8th1115',
+    '9th1317',
+  ])
+})

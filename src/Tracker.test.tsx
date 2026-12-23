@@ -63,3 +63,21 @@ test('adjusts each pool within its bounds', () => {
   expect(pool('Sorcery points')).toBe('0 / 2')
   expect(button('Remove 1 sorcery point').disabled).toBe(true)
 })
+
+test('a used high-level cast looks used, not unaffordable, and can be restored', () => {
+  renderAtLevel(11)
+  tap('Cast 6th (9)')
+  expect(button('Cast 6th (used)').disabled).toBe(true)
+  expect(button('Cast 6th (used)').title).toBe('Used until a long rest')
+  tap('Restore 6th')
+  expect(button('Cast 6th (9)').disabled).toBe(false)
+  expect(pool('Spell points')).toBe('64 / 73')
+  expect(screen.queryByRole('button', { name: 'Restore 6th' })).toBeNull()
+})
+
+test('a long rest restores high-level casts', () => {
+  renderAtLevel(11)
+  tap('Cast 6th (9)')
+  tap('Long rest')
+  expect(button('Cast 6th (9)').disabled).toBe(false)
+})

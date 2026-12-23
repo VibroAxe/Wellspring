@@ -139,4 +139,4 @@ Assumptions made while writing this spec that were not explicitly agreed. Confir
 5. The level 7 option to pay sorcery points to activate Innate Sorcery is not modelled; the player uses the spend or adjust buttons.
 6. Checked: the GitHub repository is `VibroAxe/Wellspring`. The Pages base path follows the repository name; the deploy workflow reads it from GitHub Pages, so a rename or a custom domain needs no code change.
 7. Confirmed: the MIT licence names James Kinsman as the copyright holder.
-8. The tables in `docs/rules-reference.md` were written from memory. The spell point, cost to cast and sorcery point values are confirmed; the fund and burn tables must still be checked against the books.
+8. Confirmed: the values in every table in `docs/rules-reference.md`, which were first written from memory.

@@ -2,6 +2,7 @@ import { type ReactNode, useState } from 'react'
 import {
   type Action,
   castableSpellLevels,
+  isHighLevelCastUsed,
   newCharacter,
   type Pool,
   type Refusal,
@@ -9,24 +10,15 @@ import {
   spellPointMaximum,
   transition,
 } from './rules/rules'
-import { CAST_COST, MAX_SORCERER_LEVEL, type SpellLevel } from './rules/tables'
+import { ORDINALS } from './ordinals'
+import { CAST_COST, MAX_SORCERER_LEVEL } from './rules/tables'
 import { EXPLAINER_HASH } from './useView'
-
-const ORDINALS: Record<SpellLevel, string> = {
-  1: '1st',
-  2: '2nd',
-  3: '3rd',
-  4: '4th',
-  5: '5th',
-  6: '6th',
-  7: '7th',
-  8: '8th',
-  9: '9th',
-}
 
 const REASONS: Record<Refusal, string> = {
   'spell-level-not-castable': 'Your sorcerer level is too low',
   'not-enough-spell-points': 'Not enough spell points',
+  'high-level-cast-used': 'Used until a long rest',
+  'high-level-cast-not-used': 'Not used yet',
   'below-zero': 'Already at zero',
   'above-maximum': 'Already at the maximum',
   'invalid-sorcerer-level': 'Sorcerer level must be from 1 to 20',
@@ -109,14 +101,23 @@ export function Tracker() {
 
       <h2>Cast</h2>
       <ul>
-        {castableSpellLevels(sorcererLevel).map((spellLevel) => (
-          <li key={spellLevel}>
-            {actionButton(
-              { type: 'cast', spellLevel },
-              `Cast ${ORDINALS[spellLevel]} (${CAST_COST[spellLevel]})`,
-            )}
-          </li>
-        ))}
+        {castableSpellLevels(sorcererLevel).map((spellLevel) => {
+          const used = isHighLevelCastUsed(character, spellLevel)
+          const ordinal = ORDINALS[spellLevel]
+          return (
+            <li key={spellLevel}>
+              {actionButton(
+                { type: 'cast', spellLevel },
+                `Cast ${ordinal} (${used ? 'used' : CAST_COST[spellLevel]})`,
+              )}{' '}
+              {used &&
+                actionButton(
+                  { type: 'restore-high-level-cast', spellLevel },
+                  `Restore ${ordinal}`,
+                )}
+            </li>
+          )
+        })}
       </ul>
 
       <h2>Rest</h2>

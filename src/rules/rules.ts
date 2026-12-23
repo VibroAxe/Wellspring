@@ -1,6 +1,8 @@
 import {
   BY_SORCERER_LEVEL,
   CAST_COST,
+  HIGH_LEVELS,
+  type HighLevel,
   MAX_SORCERER_LEVEL,
   SPELL_LEVELS,
   type SpellLevel,
@@ -10,6 +12,7 @@ export interface Character {
   sorcererLevel: number
   spellPoints: number
   sorceryPoints: number
+  usedHighLevelCasts: readonly HighLevel[]
 }
 
 export type Pool = 'spellPoints' | 'sorceryPoints'
@@ -17,12 +20,15 @@ export type Pool = 'spellPoints' | 'sorceryPoints'
 export type Action =
   | { type: 'cast'; spellLevel: SpellLevel }
   | { type: 'adjust'; pool: Pool; by: number }
+  | { type: 'restore-high-level-cast'; spellLevel: HighLevel }
   | { type: 'long-rest' }
   | { type: 'set-level'; sorcererLevel: number }
 
 export type Refusal =
   | 'spell-level-not-castable'
   | 'not-enough-spell-points'
+  | 'high-level-cast-used'
+  | 'high-level-cast-not-used'
   | 'below-zero'
   | 'above-maximum'
   | 'invalid-sorcerer-level'
@@ -55,7 +61,21 @@ export function newCharacter(sorcererLevel: number): Character {
     sorcererLevel,
     spellPoints: spellPointMaximum(sorcererLevel),
     sorceryPoints: sorceryPointMaximum(sorcererLevel),
+    usedHighLevelCasts: [],
   }
+}
+
+function isHighLevel(spellLevel: SpellLevel): spellLevel is HighLevel {
+  return HIGH_LEVELS.some((level) => level === spellLevel)
+}
+
+export function isHighLevelCastUsed(
+  character: Character,
+  spellLevel: SpellLevel,
+): spellLevel is HighLevel {
+  return (
+    isHighLevel(spellLevel) && character.usedHighLevelCasts.includes(spellLevel)
+  )
 }
 
 /** The character after an action, or the reason the rules refuse it. */
@@ -65,6 +85,8 @@ export function transition(character: Character, action: Action): Result {
       return cast(character, action.spellLevel)
     case 'adjust':
       return adjust(character, action.pool, action.by)
+    case 'restore-high-level-cast':
+      return restoreHighLevelCast(character, action.spellLevel)
     case 'long-rest':
       return allow(newCharacter(character.sorcererLevel))
     case 'set-level':
@@ -84,9 +106,31 @@ function cast(character: Character, spellLevel: SpellLevel): Result {
   if (!castableSpellLevels(character.sorcererLevel).includes(spellLevel)) {
     return refuse('spell-level-not-castable')
   }
+  if (isHighLevelCastUsed(character, spellLevel)) {
+    return refuse('high-level-cast-used')
+  }
   const spellPoints = character.spellPoints - CAST_COST[spellLevel]
   if (spellPoints < 0) return refuse('not-enough-spell-points')
-  return allow({ ...character, spellPoints })
+  const usedHighLevelCasts = isHighLevel(spellLevel)
+    ? [...character.usedHighLevelCasts, spellLevel]
+    : character.usedHighLevelCasts
+  return allow({ ...character, spellPoints, usedHighLevelCasts })
+}
+
+// For DM rulings. Returning the points as well is left to adjust.
+function restoreHighLevelCast(
+  character: Character,
+  spellLevel: HighLevel,
+): Result {
+  if (!isHighLevelCastUsed(character, spellLevel)) {
+    return refuse('high-level-cast-not-used')
+  }
+  return allow({
+    ...character,
+    usedHighLevelCasts: character.usedHighLevelCasts.filter(
+      (level) => level !== spellLevel,
+    ),
+  })
 }
 
 function adjust(character: Character, pool: Pool, by: number): Result {

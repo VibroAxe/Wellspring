@@ -33,6 +33,21 @@ The feat is more generous than the standard rules in one way: there is no loss w
 
 ---
 
+## High-level casts: with or without the feat
+
+Spells of 6th level and above are limited by more than points. You can cast one spell of each of these levels per long rest, however many points you have left.
+
+| Spell level | Point cost | Available from sorcerer level |
+|---|---|---|
+| 6th | 9 | 11 |
+| 7th | 10 | 13 |
+| 8th | 11 | 15 |
+| 9th | 13 | 17 |
+
+Each level is counted separately, so casting a 6th-level spell leaves your 7th-level cast untouched. A short rest does not bring a used cast back; a long rest brings them all back. The larger pools at sorcerer levels 18 to 20 do not add a second cast at any of these levels: the extra points go on other spells.
+
+---
+
 ## Without the feat: the standard exchange
 
 A spell point sorcerer without this feat keeps two pools and trades between them at the Font of Magic rates.

@@ -11,3 +11,7 @@
 - [ ] Its numbers come from the same tables as the rules module, not a second copy
 - [ ] All wording is original; no rulebook text is reproduced, and the fan-content notice is shown
 - [ ] It prints cleanly on one or two pages
+
+## Comments
+
+The "High-level casts" section is already on the page and in the draft (added with ticket 03). The rest of the draft is still to be built.

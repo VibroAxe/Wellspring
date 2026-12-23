@@ -3,6 +3,10 @@
 export const SPELL_LEVELS = [1, 2, 3, 4, 5, 6, 7, 8, 9] as const
 export type SpellLevel = (typeof SPELL_LEVELS)[number]
 
+/** Castable once each per long rest. */
+export const HIGH_LEVELS = [6, 7, 8, 9] as const
+export type HighLevel = (typeof HIGH_LEVELS)[number]
+
 export const MAX_SORCERER_LEVEL = 20
 
 interface SorcererLevelRow {

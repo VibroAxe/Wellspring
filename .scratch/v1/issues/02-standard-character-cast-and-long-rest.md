@@ -6,7 +6,7 @@
 
 **Status:** resolved
 
-- [ ] The tables in `docs/rules-reference.md` have been checked against the books and corrected if needed (spec, Further Notes 8)
+- [x] The tables in `docs/rules-reference.md` have been checked against the books and corrected if needed (spec, Further Notes 8)
 - [x] Spell point maximum, sorcery point maximum and highest spell level are correct for every sorcerer level 1 to 20, covered by tests
 - [x] No sorcery point pool is shown at sorcerer level 1
 - [x] One cast button per castable level, each showing its cost; unaffordable casts are disabled and refused by the rules module
@@ -16,6 +16,6 @@
 
 ## Comments
 
-James confirmed the values this ticket relies on: spell points and sorcery points by sorcerer level, highest spell level and cost to cast. The fund and burn tables are not used here and are still to be confirmed before ticket 04; tick the first criterion then.
+James confirmed the values this ticket relies on: spell points and sorcery points by sorcerer level, highest spell level and cost to cast. The fund and burn tables, not used here, were confirmed afterwards at the start of ticket 03.
 
 Casts at 6th level and above can be repeated until ticket 03 adds the high-level cast limit.
