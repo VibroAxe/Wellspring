@@ -1,0 +1,68 @@
+# Explainer draft: Sorcerous Wellspring
+
+Draft text for the explainer page of the Wellspring app. The page is styled like a feat entry in a rulebook, is reachable at its own address so it can be sent to a DM, and is written entirely in our own words.
+
+---
+
+## Sorcerous Wellspring
+
+*Homebrew feat. Prerequisite: Sorcerer, at a table using the Spell Points variant. Requires your DM's approval.*
+
+Your magic does not come in two kinds. The power you shape into spells and the power you bend them with rise from the same source.
+
+**One Wellspring.** Your spell points and your Sorcery Points merge into a single pool, your Wellspring. Its maximum is your spell points for your sorcerer level plus your Sorcery Points for your sorcerer level.
+
+**Casting.** You cast a spell by spending Wellspring points equal to the spell's cost. As usual for spell points, you can cast one spell of each of 6th, 7th, 8th and 9th level per long rest.
+
+**Sorcery.** Whenever a feature asks you to spend Sorcery Points, such as Metamagic, you spend Wellspring points instead, one for one.
+
+**No exchange.** You never convert between the two, so Font of Magic's conversion options do nothing for you. Every point can become a spell or a twist on a spell.
+
+**Rests.** A long rest refills your Wellspring. From sorcerer level 5, once per long rest, a short rest returns points equal to half your sorcerer level (rounded down), up to your maximum.
+
+### What it changes
+
+| Sorcerer level | Spell points | Sorcery Points | Wellspring |
+|---|---|---|---|
+| 3 | 14 | 3 | 17 |
+| 5 | 27 | 5 | 32 |
+| 10 | 64 | 10 | 74 |
+| 20 | 133 | 20 | 153 |
+
+The feat is more generous than the standard rules in one way: there is no loss when power moves between spells and sorcery. A DM weighing it up should compare it with the exchange rates below.
+
+---
+
+## Without the feat: the standard exchange
+
+A spell point sorcerer without this feat keeps two pools and trades between them at the Font of Magic rates.
+
+**Sorcery Points into spell points** is an even trade, but only in the amounts that pay for one spell of 1st to 5th level.
+
+| Pays for a spell of | Sorcery Points spent | Spell points gained | Sorcerer level needed |
+|---|---|---|---|
+| 1st | 2 | 2 | 2 |
+| 2nd | 3 | 3 | 3 |
+| 3rd | 5 | 5 | 5 |
+| 4th | 6 | 6 | 7 |
+| 5th | 7 | 7 | 9 |
+
+**Spell points into Sorcery Points** costs more than it returns: you pay what a spell of that level would cost and gain Sorcery Points equal to its level.
+
+| Level given up | Spell points spent | Sorcery Points gained |
+|---|---|---|
+| 1st | 2 | 1 |
+| 2nd | 3 | 2 |
+| 3rd | 5 | 3 |
+| 4th | 6 | 4 |
+| 5th | 7 | 5 |
+| 6th | 9 | 6 |
+| 7th | 10 | 7 |
+| 8th | 11 | 8 |
+| 9th | 13 | 9 |
+
+Giving up 6th level or above also uses that level's one cast per long rest.
+
+---
+
+*Unofficial fan content. Not affiliated with or endorsed by Wizards of the Coast.*
