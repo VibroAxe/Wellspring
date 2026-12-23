@@ -352,10 +352,10 @@ button.used {
 
 .upwelling .bolt {
   position: absolute;
-  bottom: 0;
-  left: 50%;
-  height: min(75%, 560px);
-  margin-left: calc(min(75vh, 560px) * -0.42);
+  top: 0;
+  left: max(0px, 50% - 280px);
+  width: min(100%, 560px);
+  height: 96%;
   fill: none;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -368,6 +368,11 @@ button.used {
   stroke-width: 2.2;
   filter: drop-shadow(0 0 2px var(--bolt)) drop-shadow(0 0 7px var(--bolt))
     drop-shadow(0 0 18px var(--glow));
+}
+
+.bolt path {
+  /* The bolt stretches to fit the window, but its thickness does not. */
+  vector-effect: non-scaling-stroke;
 }
 
 .bolt .forks {
