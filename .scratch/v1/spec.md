@@ -136,7 +136,7 @@ Assumptions made while writing this spec that were not explicitly agreed. Confir
 2. Confirmed: lowering a character's sorcerer level subtracts the difference in each maximum from the current value, never below zero. (Raising it is agreed: see ADR 0010.)
 3. Undo history is capped (50 actions suggested) and saved with the character.
 4. Confirmed: adjust may take Standard mode spell points over-maximum but never takes sorcery points or the Wellspring above their maximum.
-5. The level 7 option to pay sorcery points to activate Innate Sorcery is not modelled; the player uses the spend or adjust buttons.
+5. Confirmed for version 1: the level 7 option to pay sorcery points to activate Innate Sorcery is not modelled; the player uses the spend or adjust buttons. It has its own later ticket, `.scratch/innate-sorcery/issues/01-pay-to-activate.md`.
 6. Checked: the GitHub repository is `VibroAxe/Wellspring`. The Pages base path follows the repository name; the deploy workflow reads it from GitHub Pages, so a rename or a custom domain needs no code change.
 7. Confirmed: the MIT licence names James Kinsman as the copyright holder.
 8. Confirmed: the values in every table in `docs/rules-reference.md`, which were first written from memory.

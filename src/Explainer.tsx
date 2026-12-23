@@ -118,6 +118,11 @@ export function Explainer() {
         Giving up 6th level or above also uses that level’s one cast per long
         rest.
       </p>
+      <p>
+        From sorcerer level 5, once per long rest, a short rest returns sorcery
+        points equal to half your sorcerer level (rounded down), up to their
+        maximum. It never returns spell points.
+      </p>
 
       <a href="#/">Open the tracker</a>
     </main>

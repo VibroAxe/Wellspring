@@ -6,7 +6,9 @@ import {
   type FundLevel,
   HIGH_LEVELS,
   type HighLevel,
+  INNATE_SORCERY_USES,
   MAX_SORCERER_LEVEL,
+  SHORT_REST_SORCERER_LEVEL,
   SPELL_LEVELS,
   type SpellLevel,
 } from './tables'
@@ -16,6 +18,8 @@ export interface Character {
   spellPoints: number
   sorceryPoints: number
   usedHighLevelCasts: readonly HighLevel[]
+  shortRestUsed: boolean
+  innateSorceryUses: number
 }
 
 export type Pool = 'spellPoints' | 'sorceryPoints'
@@ -26,6 +30,9 @@ export type Action =
   | { type: 'fund'; spellLevel: FundLevel }
   | { type: 'burn'; spellLevel: SpellLevel }
   | { type: 'restore-high-level-cast'; spellLevel: HighLevel }
+  | { type: 'use-innate-sorcery' }
+  | { type: 'restore-innate-sorcery' }
+  | { type: 'short-rest' }
   | { type: 'long-rest' }
   | { type: 'set-level'; sorcererLevel: number }
 
@@ -37,6 +44,10 @@ export type Refusal =
   | 'no-sorcery-points-yet'
   | 'high-level-cast-used'
   | 'high-level-cast-not-used'
+  | 'no-innate-sorcery-uses'
+  | 'all-innate-sorcery-uses-left'
+  | 'no-short-rest-yet'
+  | 'short-rest-used'
   | 'below-zero'
   | 'above-maximum'
   | 'invalid-sorcerer-level'
@@ -69,6 +80,13 @@ export function fundableSpellLevels(sorcererLevel: number): FundLevel[] {
   )
 }
 
+/** The points a short rest returns: none before it is available. */
+export function shortRestRecovery(sorcererLevel: number): number {
+  return sorcererLevel >= SHORT_REST_SORCERER_LEVEL
+    ? Math.floor(sorcererLevel / 2)
+    : 0
+}
+
 /** A character at the given sorcerer level, as after a long rest. */
 export function newCharacter(sorcererLevel: number): Character {
   return {
@@ -76,6 +94,8 @@ export function newCharacter(sorcererLevel: number): Character {
     spellPoints: spellPointMaximum(sorcererLevel),
     sorceryPoints: sorceryPointMaximum(sorcererLevel),
     usedHighLevelCasts: [],
+    shortRestUsed: false,
+    innateSorceryUses: INNATE_SORCERY_USES,
   }
 }
 
@@ -137,6 +157,12 @@ export function transition(character: Character, action: Action): Result {
       return burn(character, action.spellLevel)
     case 'restore-high-level-cast':
       return restoreHighLevelCast(character, action.spellLevel)
+    case 'use-innate-sorcery':
+      return changeInnateSorceryUses(character, -1)
+    case 'restore-innate-sorcery':
+      return changeInnateSorceryUses(character, 1)
+    case 'short-rest':
+      return shortRest(character)
     case 'long-rest':
       return allow(newCharacter(character.sorcererLevel))
     case 'set-level':
@@ -212,6 +238,29 @@ function restoreHighLevelCast(
     usedHighLevelCasts: character.usedHighLevelCasts.filter(
       (level) => level !== spellLevel,
     ),
+  })
+}
+
+function changeInnateSorceryUses(character: Character, by: 1 | -1): Result {
+  const innateSorceryUses = character.innateSorceryUses + by
+  if (innateSorceryUses < 0) return refuse('no-innate-sorcery-uses')
+  if (innateSorceryUses > INNATE_SORCERY_USES) {
+    return refuse('all-innate-sorcery-uses-left')
+  }
+  return allow({ ...character, innateSorceryUses })
+}
+
+function shortRest(character: Character): Result {
+  const recovery = shortRestRecovery(character.sorcererLevel)
+  if (recovery === 0) return refuse('no-short-rest-yet')
+  if (character.shortRestUsed) return refuse('short-rest-used')
+  return allow({
+    ...character,
+    sorceryPoints: Math.min(
+      character.sorceryPoints + recovery,
+      sorceryPointMaximum(character.sorcererLevel),
+    ),
+    shortRestUsed: true,
   })
 }
 

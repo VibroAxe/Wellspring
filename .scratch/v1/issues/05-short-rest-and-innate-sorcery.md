@@ -4,11 +4,17 @@
 
 **Blocked by:** 02
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] The short rest is not offered below sorcerer level 5
-- [ ] It restores sorcery points only, never spell points, and never above the maximum
-- [ ] It can be used once, then is unavailable until a long rest
-- [ ] Innate Sorcery shows uses remaining out of two, with use and restore controls
-- [ ] Long rest restores the short rest and the Innate Sorcery uses
-- [ ] Covered by rules tests, including odd sorcerer levels
+- [x] The short rest is not offered below sorcerer level 5
+- [x] It restores sorcery points only, never spell points, and never above the maximum
+- [x] It can be used once, then is unavailable until a long rest
+- [x] Innate Sorcery shows uses remaining out of two, with use and restore controls
+- [x] Long rest restores the short rest and the Innate Sorcery uses
+- [x] Covered by rules tests, including odd sorcerer levels
+
+## Comments
+
+A short rest that would exceed the maximum is capped without asking, unlike a burn: James's decision.
+
+Paying sorcery points to activate Innate Sorcery is left to `.scratch/innate-sorcery/issues/01-pay-to-activate.md`.

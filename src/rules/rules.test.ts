@@ -4,6 +4,7 @@ import {
   castableSpellLevels,
   fundableSpellLevels,
   overMaximum,
+  shortRestRecovery,
   type Character,
   type Action,
   newCharacter,
@@ -76,6 +77,8 @@ describe('sorcerer level sizes the pools', () => {
         spellPoints,
         sorceryPoints,
         usedHighLevelCasts: [],
+        shortRestUsed: false,
+        innateSorceryUses: 2,
       })
     },
   )
@@ -340,10 +343,9 @@ describe('burn', () => {
 
 describe('adjust', () => {
   const spent: Character = {
-    sorcererLevel: 5,
+    ...newCharacter(5),
     spellPoints: 10,
     sorceryPoints: 3,
-    usedHighLevelCasts: [],
   }
 
   test('changes only the chosen pool', () => {
@@ -380,6 +382,108 @@ describe('adjust', () => {
       ).toBe('below-zero')
     },
   )
+})
+
+describe('short rest', () => {
+  test.each([1, 2, 3, 4])('is refused at sorcerer level %i', (level) => {
+    const spent = { ...newCharacter(level), sorceryPoints: 0 }
+    expect(refusal(spent, { type: 'short-rest' })).toBe('no-short-rest-yet')
+    expect(shortRestRecovery(level)).toBe(0)
+  })
+
+  test.each([
+    [5, 2],
+    [6, 3],
+    [7, 3],
+    [8, 4],
+    [9, 4],
+    [10, 5],
+    [11, 5],
+    [12, 6],
+    [13, 6],
+    [14, 7],
+    [15, 7],
+    [16, 8],
+    [17, 8],
+    [18, 9],
+    [19, 9],
+    [20, 10],
+  ])(
+    'at sorcerer level %i restores %i sorcery points and nothing else',
+    (level, recovered) => {
+      const spent: Character = {
+        ...newCharacter(level),
+        spellPoints: 0,
+        sorceryPoints: 0,
+        innateSorceryUses: 0,
+      }
+      expect(shortRestRecovery(level)).toBe(recovered)
+      expect(apply(spent, { type: 'short-rest' })).toEqual({
+        ...spent,
+        sorceryPoints: recovered,
+        shortRestUsed: true,
+      })
+    },
+  )
+
+  test('never takes sorcery points above their maximum', () => {
+    const nearlyFull = { ...newCharacter(10), sorceryPoints: 8 }
+    expect(apply(nearlyFull, { type: 'short-rest' }).sorceryPoints).toBe(10)
+  })
+
+  test('leaves over-maximum spell points and used high-level casts alone', () => {
+    const character: Character = {
+      ...newCharacter(11),
+      spellPoints: 80,
+      usedHighLevelCasts: [6],
+    }
+    expect(apply(character, { type: 'short-rest' })).toMatchObject({
+      spellPoints: 80,
+      usedHighLevelCasts: [6],
+    })
+  })
+
+  test('works once, until a long rest', () => {
+    const spent = { ...newCharacter(5), sorceryPoints: 0 }
+    const rested = apply(spent, { type: 'short-rest' })
+    expect(refusal(rested, { type: 'short-rest' })).toBe('short-rest-used')
+    expect(apply(rested, { type: 'long-rest' })).toEqual(newCharacter(5))
+  })
+
+  test('a level up does not bring it back', () => {
+    const rested = apply(newCharacter(5), { type: 'short-rest' })
+    const levelled = apply(rested, { type: 'set-level', sorcererLevel: 6 })
+    expect(refusal(levelled, { type: 'short-rest' })).toBe('short-rest-used')
+  })
+})
+
+describe('Innate Sorcery uses', () => {
+  test('two can be used, then none until a long rest', () => {
+    const once = apply(newCharacter(1), { type: 'use-innate-sorcery' })
+    expect(once).toEqual({ ...newCharacter(1), innateSorceryUses: 1 })
+    const twice = apply(once, { type: 'use-innate-sorcery' })
+    expect(refusal(twice, { type: 'use-innate-sorcery' })).toBe(
+      'no-innate-sorcery-uses',
+    )
+    expect(apply(twice, { type: 'long-rest' })).toEqual(newCharacter(1))
+  })
+
+  test('can be restored by hand, up to two', () => {
+    const once = apply(newCharacter(1), { type: 'use-innate-sorcery' })
+    expect(apply(once, { type: 'restore-innate-sorcery' })).toEqual(
+      newCharacter(1),
+    )
+    expect(refusal(newCharacter(1), { type: 'restore-innate-sorcery' })).toBe(
+      'all-innate-sorcery-uses-left',
+    )
+  })
+
+  test('a level up leaves them as they are', () => {
+    const once = apply(newCharacter(4), { type: 'use-innate-sorcery' })
+    expect(
+      apply(once, { type: 'set-level', sorcererLevel: 5 }).innateSorceryUses,
+    ).toBe(1)
+  })
 })
 
 describe('long rest', () => {

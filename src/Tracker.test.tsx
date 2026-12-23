@@ -141,3 +141,31 @@ test('offers no conversion at sorcerer level 1', () => {
   renderAtLevel(1)
   expect(screen.queryByRole('button', { name: /^(Fund|Burn)/ })).toBeNull()
 })
+
+test('a short rest restores sorcery points once, without asking', () => {
+  renderAtLevel(5)
+  tap('Fund 3rd (5)')
+  tap('Short rest (2)')
+  expect(pool('Sorcery points')).toBe('2 / 5')
+  expect(pool('Spell points')).toBe('32 / 27')
+  expect(button('Short rest (used)').disabled).toBe(true)
+  tap('Long rest')
+  expect(button('Short rest (2)').disabled).toBe(false)
+})
+
+test('offers no short rest below sorcerer level 5', () => {
+  renderAtLevel(4)
+  expect(screen.queryByRole('button', { name: /^Short rest/ })).toBeNull()
+})
+
+test('counts Innate Sorcery uses', () => {
+  renderAtLevel(1)
+  expect(pool('Innate Sorcery')).toBe('2 / 2')
+  expect(button('Restore Innate Sorcery').disabled).toBe(true)
+  tap('Use Innate Sorcery')
+  tap('Use Innate Sorcery')
+  expect(pool('Innate Sorcery')).toBe('0 / 2')
+  expect(button('Use Innate Sorcery').disabled).toBe(true)
+  tap('Restore Innate Sorcery')
+  expect(pool('Innate Sorcery')).toBe('1 / 2')
+})

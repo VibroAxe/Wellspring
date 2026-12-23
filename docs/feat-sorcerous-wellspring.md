@@ -78,6 +78,8 @@ A spell point sorcerer without this feat keeps two pools and trades between them
 
 Giving up 6th level or above also uses that level's one cast per long rest.
 
+From sorcerer level 5, once per long rest, a short rest returns Sorcery Points equal to half your sorcerer level (rounded down), up to their maximum. It never returns spell points.
+
 ---
 
 *Unofficial fan content. Not affiliated with or endorsed by Wizards of the Coast.*

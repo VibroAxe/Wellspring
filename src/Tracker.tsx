@@ -11,12 +11,18 @@ import {
   overMaximum,
   type Pool,
   type Refusal,
+  shortRestRecovery,
   sorceryPointMaximum,
   spellPointMaximum,
   transition,
 } from './rules/rules'
 import { ORDINALS } from './ordinals'
-import { CAST_COST, MAX_SORCERER_LEVEL, type SpellLevel } from './rules/tables'
+import {
+  CAST_COST,
+  INNATE_SORCERY_USES,
+  MAX_SORCERER_LEVEL,
+  type SpellLevel,
+} from './rules/tables'
 import { EXPLAINER_HASH } from './useView'
 
 const REASONS: Record<Refusal, string> = {
@@ -27,6 +33,10 @@ const REASONS: Record<Refusal, string> = {
   'no-sorcery-points-yet': 'Sorcery points start at sorcerer level 2',
   'high-level-cast-used': 'Used until a long rest',
   'high-level-cast-not-used': 'Not used yet',
+  'no-innate-sorcery-uses': 'None left until a long rest',
+  'all-innate-sorcery-uses-left': 'None used yet',
+  'no-short-rest-yet': 'Your sorcerer level is too low',
+  'short-rest-used': 'Used until a long rest',
   'below-zero': 'Already at zero',
   'above-maximum': 'Already at the maximum',
   'invalid-sorcerer-level': 'Sorcerer level must be from 1 to 20',
@@ -92,6 +102,7 @@ export function Tracker() {
     )
   }
 
+  const recovery = shortRestRecovery(sorcererLevel)
   const sorceryMaximum = sorceryPointMaximum(sorcererLevel)
 
   return (
@@ -193,7 +204,28 @@ export function Tracker() {
         </ConfirmDialog>
       )}
 
+      <div role="group" aria-label="Innate Sorcery">
+        <h2>Innate Sorcery</h2>
+        {actionButton({ type: 'use-innate-sorcery' }, 'Use', {
+          label: 'Use Innate Sorcery',
+        })}{' '}
+        <output>
+          {character.innateSorceryUses} / {INNATE_SORCERY_USES}
+        </output>{' '}
+        {actionButton({ type: 'restore-innate-sorcery' }, 'Restore', {
+          label: 'Restore Innate Sorcery',
+        })}
+      </div>
+
       <h2>Rest</h2>
+      {recovery > 0 && (
+        <p>
+          {actionButton(
+            { type: 'short-rest' },
+            `Short rest (${character.shortRestUsed ? 'used' : recovery})`,
+          )}
+        </p>
+      )}
       <p>{actionButton({ type: 'long-rest' }, 'Long rest')}</p>
 
       <a href={EXPLAINER_HASH}>About the Sorcerous Wellspring feat</a>
