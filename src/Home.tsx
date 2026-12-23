@@ -15,6 +15,7 @@ import { perform, undo } from './characters/history'
 import { load, RECORD_KEY, save } from './characters/storage'
 import { UnreadableCharacters } from './characters/UnreadableCharacters'
 import { Tracker } from './Tracker'
+import { Upwelling } from './Upwelling'
 import { EXPLAINER_HASH } from './useView'
 
 /** The default view: loads the saved characters and saves every change. */
@@ -59,6 +60,7 @@ export function Home() {
 function Page({ children }: { children: ReactNode }) {
   return (
     <main className="page">
+      <Upwelling />
       <h1>Wellspring</h1>
       {children}
       <ExplainerLink />

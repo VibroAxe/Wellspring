@@ -4,6 +4,7 @@ import { MODES } from './modes'
 import { PlayPanels } from './PlayPanels'
 import type { Action } from './rules/rules'
 import { Strip } from './Strip'
+import { Upwelling } from './Upwelling'
 
 // With this much height, the drawer fits below the strip from the start.
 const TALL_WINDOW = 600
@@ -33,9 +34,12 @@ export function Tracker(props: TrackerProps) {
     </a>
   )
 
+  const sheetShown = embedded && !drawerOpen
+
   return (
     <div className={drawerOpen ? 'tracker drawer-open' : 'tracker'}>
       <h1 className="visually-hidden">Wellspring</h1>
+      {!sheetShown && <Upwelling />}
       <Strip
         character={state}
         onAction={onAction}
@@ -69,7 +73,7 @@ export function Tracker(props: TrackerProps) {
         )}
       </main>
       {embedded && (
-        <main className="sheet" hidden={drawerOpen}>
+        <main className="sheet" hidden={!sheetShown}>
           <p>
             Some sites refuse to be embedded. If this stays blank, use the link
             instead. {openSheet}

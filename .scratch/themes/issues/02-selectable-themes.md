@@ -13,7 +13,7 @@
 
 ## Questions
 
-1. Which themes? Version 1 ships Parchment. The candidate for a second is Arcane; see the notes below.
+1. Which themes? Version 1 ships Upwelling. James wants Parchment back as a choice: its colours are kept in `.scratch/themes/parchment.css`. Arcane is another candidate; see the notes below.
 2. Is the theme one setting for the app, or one per character?
 
 ## Notes on Arcane
@@ -31,3 +31,5 @@ James finds Parchment, and the sigils and small capitals of the second Arcane, m
 
 - Veins: branching veins of power rising from the bottom of the drawer
 - Upwelling: a glow and sparks welling up from below
+
+James chose Upwelling with lightning and some animation, and it replaced Parchment. Its backdrop is `src/Upwelling.tsx`, so a theme needs to say whether it has a backdrop as well as naming its colours.

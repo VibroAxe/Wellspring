@@ -1,42 +1,55 @@
-/* Parchment. Every colour and the type live in these variables, so that another
-   look only has to replace them. */
+/* Upwelling: raw power rising from below. Every colour and the type live in
+   these variables, so that another look mostly has to replace them. */
 :root {
   color-scheme: light dark;
   --font:
     'Palatino Linotype', Palatino, 'Book Antiqua', 'Noto Serif', Georgia,
     'Liberation Serif', serif;
-  --radius: 4px;
+  --radius: 10px;
   --tap: 44px;
   --gap: 8px;
 
-  --page: #f3e9d2;
-  --surface: #fbf5e6;
-  --raised: #eadcbd;
-  --line: #cdb88b;
-  --ink: #2e1f14;
-  --muted: #6a5237;
-  --accent: #7d1d1d;
-  --on-accent: #fff8e8;
-  --spell: #7d1d1d;
-  --sorcery: #85570c;
-  --track: #e0d0ab;
-  --warning: #8a3a00;
+  --page: #f3e6d3;
+  --surface: #fff8ec;
+  --raised: #f3dfc2;
+  --line: #dcb98a;
+  --ink: #1d1a2e;
+  --muted: #5a4c4c;
+  --accent: #8f2a0c;
+  --on-accent: #fff6e6;
+  --spell: #8a4a00;
+  --sorcery: #a62a0a;
+  --track: #ecd3af;
+  --warning: #a62a0a;
+
+  /* Cast buttons run from cool to hot as the spell level rises. */
+  --cool: #8a4a00;
+  --hot: #94180f;
+
+  --glow: #e8792a;
+  --bolt: #f08a24;
+  --bolt-core: #d9480f;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --page: #1a120c;
-    --surface: #261b12;
-    --raised: #38291b;
-    --line: #5a4430;
-    --ink: #f3e6cb;
-    --muted: #c4ad87;
-    --accent: #e58a73;
-    --on-accent: #2a0f0a;
-    --spell: #e58a73;
-    --sorcery: #e0b04f;
-    --track: #46341f;
-    --warning: #ffb86b;
+    --page: #080a16;
+    --surface: #0f1428;
+    --raised: #1a2140;
+    --line: #39406a;
+    --ink: #fbeed6;
+    --muted: #bcae97;
+    --accent: #f0b445;
+    --on-accent: #1a0c04;
+    --spell: #ffcf5e;
+    --sorcery: #ff8a4a;
+    --track: #2a2f52;
+    --warning: #ff8a4a;
+    --cool: #ffd36b;
+    --hot: #ff7a3d;
+    --glow: #d9481c;
+    --bolt: #ff9a3d;
+    --bolt-core: #fffbea;
   }
 }
 
@@ -59,7 +72,6 @@ h2,
 h3 {
   margin: 0;
   line-height: 1.2;
-  font-variant-caps: small-caps;
 }
 
 h3 {
@@ -130,7 +142,7 @@ button:disabled {
 
 .primary {
   border: 2px solid var(--accent);
-  background: none;
+  background: var(--surface);
   color: var(--accent);
   font-weight: 700;
 }
@@ -154,8 +166,10 @@ button.used {
   grid-template-columns: 1fr var(--tap) var(--tap);
   gap: var(--gap);
   padding: 10px;
-  border-bottom: 1px solid var(--line);
   background: var(--surface);
+  box-shadow:
+    0 2px 0 var(--track),
+    0 6px 22px color-mix(in srgb, var(--glow) 25%, transparent);
 }
 
 .pools {
@@ -198,6 +212,7 @@ button.used {
 .pool output b {
   color: var(--pool);
   font-size: 1.6rem;
+  text-shadow: 0 0 16px color-mix(in srgb, var(--pool) 45%, transparent);
 }
 
 .gauge {
@@ -271,9 +286,151 @@ button.used {
 }
 
 .cast:not(:disabled) {
-  border-color: var(--accent);
-  background: var(--accent);
+  border-color: transparent;
+  background: color-mix(in srgb, var(--hot) var(--heat), var(--cool));
   color: var(--on-accent);
+}
+
+.cast:nth-child(1) {
+  --heat: 0%;
+}
+
+.cast:nth-child(2) {
+  --heat: 12.5%;
+}
+
+.cast:nth-child(3) {
+  --heat: 25%;
+}
+
+.cast:nth-child(4) {
+  --heat: 37.5%;
+}
+
+.cast:nth-child(5) {
+  --heat: 50%;
+}
+
+.cast:nth-child(6) {
+  --heat: 62.5%;
+}
+
+.cast:nth-child(7) {
+  --heat: 75%;
+}
+
+.cast:nth-child(8) {
+  --heat: 87.5%;
+}
+
+.cast:nth-child(9) {
+  --heat: 100%;
+}
+
+/* Upwelling: the backdrop. Only opacity and transform are animated, which costs
+   the least battery. Each bolt has its own share of one cycle, so no two flash
+   together, and a strike is two pulses: well under three flashes a second. */
+
+.upwelling {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.upwelling .glow {
+  position: absolute;
+  inset: 35% -10% 0;
+  background: radial-gradient(
+    ellipse 60% 100% at 50% 100%,
+    color-mix(in srgb, var(--glow) 42%, transparent),
+    transparent
+  );
+  animation: breathe 7s ease-in-out infinite alternate;
+}
+
+.upwelling .bolt {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  height: min(75%, 560px);
+  margin-left: calc(min(75vh, 560px) * -0.42);
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0;
+  animation: strike 13s linear infinite;
+}
+
+.bolt g {
+  stroke: var(--bolt-core);
+  stroke-width: 2.2;
+  filter: drop-shadow(0 0 2px var(--bolt)) drop-shadow(0 0 7px var(--bolt))
+    drop-shadow(0 0 18px var(--glow));
+}
+
+.bolt .forks {
+  stroke-width: 1;
+}
+
+.upwelling .spark {
+  position: absolute;
+  bottom: -8px;
+  border-radius: 50%;
+  background: var(--bolt);
+  opacity: 0;
+  animation: rise linear infinite;
+}
+
+@keyframes breathe {
+  from {
+    opacity: 0.65;
+  }
+}
+
+@keyframes strike {
+  0% {
+    opacity: 0;
+  }
+  0.6% {
+    opacity: 1;
+  }
+  2% {
+    opacity: 0.2;
+  }
+  3.6% {
+    opacity: 0.75;
+  }
+  9%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes rise {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0);
+  }
+  15% {
+    opacity: 0.8;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--drift), -65vh);
+  }
+}
+
+/* A still picture for anyone who has asked their device for less motion. */
+@media (prefers-reduced-motion: reduce) {
+  .upwelling * {
+    animation: none !important;
+  }
+
+  .upwelling .bolt:nth-of-type(2) {
+    opacity: 0.2;
+  }
 }
 
 /* Drawer */
@@ -309,7 +466,6 @@ button.used {
   color: var(--muted);
   font-size: 0.9rem;
   font-weight: 400;
-  font-variant-caps: normal;
 }
 
 .buttons {
@@ -470,9 +626,9 @@ dialog > * + * {
 .feat {
   padding: 18px;
   border: 1px solid var(--line);
-  border-top: 4px double var(--accent);
-  border-bottom: 4px double var(--accent);
+  border-radius: var(--radius);
   background: var(--surface);
+  box-shadow: 0 0 28px color-mix(in srgb, var(--glow) 25%, transparent);
 }
 
 .feat h1,
@@ -593,7 +749,8 @@ dialog > * + * {
     padding: 0;
   }
 
-  .screen-only {
+  .screen-only,
+  .upwelling {
     display: none;
   }
 
@@ -618,6 +775,10 @@ dialog > * + * {
 
   .explainer h2 {
     break-after: avoid;
+  }
+
+  .feat {
+    box-shadow: none;
   }
 
   .feat,
