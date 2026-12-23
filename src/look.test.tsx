@@ -39,11 +39,29 @@ test('the choice is there from the start when the page opens again', () => {
   expect(field('Light or dark').value).toBe('light')
 })
 
-test.each(['', 'not JSON', 'null', '7', '{"appearance":"toString"}'])(
-  'a damaged setting (%j) falls back to the device',
-  (saved) => {
-    localStorage.setItem(LOOK_KEY, saved)
-    openPage()
-    expect(loadLook().appearance).toBe('device')
-  },
-)
+test('the player can change theme without changing light or dark', () => {
+  startAtLevel(1)
+  expect(field('Theme').value).toBe('upwelling')
+  fill('Light or dark', 'dark')
+  fill('Theme', 'parchment')
+  openPage()
+  expect(root.dataset).toMatchObject({ theme: 'parchment', appearance: 'dark' })
+  expect(loadLook()).toEqual({ theme: 'parchment', appearance: 'dark' })
+})
+
+test('a setting saved before there were themes keeps its light or dark', () => {
+  localStorage.setItem(LOOK_KEY, '{"appearance":"dark"}')
+  expect(loadLook()).toEqual({ theme: 'upwelling', appearance: 'dark' })
+})
+
+test.each([
+  '',
+  'not JSON',
+  'null',
+  '7',
+  '{"appearance":"toString","theme":"x"}',
+])('a damaged setting (%j) falls back to the default look', (saved) => {
+  localStorage.setItem(LOOK_KEY, saved)
+  openPage()
+  expect(loadLook()).toEqual({ theme: 'upwelling', appearance: 'device' })
+})

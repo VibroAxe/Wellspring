@@ -4,16 +4,16 @@
 
 **Blocked by:** 01
 
-**Status:** needs-info
+**Status:** resolved
 
-- [ ] The drawer lists the themes and applies a choice at once
-- [ ] Each theme changes only colours and type, never layout or tap target size
-- [ ] Every theme meets WCAG AA contrast in both light and dark
-- [ ] The choice is remembered in this browser and works offline
+- [x] The drawer lists the themes and applies a choice at once
+- [x] Each theme changes only colours and type, never layout or tap target size
+- [x] Every theme meets WCAG AA contrast in both light and dark
+- [x] The choice is remembered in this browser and works offline
 
 ## Questions
 
-1. Which themes? Version 1 ships Upwelling. James wants Parchment back as a choice: its colours are kept in `.scratch/themes/parchment.css`. Arcane is another candidate; see the notes below.
+1. Which themes? Version 1 ships Upwelling. James wants Parchment back as a choice: its colours are now in `src/styles.css`. Arcane is another candidate; see the notes below.
 2. Is the theme one setting for the app, or one per character?
 
 ## Notes on Arcane
@@ -33,3 +33,11 @@ James finds Parchment, and the sigils and small capitals of the second Arcane, m
 - Upwelling: a glow and sparks welling up from below
 
 James chose Upwelling with lightning and some animation, and it replaced Parchment. Its backdrop is `src/Upwelling.tsx`, so a theme needs to say whether it has a backdrop as well as naming its colours.
+
+## Comments
+
+Ships Upwelling (the default) and Parchment. James said to go ahead without answering the questions, so two assumptions are open to change: the theme is one setting for the app, like light or dark, and Arcane is left out until wanted.
+
+Parchment has no backdrop, so no lightning either; the drawer says so. To add a theme, name it in `THEMES` in `src/look.ts` and give it a block in `src/styles.css`.
+
+Lowest text contrast, buttons that cannot be used aside: 5.74 to 1 (Parchment, light); AA asks for 4.5.

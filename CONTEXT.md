@@ -116,6 +116,10 @@ _Avoid_: D&D Beyond link, iframe URL
 The short list of recent actions shown in the drawer, newest first.
 _Avoid_: history (reserved for the undo stack), audit trail
 
+**Theme**:
+The app's colours, type and ornament, such as Upwelling (the default) or Parchment. Every theme has a light and a dark version, and a choice between those is separate from the theme. Both are settings of the browser, not of a character.
+_Avoid_: skin, mode (reserved for Standard and Wellspring)
+
 **Explainer**:
 The separate, linkable page that presents Wellspring mode as the homebrew feat Sorcerous Wellspring and sets out the Standard mode exchange rates.
 _Avoid_: help page, about page

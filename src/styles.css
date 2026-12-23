@@ -1,5 +1,5 @@
-/* Upwelling: raw power rising from below. Every colour and the type live in
-   these variables, so that another look mostly has to replace them. */
+/* Upwelling, the default theme: raw power rising from below. Every colour and
+   the type live in these variables. */
 :root {
   color-scheme: light dark;
   --font:
@@ -882,6 +882,54 @@ dialog > * + * {
   .drawer-open .casts {
     display: none;
   }
+}
+
+/* Other themes: a block for each in THEMES (look.ts), naming its colours and any
+   ornament, but never layout or tap target sizes. */
+
+/* Parchment: ink on an old page, with no backdrop. */
+[data-theme='parchment'] {
+  --radius: 4px;
+
+  --page: light-dark(#f3e9d2, #1a120c);
+  --surface: light-dark(#fbf5e6, #261b12);
+  --raised: light-dark(#eadcbd, #38291b);
+  --line: light-dark(#cdb88b, #5a4430);
+  --ink: light-dark(#2e1f14, #f3e6cb);
+  --muted: light-dark(#6a5237, #c4ad87);
+  --accent: light-dark(#7d1d1d, #e58a73);
+  --on-accent: light-dark(#fff8e8, #2a0f0a);
+  --spell: light-dark(#7d1d1d, #e58a73);
+  --sorcery: light-dark(#85570c, #e0b04f);
+  --track: light-dark(#e0d0ab, #46341f);
+  --warning: light-dark(#8a3a00, #ffb86b);
+  --cool: light-dark(#7d1d1d, #e58a73);
+  --hot: light-dark(#7d1d1d, #e58a73);
+
+  --glow: transparent;
+}
+
+[data-theme='parchment'] .upwelling {
+  display: none;
+}
+
+[data-theme='parchment'] .pool output b {
+  text-shadow: none;
+}
+
+[data-theme='parchment'] :is(h1, h2, h3) {
+  font-variant-caps: small-caps;
+}
+
+[data-theme='parchment'] h2 small {
+  font-variant-caps: normal;
+}
+
+[data-theme='parchment'] .feat {
+  border-width: 4px 0;
+  border-style: double;
+  border-color: var(--accent);
+  background: none;
 }
 
 /* On paper: dark on white whatever the device setting, and no links. */

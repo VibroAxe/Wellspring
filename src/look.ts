@@ -6,20 +6,29 @@ export const APPEARANCES = {
   dark: 'Dark',
 }
 
+export const THEMES = {
+  upwelling: 'Upwelling',
+  parchment: 'Parchment',
+}
+
 export interface Look {
+  theme: keyof typeof THEMES
   appearance: keyof typeof APPEARANCES
 }
 
 // index.html reads this too, so that the page opens in the right colours.
 export const LOOK_KEY = 'wellspring-look'
 
-const DEFAULT_LOOK: Look = { appearance: 'device' }
+const DEFAULT_LOOK: Look = { theme: 'upwelling', appearance: 'device' }
 
 /** The saved look, with the default for anything missing or unknown. */
 export function loadLook(): Look {
   try {
     const saved = JSON.parse(localStorage.getItem(LOOK_KEY) ?? '{}') as Look
     return {
+      theme: Object.hasOwn(THEMES, saved.theme)
+        ? saved.theme
+        : DEFAULT_LOOK.theme,
       appearance: Object.hasOwn(APPEARANCES, saved.appearance)
         ? saved.appearance
         : DEFAULT_LOOK.appearance,
