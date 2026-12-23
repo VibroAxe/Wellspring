@@ -14,6 +14,7 @@ import {
 import { perform, undo } from './characters/history'
 import { load, RECORD_KEY, save } from './characters/storage'
 import { UnreadableCharacters } from './characters/UnreadableCharacters'
+import { LookSettings } from './LookSettings'
 import { Tracker } from './Tracker'
 import { Upwelling } from './Upwelling'
 import { useLightning } from './useLightning'
@@ -132,6 +133,7 @@ function Characters({
         onDelete={(id) => onChange(removeCharacter(roster, id))}
         onCreate={() => setForm('new')}
       />
+      <LookSettings />
       <ExplainerLink />
     </Tracker>
   )

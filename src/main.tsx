@@ -1,7 +1,15 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { App } from './App'
+import { matchBrowserToStrip } from './look'
 import './styles.css'
+
+// index.html has already applied the saved look to the page itself.
+matchBrowserToStrip()
+matchMedia('(prefers-color-scheme: dark)').addEventListener(
+  'change',
+  matchBrowserToStrip,
+)
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

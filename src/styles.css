@@ -9,48 +9,35 @@
   --tap: 44px;
   --gap: 8px;
 
-  --page: #f3e6d3;
-  --surface: #fff8ec;
-  --raised: #f3dfc2;
-  --line: #dcb98a;
-  --ink: #1d1a2e;
-  --muted: #5a4c4c;
-  --accent: #8f2a0c;
-  --on-accent: #fff6e6;
-  --spell: #8a4a00;
-  --sorcery: #a62a0a;
-  --track: #ecd3af;
-  --warning: #a62a0a;
+  --page: light-dark(#f3e6d3, #080a16);
+  --surface: light-dark(#fff8ec, #0f1428);
+  --raised: light-dark(#f3dfc2, #1a2140);
+  --line: light-dark(#dcb98a, #39406a);
+  --ink: light-dark(#1d1a2e, #fbeed6);
+  --muted: light-dark(#5a4c4c, #bcae97);
+  --accent: light-dark(#8f2a0c, #f0b445);
+  --on-accent: light-dark(#fff6e6, #1a0c04);
+  --spell: light-dark(#8a4a00, #ffcf5e);
+  --sorcery: light-dark(#a62a0a, #ff8a4a);
+  --track: light-dark(#ecd3af, #2a2f52);
+  --warning: light-dark(#a62a0a, #ff8a4a);
 
   /* Cast buttons run from cool to hot as the spell level rises. */
-  --cool: #8a4a00;
-  --hot: #94180f;
+  --cool: light-dark(#8a4a00, #ffd36b);
+  --hot: light-dark(#94180f, #ff7a3d);
 
-  --glow: #e8792a;
-  --bolt: #f08a24;
-  --bolt-core: #d9480f;
+  --glow: light-dark(#e8792a, #d9481c);
+  --bolt: light-dark(#f08a24, #ff9a3d);
+  --bolt-core: light-dark(#d9480f, #fffbea);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --page: #080a16;
-    --surface: #0f1428;
-    --raised: #1a2140;
-    --line: #39406a;
-    --ink: #fbeed6;
-    --muted: #bcae97;
-    --accent: #f0b445;
-    --on-accent: #1a0c04;
-    --spell: #ffcf5e;
-    --sorcery: #ff8a4a;
-    --track: #2a2f52;
-    --warning: #ff8a4a;
-    --cool: #ffd36b;
-    --hot: #ff7a3d;
-    --glow: #d9481c;
-    --bolt: #ff9a3d;
-    --bolt-core: #fffbea;
-  }
+/* Light or dark follows the device unless the player has chosen (look.ts). */
+[data-appearance='light'] {
+  color-scheme: light;
+}
+
+[data-appearance='dark'] {
+  color-scheme: dark;
 }
 
 *,
