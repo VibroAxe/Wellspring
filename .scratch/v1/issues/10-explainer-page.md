@@ -14,4 +14,4 @@
 
 ## Comments
 
-The "High-level casts" section is already on the page and in the draft (added with ticket 03). The rest of the draft is still to be built.
+The "High-level casts" section (ticket 03) and the standard exchange section (ticket 04) are already on the page and in the draft. The rest of the draft is still to be built.

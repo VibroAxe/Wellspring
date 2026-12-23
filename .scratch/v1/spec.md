@@ -54,7 +54,7 @@ A browser-only tracker, hosted on GitHub Pages, in which the player sets up a so
 28. As a Standard mode player, I want to burn any spell level I can cast for sorcery points, so that I can recover Metamagic fuel.
 29. As a Standard mode player, I want a warning before burning 6th level or above, so that I understand the poor rate and the lost high-level cast.
 30. As a Standard mode player, I want a burn at 6th or above to use that level's high-level cast, so that the limit cannot be sidestepped.
-31. As a Standard mode player, I want a burn that would exceed my sorcery point maximum to be unavailable, so that I do not waste points.
+31. As a Standard mode player, I want to be asked before a burn that would exceed my sorcery point maximum, so that I can cancel or accept the lost points.
 32. As a level 1 sorcerer, I want no sorcery point pool shown, so that the display matches the class.
 
 ### Wellspring mode
@@ -102,7 +102,7 @@ A browser-only tracker, hosted on GitHub Pages, in which the player sets up a so
 - **Character state.** Identity and settings (id, name, sorcerer level, mode, the two maximum bonuses (zero by default), sheet link, embed flag) plus play state (current spell points and sorcery points, or current Wellspring; which high-level casts are used; whether the short rest is used; Innate Sorcery uses remaining).
 - **Level up.** Changing sorcerer level adds the change in each maximum to the matching current value: the growth in spell points to spell points and the growth in sorcery points to sorcery points, or their sum to the Wellspring. Nothing else is reset: used high-level casts, the short rest and Innate Sorcery uses stay as they are, and newly castable levels become available at once. A maximum bonus is added on top of the table value, so a pool with a bonus grows by the same amount. Changing a bonus mid-session likewise adds the change to the current value. Lowering the level subtracts the difference, never below zero. See ADR 0010.
 - **Mode.** Standard mode keeps two current values; Wellspring mode keeps one. Changing mode replaces the play state with a fresh long-rested state.
-- **Refusals over clamps.** An action that is not allowed (cannot afford, high-level cast used, burn would exceed the sorcery point maximum) is refused, and the control is disabled, with the reason available to the interface. Adjust is the escape hatch.
+- **Refusals over clamps.** An action that is not allowed (cannot afford, high-level cast used) is refused, and the control is disabled, with the reason available to the interface. Adjust is the escape hatch. The one clamp is a burn that would exceed the sorcery point maximum: the player is asked first, and the excess is lost if they accept (ADR 0003).
 - **Adjust bounds.** Current values never go below zero. Sorcery points and the Wellspring never go above their maximum. Standard mode spell points may go above their maximum.
 - **History.** Each character keeps a capped stack of previous play states with a label per action. Undo pops it; the log reads the labels. It is saved with the character so that a tab reload mid-session does not lose it.
 - **Persistence.** One versioned record in local storage holds the characters and the active character's id. Loading validates the record and migrates older versions.
@@ -132,7 +132,7 @@ A browser-only tracker, hosted on GitHub Pages, in which the player sets up a so
 
 Assumptions made while writing this spec that were not explicitly agreed. Confirm or change them before or during implementation:
 
-1. A burn that would exceed the sorcery point maximum is refused, not clamped.
+1. Changed: a burn that would exceed the sorcery point maximum asks the player, who can cancel or accept the lost points. (The assumption was that it is refused.)
 2. Confirmed: lowering a character's sorcerer level subtracts the difference in each maximum from the current value, never below zero. (Raising it is agreed: see ADR 0010.)
 3. Undo history is capped (50 actions suggested) and saved with the character.
 4. Confirmed: adjust may take Standard mode spell points over-maximum but never takes sorcery points or the Wellspring above their maximum.

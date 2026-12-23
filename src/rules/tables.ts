@@ -3,6 +3,10 @@
 export const SPELL_LEVELS = [1, 2, 3, 4, 5, 6, 7, 8, 9] as const
 export type SpellLevel = (typeof SPELL_LEVELS)[number]
 
+/** The spell levels that funding can pay for. */
+export const FUND_LEVELS = [1, 2, 3, 4, 5] as const
+export type FundLevel = (typeof FUND_LEVELS)[number]
+
 /** Castable once each per long rest. */
 export const HIGH_LEVELS = [6, 7, 8, 9] as const
 export type HighLevel = (typeof HIGH_LEVELS)[number]
@@ -47,4 +51,13 @@ export const CAST_COST: Readonly<Record<SpellLevel, number>> = {
   7: 10,
   8: 11,
   9: 13,
+}
+
+/** Funding moves CAST_COST points; this is the sorcerer level it needs. */
+export const FUND_SORCERER_LEVEL: Readonly<Record<FundLevel, number>> = {
+  1: 2,
+  2: 3,
+  3: 5,
+  4: 7,
+  5: 9,
 }

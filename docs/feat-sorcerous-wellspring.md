@@ -52,7 +52,7 @@ Each level is counted separately, so casting a 6th-level spell leaves your 7th-l
 
 A spell point sorcerer without this feat keeps two pools and trades between them at the Font of Magic rates.
 
-**Sorcery Points into spell points** is an even trade, but only in the amounts that pay for one spell of 1st to 5th level.
+**Sorcery Points into spell points** is an even trade, but only in the amounts that pay for one spell of 1st to 5th level. It can take your spell points above their maximum; the extra is lost on a long rest.
 
 | Pays for a spell of | Sorcery Points spent | Spell points gained | Sorcerer level needed |
 |---|---|---|---|
@@ -62,7 +62,7 @@ A spell point sorcerer without this feat keeps two pools and trades between them
 | 4th | 6 | 6 | 7 |
 | 5th | 7 | 7 | 9 |
 
-**Spell points into Sorcery Points** costs more than it returns: you pay what a spell of that level would cost and gain Sorcery Points equal to its level.
+**Spell points into Sorcery Points** costs more than it returns: you pay what a spell of that level would cost and gain Sorcery Points equal to its level. Your Sorcery Points cannot go above their maximum, so any beyond it are lost.
 
 | Level given up | Spell points spent | Sorcery Points gained |
 |---|---|---|

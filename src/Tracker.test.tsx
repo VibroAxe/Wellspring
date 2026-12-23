@@ -81,3 +81,63 @@ test('a long rest restores high-level casts', () => {
   tap('Long rest')
   expect(button('Cast 6th (9)').disabled).toBe(false)
 })
+
+test('funding marks over-maximum spell points until a long rest', () => {
+  renderAtLevel(5)
+  tap('Fund 3rd (5)')
+  expect(pool('Spell points')).toBe('32 / 27')
+  expect(pool('Sorcery points')).toBe('0 / 5')
+  screen.getByText('5 over-maximum, lost on a long rest')
+  expect(button('Fund 1st (2)').title).toBe('Not enough sorcery points')
+  expect(screen.queryByRole('button', { name: /^Fund 4th/ })).toBeNull()
+  tap('Long rest')
+  expect(screen.queryByText(/over-maximum/)).toBeNull()
+})
+
+test('a burn that loses nothing happens at once', () => {
+  renderAtLevel(5)
+  tap('Fund 3rd (5)')
+  tap('Burn 3rd (5 for 3)')
+  expect(screen.queryByRole('dialog')).toBeNull()
+  expect(pool('Spell points')).toBe('27 / 27')
+  expect(pool('Sorcery points')).toBe('3 / 5')
+})
+
+test('a burn that would lose sorcery points can be cancelled or accepted', () => {
+  renderAtLevel(5)
+  tap('Remove 1 sorcery point')
+  tap('Burn 3rd (5 for 3)')
+  expect(screen.getByRole('dialog').textContent).toContain(
+    'You gain 1 sorcery point and lose 2, because your maximum is 5.',
+  )
+  tap('Cancel')
+  expect(screen.queryByRole('dialog')).toBeNull()
+  expect(pool('Spell points')).toBe('27 / 27')
+  expect(pool('Sorcery points')).toBe('4 / 5')
+
+  tap('Burn 3rd (5 for 3)')
+  tap('Burn 3rd')
+  expect(screen.queryByRole('dialog')).toBeNull()
+  expect(pool('Spell points')).toBe('22 / 27')
+  expect(pool('Sorcery points')).toBe('5 / 5')
+})
+
+test('a high-level burn warns of the rate and the lost cast', () => {
+  renderAtLevel(11)
+  tap('Fund 5th (7)')
+  tap('Burn 6th (9 for 6)')
+  const warning = screen.getByRole('dialog').textContent
+  expect(warning).toContain(
+    '9 spell points for 6 sorcery points is a poor rate',
+  )
+  expect(warning).toContain('uses your 6th-level cast until a long rest')
+  tap('Burn 6th')
+  expect(button('Cast 6th (used)').disabled).toBe(true)
+  expect(button('Burn 6th (used)').disabled).toBe(true)
+  expect(pool('Sorcery points')).toBe('10 / 11')
+})
+
+test('offers no conversion at sorcerer level 1', () => {
+  renderAtLevel(1)
+  expect(screen.queryByRole('button', { name: /^(Fund|Burn)/ })).toBeNull()
+})

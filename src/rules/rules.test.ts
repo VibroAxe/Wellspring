@@ -1,6 +1,9 @@
 import { describe, expect, test } from 'vitest'
 import {
+  burnOutcome,
   castableSpellLevels,
+  fundableSpellLevels,
+  overMaximum,
   type Character,
   type Action,
   newCharacter,
@@ -194,6 +197,144 @@ describe('high-level casts', () => {
     const levelled = apply(used, { type: 'set-level', sorcererLevel: 13 })
     expect(levelled.usedHighLevelCasts).toEqual([6])
     expect(refusal(levelled, { type: 'cast', spellLevel: 7 })).toBeUndefined()
+  })
+})
+
+describe('fund', () => {
+  const FUND = [
+    // [pays for, points moved, sorcerer level needed]
+    [1, 2, 2],
+    [2, 3, 3],
+    [3, 5, 5],
+    [4, 6, 7],
+    [5, 7, 9],
+  ] as const
+
+  test.each(FUND)(
+    'for level %i moves %i points, from sorcerer level %i',
+    (spellLevel, points, levelNeeded) => {
+      const character = {
+        ...newCharacter(levelNeeded),
+        spellPoints: 0,
+        sorceryPoints: points,
+      }
+      expect(apply(character, { type: 'fund', spellLevel })).toEqual({
+        ...character,
+        spellPoints: points,
+        sorceryPoints: 0,
+      })
+      expect(
+        refusal(
+          { ...character, sorceryPoints: points - 1 },
+          { type: 'fund', spellLevel },
+        ),
+      ).toBe('not-enough-sorcery-points')
+
+      // Plenty of points, so only the sorcerer level can cause the refusal.
+      const tooLow = { ...newCharacter(levelNeeded - 1), sorceryPoints: 50 }
+      expect(refusal(tooLow, { type: 'fund', spellLevel })).toBe(
+        'spell-level-not-fundable',
+      )
+      expect(fundableSpellLevels(levelNeeded)).toContain(spellLevel)
+      expect(fundableSpellLevels(levelNeeded - 1)).not.toContain(spellLevel)
+    },
+  )
+
+  test('never covers 6th level or above', () => {
+    expect(fundableSpellLevels(20)).toEqual([1, 2, 3, 4, 5])
+  })
+
+  test('can go over-maximum, and a long rest loses the surplus', () => {
+    expect(overMaximum(newCharacter(5))).toBe(0)
+    const funded = apply(newCharacter(5), { type: 'fund', spellLevel: 2 })
+    expect(funded.spellPoints).toBe(30)
+    expect(overMaximum(funded)).toBe(3)
+    expect(apply(funded, { type: 'long-rest' })).toEqual(newCharacter(5))
+  })
+})
+
+describe('burn', () => {
+  const BURN = [
+    // [level burned, spell points spent, sorcery points gained]
+    [1, 2, 1],
+    [2, 3, 2],
+    [3, 5, 3],
+    [4, 6, 4],
+    [5, 7, 5],
+    [6, 9, 6],
+    [7, 10, 7],
+    [8, 11, 8],
+    [9, 13, 9],
+  ] as const
+  const empty = { ...newCharacter(20), sorceryPoints: 0 }
+
+  test.each(BURN)(
+    'level %i spends %i spell points for %i sorcery points',
+    (spellLevel, cost, gained) => {
+      expect(burnOutcome(empty, spellLevel)).toEqual({
+        cost,
+        gained,
+        lost: 0,
+        usesHighLevelCast: spellLevel >= 6,
+      })
+      expect(apply(empty, { type: 'burn', spellLevel })).toEqual({
+        ...empty,
+        spellPoints: 133 - cost,
+        sorceryPoints: gained,
+        usedHighLevelCasts: spellLevel >= 6 ? [spellLevel] : [],
+      })
+      expect(
+        refusal(
+          { ...empty, spellPoints: cost - 1 },
+          { type: 'burn', spellLevel },
+        ),
+      ).toBe('not-enough-spell-points')
+    },
+  )
+
+  test('loses sorcery points above the maximum and reports how many', () => {
+    const nearlyFull = { ...newCharacter(5), sorceryPoints: 4 }
+    expect(burnOutcome(nearlyFull, 3)).toMatchObject({ gained: 1, lost: 2 })
+    expect(apply(nearlyFull, { type: 'burn', spellLevel: 3 })).toMatchObject({
+      spellPoints: 22,
+      sorceryPoints: 5,
+    })
+  })
+
+  test('loses nothing when it exactly reaches the maximum', () => {
+    const character = { ...newCharacter(5), sorceryPoints: 2 }
+    expect(burnOutcome(character, 3)).toMatchObject({ gained: 3, lost: 0 })
+  })
+
+  test('at the maximum, every sorcery point is lost', () => {
+    expect(burnOutcome(newCharacter(5), 1)).toMatchObject({
+      gained: 0,
+      lost: 1,
+    })
+  })
+
+  test('is refused above the highest castable spell level', () => {
+    const character = { ...newCharacter(5), sorceryPoints: 0 }
+    expect(refusal(character, { type: 'burn', spellLevel: 4 })).toBe(
+      'spell-level-not-castable',
+    )
+  })
+
+  test('is refused at sorcerer level 1, which has no sorcery points', () => {
+    expect(refusal(newCharacter(1), { type: 'burn', spellLevel: 1 })).toBe(
+      'no-sorcery-points-yet',
+    )
+  })
+
+  test('shares the high-level cast with casting', () => {
+    const burned = apply(empty, { type: 'burn', spellLevel: 6 })
+    expect(refusal(burned, { type: 'cast', spellLevel: 6 })).toBe(
+      'high-level-cast-used',
+    )
+    const cast = apply(empty, { type: 'cast', spellLevel: 6 })
+    expect(refusal(cast, { type: 'burn', spellLevel: 6 })).toBe(
+      'high-level-cast-used',
+    )
   })
 })
 

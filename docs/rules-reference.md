@@ -79,7 +79,8 @@ Funding may take spell points over-maximum. Over-maximum points are lost on a lo
 
 - Only levels the character can cast may be burned.
 - Burning 6th level or above shows a warning (poor rate, and it uses that level's high-level cast) and consumes that level's high-level cast. It is unavailable if that cast has already been used.
-- A burn that would take sorcery points above their maximum is not offered.
+- A burn that would take sorcery points above their maximum fills them to the maximum and loses the excess. The player is told how many would be lost and can cancel or accept.
+- There is no burning at sorcerer level 1, which has no sorcery points.
 
 ## Wellspring mode
 

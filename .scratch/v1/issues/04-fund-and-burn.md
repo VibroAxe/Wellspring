@@ -4,11 +4,17 @@
 
 **Blocked by:** 02, 03
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] Fund options match the table and appear only at the required sorcerer level and when affordable
-- [ ] Funding can take spell points over-maximum; the surplus is clearly marked and is lost on a long rest
-- [ ] Burn is offered for every castable level that is affordable and would not exceed the sorcery point maximum
-- [ ] Burning 6th level or above shows a warning naming the poor rate and the lost high-level cast, and needs confirmation
-- [ ] Burning 6th level or above uses that level's high-level cast and is unavailable once it is used
-- [ ] Every row of both conversion tables is covered by a rules test
+- [x] Fund options match the table and appear only at the required sorcerer level and when affordable
+- [x] Funding can take spell points over-maximum; the surplus is clearly marked and is lost on a long rest
+- [x] Burn is offered for every castable level that is affordable; one that would exceed the sorcery point maximum asks first, and the player can cancel or accept the lost points
+- [x] Burning 6th level or above shows a warning naming the poor rate and the lost high-level cast, and needs confirmation
+- [x] Burning 6th level or above uses that level's high-level cast and is unavailable once it is used
+- [x] Every row of both conversion tables is covered by a rules test
+
+## Comments
+
+James changed the third criterion: a burn that would exceed the sorcery point maximum was to be unavailable, and now prompts instead (ADR 0003 amended).
+
+A fund or burn the character cannot afford is shown disabled with the reason, as cast buttons are, rather than hidden. This follows the spec's "Refusals over clamps" and keeps the buttons from moving. Fund options above the character's sorcerer level are hidden.
