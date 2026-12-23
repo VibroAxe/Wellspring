@@ -40,8 +40,7 @@ export function Tracker(props: TrackerProps) {
   const { storm, strikeFor } = useLightning()
   const onAction = (action: Action) => {
     props.onAction(action)
-    // Under an embedded sheet there is no sky to strike from.
-    if (!sheetShown) strikeFor(action, state)
+    strikeFor(action, state)
   }
 
   const openSheet = sheetLink !== '' && (
@@ -53,7 +52,7 @@ export function Tracker(props: TrackerProps) {
   return (
     <div className={drawerOpen ? 'tracker drawer-open' : 'tracker'}>
       <h1 className="visually-hidden">Wellspring</h1>
-      {!sheetShown && <Upwelling storm={storm} />}
+      <Upwelling storm={storm} over={sheetShown} />
       <Strip
         character={state}
         onAction={onAction}

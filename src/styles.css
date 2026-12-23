@@ -382,6 +382,11 @@ button.used {
   pointer-events: none;
 }
 
+/* Above an embedded sheet but below the strip. Taps go through to the sheet. */
+.upwelling.over {
+  z-index: 0;
+}
+
 .upwelling .glow {
   position: absolute;
   inset: 35% -10% 0;

@@ -1,6 +1,13 @@
-import { cleanup, screen } from '@testing-library/react'
+import { cleanup, fireEvent, screen } from '@testing-library/react'
 import { afterEach, beforeEach, expect, test } from 'vitest'
-import { button, createCharacter, pool, startAtLevel, tap } from './testApp'
+import {
+  button,
+  createCharacter,
+  fill,
+  pool,
+  startAtLevel,
+  tap,
+} from './testApp'
 
 beforeEach(() => localStorage.clear())
 afterEach(cleanup)
@@ -256,6 +263,20 @@ test('lightning strikes for each cast and each use of sorcery points', () => {
   tap('Fund 1st (2)')
   bolts.add(bolt())
   expect(bolts.size).toBe(5)
+})
+
+test('lightning strikes over an embedded sheet, without the glow and sparks', () => {
+  startAtLevel(17)
+  tap('Edit Vex')
+  fill('Sheet link', 'https://example.com/vex')
+  fireEvent.click(screen.getByLabelText('Show the sheet below the strip'))
+  tap('Save')
+  expect(document.querySelector('.spark')).not.toBeNull()
+  tap('Menu')
+  tap('Cast 1st (2)')
+  expect(bolt()).toBeDefined()
+  expect(document.querySelector('.over .sky')).not.toBeNull()
+  expect(document.querySelector('.glow, .spark')).toBeNull()
 })
 
 test('no lightning for anything else', () => {

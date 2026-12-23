@@ -22,11 +22,17 @@ const SPARKS = [
   [85, 2, 8.1, 4.3, 1],
 ]
 
+interface UpwellingProps {
+  storm: Storm | null
+  /** Over an embedded sheet, with only the lightning, to keep it readable. */
+  over?: boolean
+}
+
 /** The backdrop: lightning from above, and a glow and sparks rising to meet it. */
-export function Upwelling({ storm }: { storm: Storm | null }) {
+export function Upwelling({ storm, over = false }: UpwellingProps) {
   return (
-    <div className="upwelling" aria-hidden="true">
-      <div className="glow" />
+    <div className={over ? 'upwelling over' : 'upwelling'} aria-hidden="true">
+      {!over && <div className="glow" />}
       {/* A new key starts the animations again. */}
       {storm && (
         <svg
@@ -39,22 +45,23 @@ export function Upwelling({ storm }: { storm: Storm | null }) {
           ))}
         </svg>
       )}
-      {SPARKS.map(([left, size, duration, headStart, drift], index) => (
-        <span
-          key={index}
-          className="spark"
-          style={
-            {
-              left: `${left}%`,
-              width: size,
-              height: size,
-              animationDuration: `${duration}s`,
-              animationDelay: `-${headStart}s`,
-              '--drift': `${drift}px`,
-            } as CSSProperties
-          }
-        />
-      ))}
+      {!over &&
+        SPARKS.map(([left, size, duration, headStart, drift], index) => (
+          <span
+            key={index}
+            className="spark"
+            style={
+              {
+                left: `${left}%`,
+                width: size,
+                height: size,
+                animationDuration: `${duration}s`,
+                animationDelay: `-${headStart}s`,
+                '--drift': `${drift}px`,
+              } as CSSProperties
+            }
+          />
+        ))}
     </div>
   )
 }
