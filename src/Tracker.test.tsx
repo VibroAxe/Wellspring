@@ -334,6 +334,23 @@ describe.each(['standard', 'wellspring'])('hit points in %s mode', (mode) => {
     expect(button('Hit points 18 of 30, 5 temporary')).toBeTruthy()
   })
 
+  test('a hit flashes red and healing bursts gold, but nothing else does', () => {
+    start()
+    const effect = () => document.querySelector('.hurt, .burst')?.className
+    const use = (points: string, name: RegExp) => {
+      fireEvent.click(screen.getByRole('button', { name: /^Hit points/ }))
+      enter(points)
+      fireEvent.click(screen.getByRole('button', { name }))
+    }
+    use('3', /^Temp/)
+    expect(effect()).toBeUndefined()
+    use('9', /^Damage/)
+    expect(effect()).toBe('hurt')
+    use('2', /^Heal/)
+    expect(effect()).toBe('burst')
+    expect(document.querySelectorAll('.ray').length).toBeGreaterThan(15)
+  })
+
   test('the pad takes typed digits and closes without a change', () => {
     start()
     tap('Hit points 30 of 30')

@@ -118,7 +118,7 @@ Optional: tracked once the player gives a maximum, in either mode.
 - Healing stops at the maximum and does not restore temporary hit points.
 - A long rest restores all hit points. A short rest does not change them; hit dice are not tracked.
 - Raising the maximum adds the growth to the current value; lowering it only caps the current value.
-- To confirm: new temporary hit points replace any that are left rather than adding to them, and a long rest ends them.
+- New temporary hit points replace any that are left rather than adding to them, and a long rest ends them. Confirmed by James.
 
 ## Innate Sorcery
 

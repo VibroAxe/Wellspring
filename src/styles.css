@@ -23,6 +23,8 @@
   --warning: light-dark(#a62a0a, #ff8a4a);
 
   --health: light-dark(#2c6a3c, #7fd694);
+  --hurt: light-dark(#c4101c, #e0202c);
+  --heal: light-dark(#d08a00, #ffd36b);
 
   /* Cast buttons run from cool to hot as the spell level rises. */
   --cool: light-dark(#8a4a00, #ffd36b);
@@ -719,6 +721,92 @@ dialog > * + * {
   margin-top: 12px;
 }
 
+/* Hit effects: one flash each, animating only opacity and transform. */
+
+.hurt {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  background: radial-gradient(
+    ellipse at center,
+    transparent 25%,
+    color-mix(in srgb, var(--hurt) 85%, transparent)
+  );
+  pointer-events: none;
+  animation: hurt 750ms ease-out both;
+}
+
+.burst {
+  position: fixed;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.burst .halo {
+  position: absolute;
+  inset: -260px;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--heal) 75%, transparent),
+    transparent
+  );
+  animation: halo 1100ms ease-out both;
+}
+
+.burst .ray {
+  position: absolute;
+  top: -22px;
+  left: -2px;
+  width: 4px;
+  height: 44px;
+  border-radius: 2px;
+  background: linear-gradient(var(--heal), transparent);
+  filter: drop-shadow(0 0 5px var(--heal));
+  animation: ray 1100ms cubic-bezier(0.15, 0.6, 0.4, 1) both;
+}
+
+@keyframes hurt {
+  0% {
+    opacity: 0;
+  }
+  12% {
+    opacity: var(--power);
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes halo {
+  0% {
+    opacity: 0;
+    transform: scale(0.2);
+  }
+  25% {
+    opacity: var(--power);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(calc(0.8 + 0.8 * var(--power)));
+  }
+}
+
+@keyframes ray {
+  0% {
+    opacity: 0;
+    transform: rotate(var(--angle)) translateY(-12px) scaleY(0.4);
+  }
+  10%,
+  45% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(var(--angle)) translateY(calc(-1 * var(--reach)));
+  }
+}
+
 /* Hit point pad */
 
 .pad {
@@ -1031,7 +1119,7 @@ dialog > * + * {
   --glow: transparent;
 }
 
-[data-theme='parchment'] .upwelling {
+[data-theme='parchment'] :is(.upwelling, .hurt, .burst) {
   display: none;
 }
 

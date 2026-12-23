@@ -1,10 +1,12 @@
 import { type ReactNode, useEffect, useState } from 'react'
 import type { SavedCharacter } from './characters/roster'
+import { HitEffects } from './HitEffects'
 import { MODES } from './modes'
 import { PlayPanels } from './PlayPanels'
 import type { Action } from './rules/rules'
 import { Strip } from './Strip'
 import { Upwelling } from './Upwelling'
+import { useHitEffects } from './useHitEffects'
 import { useLightning } from './useLightning'
 
 // With this much height, the drawer fits below the strip from the start.
@@ -38,9 +40,11 @@ export function Tracker(props: TrackerProps) {
   }, [character.id, formOpen])
 
   const { storm, strikeFor } = useLightning()
+  const { effect, showEffect } = useHitEffects()
   const onAction = (action: Action) => {
     props.onAction(action)
     strikeFor(action, state)
+    showEffect(action, state)
   }
 
   const openSheet = sheetLink !== '' && (
@@ -53,6 +57,7 @@ export function Tracker(props: TrackerProps) {
     <div className={drawerOpen ? 'tracker drawer-open' : 'tracker'}>
       <h1 className="visually-hidden">Wellspring</h1>
       <Upwelling storm={storm} over={sheetShown} />
+      <HitEffects effect={effect} />
       <Strip
         character={state}
         onAction={onAction}
