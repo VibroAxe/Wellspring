@@ -1,0 +1,125 @@
+import {
+  BY_SORCERER_LEVEL,
+  CAST_COST,
+  MAX_SORCERER_LEVEL,
+  SPELL_LEVELS,
+  type SpellLevel,
+} from './tables'
+
+export interface Character {
+  sorcererLevel: number
+  spellPoints: number
+  sorceryPoints: number
+}
+
+export type Pool = 'spellPoints' | 'sorceryPoints'
+
+export type Action =
+  | { type: 'cast'; spellLevel: SpellLevel }
+  | { type: 'adjust'; pool: Pool; by: number }
+  | { type: 'long-rest' }
+  | { type: 'set-level'; sorcererLevel: number }
+
+export type Refusal =
+  | 'spell-level-not-castable'
+  | 'not-enough-spell-points'
+  | 'below-zero'
+  | 'above-maximum'
+  | 'invalid-sorcerer-level'
+
+export type Result =
+  { ok: true; character: Character } | { ok: false; refusal: Refusal }
+
+function rowFor(sorcererLevel: number) {
+  const row = BY_SORCERER_LEVEL[sorcererLevel]
+  if (!row) throw new RangeError(`No sorcerer level ${sorcererLevel}`)
+  return row
+}
+
+export function spellPointMaximum(sorcererLevel: number): number {
+  return rowFor(sorcererLevel).spellPoints
+}
+
+export function sorceryPointMaximum(sorcererLevel: number): number {
+  return sorcererLevel >= 2 ? sorcererLevel : 0
+}
+
+export function castableSpellLevels(sorcererLevel: number): SpellLevel[] {
+  const { highestSpellLevel } = rowFor(sorcererLevel)
+  return SPELL_LEVELS.filter((level) => level <= highestSpellLevel)
+}
+
+/** A character at the given sorcerer level, as after a long rest. */
+export function newCharacter(sorcererLevel: number): Character {
+  return {
+    sorcererLevel,
+    spellPoints: spellPointMaximum(sorcererLevel),
+    sorceryPoints: sorceryPointMaximum(sorcererLevel),
+  }
+}
+
+/** The character after an action, or the reason the rules refuse it. */
+export function transition(character: Character, action: Action): Result {
+  switch (action.type) {
+    case 'cast':
+      return cast(character, action.spellLevel)
+    case 'adjust':
+      return adjust(character, action.pool, action.by)
+    case 'long-rest':
+      return allow(newCharacter(character.sorcererLevel))
+    case 'set-level':
+      return setLevel(character, action.sorcererLevel)
+  }
+}
+
+function allow(character: Character): Result {
+  return { ok: true, character }
+}
+
+function refuse(refusal: Refusal): Result {
+  return { ok: false, refusal }
+}
+
+function cast(character: Character, spellLevel: SpellLevel): Result {
+  if (!castableSpellLevels(character.sorcererLevel).includes(spellLevel)) {
+    return refuse('spell-level-not-castable')
+  }
+  const spellPoints = character.spellPoints - CAST_COST[spellLevel]
+  if (spellPoints < 0) return refuse('not-enough-spell-points')
+  return allow({ ...character, spellPoints })
+}
+
+function adjust(character: Character, pool: Pool, by: number): Result {
+  const value = character[pool] + by
+  if (value < 0) return refuse('below-zero')
+  // Spell points have no upper bound: they may go over-maximum (ADR 0003).
+  if (
+    pool === 'sorceryPoints' &&
+    value > sorceryPointMaximum(character.sorcererLevel)
+  ) {
+    return refuse('above-maximum')
+  }
+  return allow({ ...character, [pool]: value })
+}
+
+// A level up is not a rest: it only adds the growth in each maximum (ADR 0010).
+function setLevel(character: Character, sorcererLevel: number): Result {
+  if (
+    !Number.isInteger(sorcererLevel) ||
+    sorcererLevel < 1 ||
+    sorcererLevel > MAX_SORCERER_LEVEL
+  ) {
+    return refuse('invalid-sorcerer-level')
+  }
+  const follow = (current: number, maximum: (level: number) => number) =>
+    Math.max(
+      0,
+      current + maximum(sorcererLevel) - maximum(character.sorcererLevel),
+    )
+  return allow({
+    ...character,
+    sorcererLevel,
+    spellPoints: follow(character.spellPoints, spellPointMaximum),
+    sorceryPoints: follow(character.sorceryPoints, sorceryPointMaximum),
+  })
+}

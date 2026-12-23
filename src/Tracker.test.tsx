@@ -1,0 +1,65 @@
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { afterEach, expect, test } from 'vitest'
+import { Tracker } from './Tracker'
+
+afterEach(cleanup)
+
+const pool = (name: string) =>
+  screen.getByRole('group', { name }).querySelector('output')?.textContent
+const button = (name: string) =>
+  screen.getByRole<HTMLButtonElement>('button', { name })
+const tap = (name: string) => fireEvent.click(button(name))
+const castButtons = () =>
+  screen.getAllByRole('button', { name: /^Cast/ }).map((b) => b.textContent)
+
+function renderAtLevel(level: number) {
+  render(<Tracker />)
+  fireEvent.change(screen.getByLabelText('Sorcerer level'), {
+    target: { value: String(level) },
+  })
+}
+
+test('casting spends spell points and a long rest returns them', () => {
+  renderAtLevel(5)
+  expect(pool('Spell points')).toBe('27 / 27')
+  tap('Cast 3rd (5)')
+  expect(pool('Spell points')).toBe('22 / 27')
+  expect(pool('Sorcery points')).toBe('5 / 5')
+  tap('Long rest')
+  expect(pool('Spell points')).toBe('27 / 27')
+})
+
+test('shows one cast button per castable spell level, with its cost', () => {
+  renderAtLevel(5)
+  expect(castButtons()).toEqual([
+    'Cast 1st (2)',
+    'Cast 2nd (3)',
+    'Cast 3rd (5)',
+  ])
+})
+
+test('shows no sorcery points at sorcerer level 1', () => {
+  renderAtLevel(1)
+  expect(pool('Spell points')).toBe('4 / 4')
+  expect(screen.queryByRole('group', { name: 'Sorcery points' })).toBeNull()
+})
+
+test('disables a cast the character cannot afford and says why', () => {
+  renderAtLevel(1)
+  tap('Cast 1st (2)')
+  expect(button('Cast 1st (2)').disabled).toBe(false)
+  tap('Cast 1st (2)')
+  expect(button('Cast 1st (2)').disabled).toBe(true)
+  expect(button('Cast 1st (2)').title).toBe('Not enough spell points')
+})
+
+test('adjusts each pool within its bounds', () => {
+  renderAtLevel(2)
+  tap('Add 1 spell point')
+  expect(pool('Spell points')).toBe('7 / 6')
+  expect(button('Add 1 sorcery point').disabled).toBe(true)
+  tap('Remove 1 sorcery point')
+  tap('Remove 1 sorcery point')
+  expect(pool('Sorcery points')).toBe('0 / 2')
+  expect(button('Remove 1 sorcery point').disabled).toBe(true)
+})

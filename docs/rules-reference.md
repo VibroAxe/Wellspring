@@ -1,6 +1,6 @@
 # Rules reference
 
-The numbers the app implements. They were written from memory during design, so **check every table against the books before the rules tests are trusted**: the 2014 Dungeon Master's Guide (Spell Points variant) and the 2024 Player's Handbook (Sorcerer).
+The numbers the app implements. They were written from memory during design. James Kinsman has since confirmed the spell point, cost to cast and sorcery point values. **Check the fund and burn tables against the books before their rules tests are trusted.** The sources are the 2014 Dungeon Master's Guide (Spell Points variant) and the 2024 Player's Handbook (Sorcerer).
 
 ## Spell points by sorcerer level
 

@@ -133,10 +133,10 @@ A browser-only tracker, hosted on GitHub Pages, in which the player sets up a so
 Assumptions made while writing this spec that were not explicitly agreed. Confirm or change them before or during implementation:
 
 1. A burn that would exceed the sorcery point maximum is refused, not clamped.
-2. Lowering a character's sorcerer level subtracts the difference in each maximum from the current value, never below zero. (Raising it is agreed: see ADR 0010.)
+2. Confirmed: lowering a character's sorcerer level subtracts the difference in each maximum from the current value, never below zero. (Raising it is agreed: see ADR 0010.)
 3. Undo history is capped (50 actions suggested) and saved with the character.
-4. Adjust may take Standard mode spell points over-maximum but never takes sorcery points or the Wellspring above their maximum.
+4. Confirmed: adjust may take Standard mode spell points over-maximum but never takes sorcery points or the Wellspring above their maximum.
 5. The level 7 option to pay sorcery points to activate Innate Sorcery is not modelled; the player uses the spend or adjust buttons.
 6. Checked: the GitHub repository is `VibroAxe/Wellspring`. The Pages base path follows the repository name; the deploy workflow reads it from GitHub Pages, so a rename or a custom domain needs no code change.
 7. Confirmed: the MIT licence names James Kinsman as the copyright holder.
-8. The tables in `docs/rules-reference.md` were written from memory and must be checked against the books.
+8. The tables in `docs/rules-reference.md` were written from memory. The spell point, cost to cast and sorcery point values are confirmed; the fund and burn tables must still be checked against the books.

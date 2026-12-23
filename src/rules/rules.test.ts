@@ -1,0 +1,223 @@
+import { describe, expect, test } from 'vitest'
+import {
+  castableSpellLevels,
+  type Character,
+  type Action,
+  newCharacter,
+  type Refusal,
+  sorceryPointMaximum,
+  spellPointMaximum,
+  transition,
+} from './rules'
+import { CAST_COST, SPELL_LEVELS } from './tables'
+
+// Expected values are written out from docs/rules-reference.md, not imported.
+const BY_SORCERER_LEVEL = [
+  // [sorcerer level, spell points, sorcery points, highest spell level]
+  [1, 4, 0, 1],
+  [2, 6, 2, 1],
+  [3, 14, 3, 2],
+  [4, 17, 4, 2],
+  [5, 27, 5, 3],
+  [6, 32, 6, 3],
+  [7, 38, 7, 4],
+  [8, 44, 8, 4],
+  [9, 57, 9, 5],
+  [10, 64, 10, 5],
+  [11, 73, 11, 6],
+  [12, 73, 12, 6],
+  [13, 83, 13, 7],
+  [14, 83, 14, 7],
+  [15, 94, 15, 8],
+  [16, 94, 16, 8],
+  [17, 107, 17, 9],
+  [18, 114, 18, 9],
+  [19, 123, 19, 9],
+  [20, 133, 20, 9],
+] as const
+
+const COSTS = [
+  [1, 2],
+  [2, 3],
+  [3, 5],
+  [4, 6],
+  [5, 7],
+  [6, 9],
+  [7, 10],
+  [8, 11],
+  [9, 13],
+] as const
+
+function apply(character: Character, action: Action): Character {
+  const result = transition(character, action)
+  if (!result.ok) throw new Error(`refused: ${result.refusal}`)
+  return result.character
+}
+
+function refusal(character: Character, action: Action): Refusal | undefined {
+  const result = transition(character, action)
+  return result.ok ? undefined : result.refusal
+}
+
+describe('sorcerer level sizes the pools', () => {
+  test.each(BY_SORCERER_LEVEL)(
+    'level %i: %i spell points, %i sorcery points, highest spell level %i',
+    (level, spellPoints, sorceryPoints, highest) => {
+      expect(spellPointMaximum(level)).toBe(spellPoints)
+      expect(sorceryPointMaximum(level)).toBe(sorceryPoints)
+      expect(castableSpellLevels(level)).toEqual(
+        [1, 2, 3, 4, 5, 6, 7, 8, 9].slice(0, highest),
+      )
+      expect(newCharacter(level)).toEqual({
+        sorcererLevel: level,
+        spellPoints,
+        sorceryPoints,
+      })
+    },
+  )
+})
+
+describe('cast', () => {
+  test.each(COSTS)('level %i spends %i spell points', (spellLevel, cost) => {
+    expect(CAST_COST[spellLevel]).toBe(cost)
+    expect(apply(newCharacter(20), { type: 'cast', spellLevel })).toEqual({
+      sorcererLevel: 20,
+      spellPoints: 133 - cost,
+      sorceryPoints: 20,
+    })
+  })
+
+  test.each(COSTS)(
+    'level %i is allowed with exactly %i spell points and refused with one fewer',
+    (spellLevel, cost) => {
+      const exact = { ...newCharacter(20), spellPoints: cost }
+      expect(apply(exact, { type: 'cast', spellLevel }).spellPoints).toBe(0)
+      const short = { ...exact, spellPoints: cost - 1 }
+      expect(refusal(short, { type: 'cast', spellLevel })).toBe(
+        'not-enough-spell-points',
+      )
+    },
+  )
+
+  test.each(BY_SORCERER_LEVEL)(
+    'at sorcerer level %i, only castable spell levels are allowed',
+    (level, _spellPoints, _sorceryPoints, highest) => {
+      // Plenty of points, so only the highest spell level can cause a refusal.
+      const character = { ...newCharacter(level), spellPoints: 200 }
+      for (const spellLevel of SPELL_LEVELS) {
+        expect(refusal(character, { type: 'cast', spellLevel })).toBe(
+          spellLevel <= highest ? undefined : 'spell-level-not-castable',
+        )
+      }
+    },
+  )
+})
+
+describe('adjust', () => {
+  const spent: Character = {
+    sorcererLevel: 5,
+    spellPoints: 10,
+    sorceryPoints: 3,
+  }
+
+  test('changes only the chosen pool', () => {
+    expect(
+      apply(spent, { type: 'adjust', pool: 'spellPoints', by: 1 }),
+    ).toEqual({ ...spent, spellPoints: 11 })
+    expect(
+      apply(spent, { type: 'adjust', pool: 'sorceryPoints', by: -1 }),
+    ).toEqual({ ...spent, sorceryPoints: 2 })
+  })
+
+  test('may take spell points over-maximum', () => {
+    expect(
+      apply(newCharacter(5), { type: 'adjust', pool: 'spellPoints', by: 1 })
+        .spellPoints,
+    ).toBe(28)
+  })
+
+  test('never takes sorcery points above their maximum', () => {
+    expect(
+      refusal(newCharacter(5), {
+        type: 'adjust',
+        pool: 'sorceryPoints',
+        by: 1,
+      }),
+    ).toBe('above-maximum')
+  })
+
+  test.each(['spellPoints', 'sorceryPoints'] as const)(
+    'never takes %s below zero',
+    (pool) => {
+      expect(
+        refusal({ ...spent, [pool]: 0 }, { type: 'adjust', pool, by: -1 }),
+      ).toBe('below-zero')
+    },
+  )
+})
+
+describe('long rest', () => {
+  test('returns both pools to their maximum', () => {
+    const spent = { sorcererLevel: 9, spellPoints: 0, sorceryPoints: 1 }
+    expect(apply(spent, { type: 'long-rest' })).toEqual(newCharacter(9))
+  })
+
+  test('loses over-maximum spell points', () => {
+    const over = { ...newCharacter(5), spellPoints: 32 }
+    expect(apply(over, { type: 'long-rest' })).toEqual(newCharacter(5))
+  })
+})
+
+describe('changing sorcerer level', () => {
+  test('raising it adds the growth in each maximum to the current value', () => {
+    const spent = { sorcererLevel: 4, spellPoints: 5, sorceryPoints: 1 }
+    expect(apply(spent, { type: 'set-level', sorcererLevel: 5 })).toEqual({
+      sorcererLevel: 5,
+      spellPoints: 15,
+      sorceryPoints: 2,
+    })
+  })
+
+  test('raising it from level 1 to 2 gains the first two sorcery points', () => {
+    expect(
+      apply(newCharacter(1), { type: 'set-level', sorcererLevel: 2 }),
+    ).toEqual(newCharacter(2))
+  })
+
+  test('keeps over-maximum spell points', () => {
+    const over = { ...newCharacter(4), spellPoints: 20 }
+    expect(
+      apply(over, { type: 'set-level', sorcererLevel: 5 }).spellPoints,
+    ).toBe(30)
+  })
+
+  test('lowering it subtracts the difference', () => {
+    const spent = { sorcererLevel: 5, spellPoints: 20, sorceryPoints: 3 }
+    expect(apply(spent, { type: 'set-level', sorcererLevel: 4 })).toEqual({
+      sorcererLevel: 4,
+      spellPoints: 10,
+      sorceryPoints: 2,
+    })
+  })
+
+  test('lowering it never takes a pool below zero', () => {
+    const spent = { sorcererLevel: 5, spellPoints: 3, sorceryPoints: 0 }
+    expect(apply(spent, { type: 'set-level', sorcererLevel: 4 })).toEqual({
+      sorcererLevel: 4,
+      spellPoints: 0,
+      sorceryPoints: 0,
+    })
+  })
+
+  test.each([0, 21, -1, 4.5, NaN])('refuses level %d', (sorcererLevel) => {
+    expect(refusal(newCharacter(5), { type: 'set-level', sorcererLevel })).toBe(
+      'invalid-sorcerer-level',
+    )
+  })
+})
+
+test('a transition leaves the character it was given unchanged', () => {
+  const character = Object.freeze(newCharacter(5))
+  apply(character, { type: 'cast', spellLevel: 1 })
+  expect(character).toEqual(newCharacter(5))
+})
