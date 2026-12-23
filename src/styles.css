@@ -329,7 +329,7 @@ button.used {
 
 /* Upwelling: the backdrop. The glow and sparks animate only opacity and
    transform, which costs the least battery. A bolt is drawn only when one
-   strikes, and flashes twice: well under three flashes a second. */
+   strikes, and flashes twice. */
 
 .upwelling {
   position: fixed;
@@ -357,10 +357,12 @@ button.used {
   height: 100%;
 }
 
-/* A thin leader grows down, forking as it goes. When it lands, the whole
+/* --power, from 0 to 1, is how hard it strikes: a 9th-level spell is 1.
+   A thin leader grows down, forking as it goes. When it lands, the whole
    channel flashes, flickers once and dies away, the forks first. */
 .bolt {
-  --fall: 300ms;
+  --fall: 220ms;
+  --width: calc(1.4px + 3.4px * var(--power));
   fill: none;
   stroke: var(--bolt-core);
   stroke-linecap: round;
@@ -441,13 +443,13 @@ button.used {
 
 @keyframes surge {
   4% {
-    stroke-width: 3.6;
+    stroke-width: var(--width);
   }
   16% {
-    stroke-width: 1.8;
+    stroke-width: calc(var(--width) * 0.5);
   }
   24% {
-    stroke-width: 3;
+    stroke-width: calc(var(--width) * 0.8);
   }
   100% {
     stroke-width: 0.6;
@@ -462,7 +464,7 @@ button.used {
 
 @keyframes impact {
   8% {
-    opacity: 0.8;
+    opacity: calc(0.25 + 0.6 * var(--power));
   }
 }
 

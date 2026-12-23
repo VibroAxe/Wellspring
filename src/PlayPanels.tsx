@@ -17,6 +17,7 @@ import {
 } from './rules/rules'
 import {
   CAST_COST,
+  HIGH_LEVELS,
   INNATE_SORCERY_USES,
   SORCERY_POINTS_SORCERER_LEVEL,
   type SpellLevel,
@@ -102,7 +103,9 @@ export function PlayPanels({ history, ...actionProps }: PlayPanelsProps) {
         )}
         {character.usedHighLevelCasts.length > 0 && (
           <div className="buttons">
-            {character.usedHighLevelCasts.map((spellLevel) => (
+            {HIGH_LEVELS.filter((level) =>
+              isHighLevelCastUsed(character, level),
+            ).map((spellLevel) => (
               <ActionButton
                 key={spellLevel}
                 {...actionProps}

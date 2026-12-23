@@ -1,9 +1,6 @@
-import { type CSSProperties, useEffect, useRef, useState } from 'react'
-import { type Bolt, type Point, strike } from './lightning'
-
-const FIRST_STRIKE_MS = 1500
-const QUIETEST_MS = 5000
-const LONGEST_MS = 12000
+import type { CSSProperties } from 'react'
+import type { Point } from './lightning'
+import type { Strike } from './useLightning'
 
 /** Left edge in %, size in px, seconds to rise, head start, drift in px. */
 const SPARKS = [
@@ -26,11 +23,11 @@ const SPARKS = [
 ]
 
 /** The backdrop: lightning from above, and a glow and sparks rising to meet it. */
-export function Upwelling() {
+export function Upwelling({ bolt }: { bolt: Strike | null }) {
   return (
     <div className="upwelling" aria-hidden="true">
       <div className="glow" />
-      <Lightning />
+      <Lightning bolt={bolt} />
       {SPARKS.map(([left, size, duration, headStart, drift], index) => (
         <span
           key={index}
@@ -51,35 +48,17 @@ export function Upwelling() {
   )
 }
 
-/** A new bolt every so often, from the bottom of the strip to the ground. */
-function Lightning() {
-  const [bolt, setBolt] = useState<(Bolt & { id: number }) | null>(null)
-  const sky = useRef<SVGSVGElement>(null)
-
-  useEffect(() => {
-    const still = window.matchMedia('(prefers-reduced-motion: reduce)')
-    let timer = 0
-    const wait = (ms: number) => {
-      timer = window.setTimeout(() => {
-        if (!still.matches && !document.hidden && sky.current) {
-          const { width, height } = sky.current.getBoundingClientRect()
-          const strip = document.querySelector('.strip')
-          const top = strip ? strip.getBoundingClientRect().bottom - 6 : 0
-          setBolt({ id: performance.now(), ...strike(width, top, height) })
-        }
-        wait(QUIETEST_MS + Math.random() * (LONGEST_MS - QUIETEST_MS))
-      }, ms)
-    }
-    wait(FIRST_STRIKE_MS)
-    return () => window.clearTimeout(timer)
-  }, [])
-
+function Lightning({ bolt }: { bolt: Strike | null }) {
   const ground = bolt?.trunk.at(-1)
   return (
-    <svg ref={sky} className="sky">
+    <svg className="sky">
       {/* A new key starts the animations again. */}
       {bolt && ground && (
-        <g key={bolt.id} className="bolt">
+        <g
+          key={bolt.id}
+          className="bolt"
+          style={{ '--power': bolt.power } as CSSProperties}
+        >
           <ellipse
             className="impact"
             cx={ground.x}

@@ -55,11 +55,13 @@ function lengthTo(points: Point[], index: number): number {
   return length
 }
 
-/** A new bolt, in pixels, from the sky at `top` down to the ground. */
+/** A new bolt, in pixels, from the sky at `top` down to the ground. More power,
+    from 0 to 1, means more forks. */
 export function strike(
   width: number,
   top: number,
   ground: number,
+  power = 0.5,
   random: Random = Math.random,
 ): Bolt {
   const height = ground - top
@@ -73,7 +75,7 @@ export function strike(
 
   const length = lengthTo(trunk, trunk.length - 1)
   const forks: Fork[] = []
-  const count = Math.round(between(random, 4, 7))
+  const count = Math.round(2 + power * 6 + random())
   for (let n = 0; n < count; n++) {
     // Spread down the bolt, and shorter towards the ground.
     const index = Math.floor(

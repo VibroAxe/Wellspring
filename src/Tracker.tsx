@@ -5,6 +5,7 @@ import { PlayPanels } from './PlayPanels'
 import type { Action } from './rules/rules'
 import { Strip } from './Strip'
 import { Upwelling } from './Upwelling'
+import { useLightning } from './useLightning'
 
 // With this much height, the drawer fits below the strip from the start.
 const TALL_WINDOW = 600
@@ -21,12 +22,20 @@ interface TrackerProps {
 
 /** The strip, with the drawer or the embedded sheet below it. */
 export function Tracker(props: TrackerProps) {
-  const { character, onAction, onUndo, form, children } = props
+  const { character, onUndo, form, children } = props
   const { name, sheetLink, state, history } = character
   const embedded = character.embedSheet && sheetLink !== ''
   const [drawerOpen, setDrawerOpen] = useState(
     () => !embedded && window.innerHeight >= TALL_WINDOW,
   )
+  const sheetShown = embedded && !drawerOpen
+
+  const { bolt, strikeFor } = useLightning()
+  const onAction = (action: Action) => {
+    props.onAction(action)
+    // Under an embedded sheet there is no sky to strike from.
+    if (!sheetShown) strikeFor(action)
+  }
 
   const openSheet = sheetLink !== '' && (
     <a className="button" href={sheetLink} target="_blank" rel="noreferrer">
@@ -34,12 +43,10 @@ export function Tracker(props: TrackerProps) {
     </a>
   )
 
-  const sheetShown = embedded && !drawerOpen
-
   return (
     <div className={drawerOpen ? 'tracker drawer-open' : 'tracker'}>
       <h1 className="visually-hidden">Wellspring</h1>
-      {!sheetShown && <Upwelling />}
+      {!sheetShown && <Upwelling bolt={bolt} />}
       <Strip
         character={state}
         onAction={onAction}

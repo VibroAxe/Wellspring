@@ -16,6 +16,7 @@ import { load, RECORD_KEY, save } from './characters/storage'
 import { UnreadableCharacters } from './characters/UnreadableCharacters'
 import { Tracker } from './Tracker'
 import { Upwelling } from './Upwelling'
+import { useLightning } from './useLightning'
 import { EXPLAINER_HASH } from './useView'
 
 /** The default view: loads the saved characters and saves every change. */
@@ -58,9 +59,10 @@ export function Home() {
 
 /** The layout when there is no character to show a strip for. */
 function Page({ children }: { children: ReactNode }) {
+  const { bolt } = useLightning()
   return (
     <main className="page">
-      <Upwelling />
+      <Upwelling bolt={bolt} />
       <h1>Wellspring</h1>
       {children}
       <ExplainerLink />

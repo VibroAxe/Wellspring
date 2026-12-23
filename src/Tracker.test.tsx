@@ -202,3 +202,39 @@ test('the drawer opens and closes, and the strip stays', () => {
   tap('Menu')
   tap('Long rest')
 })
+
+test('offers used high-level casts to restore in level order', () => {
+  startAtLevel(17)
+  tap('Cast 9th (13)')
+  tap('Cast 6th (9)')
+  tap('Cast 8th (11)')
+  const restores = screen.getAllByRole('button', { name: /^Restore \d/ })
+  expect(restores.map((b) => b.textContent)).toEqual([
+    'Restore 6th',
+    'Restore 8th',
+    'Restore 9th',
+  ])
+})
+
+const bolt = () => document.querySelector('.trunk')?.getAttribute('d')
+
+test('lightning strikes for each cast and each use of sorcery points', () => {
+  startAtLevel(17)
+  const bolts = new Set([bolt()])
+  for (const name of ['Cast 1st (2)', 'Cast 1st (2)', 'Spend 2']) {
+    tap(name)
+    bolts.add(bolt())
+  }
+  tap('Fund 1st (2)')
+  bolts.add(bolt())
+  expect(bolts.size).toBe(5)
+})
+
+test('no lightning for anything else', () => {
+  startAtLevel(17)
+  tap('Add 1 spell point')
+  tap('Use Innate Sorcery')
+  tap('Long rest')
+  tap('Undo')
+  expect(bolt()).toBeUndefined()
+})
