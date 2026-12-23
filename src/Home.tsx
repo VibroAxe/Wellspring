@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { type ReactNode, useEffect, useState } from 'react'
 import { CharacterForm } from './characters/CharacterForm'
 import { CharacterList } from './characters/CharacterList'
 import {
@@ -37,10 +37,9 @@ export function Home() {
   }
 
   return (
-    <main>
-      <h1>Wellspring</h1>
+    <>
       {saveFailed && (
-        <p role="alert">
+        <p role="alert" className="alert">
           Your last change could not be saved in this browser. It will be lost
           when you close this page.
         </p>
@@ -48,12 +47,30 @@ export function Home() {
       {loaded.ok ? (
         <Characters roster={loaded.roster} onChange={change} />
       ) : (
-        <UnreadableCharacters onReload={() => setLoaded(load())} />
+        <Page>
+          <UnreadableCharacters onReload={() => setLoaded(load())} />
+        </Page>
       )}
-      <p>
-        <a href={EXPLAINER_HASH}>About the Sorcerous Wellspring feat</a>
-      </p>
+    </>
+  )
+}
+
+/** The layout when there is no character to show a strip for. */
+function Page({ children }: { children: ReactNode }) {
+  return (
+    <main className="page">
+      <h1>Wellspring</h1>
+      {children}
+      <ExplainerLink />
     </main>
+  )
+}
+
+function ExplainerLink() {
+  return (
+    <p>
+      <a href={EXPLAINER_HASH}>About the Sorcerous Wellspring feat</a>
+    </p>
   )
 }
 
@@ -68,46 +85,42 @@ function Characters({
   const active = activeCharacter(roster)
   const close = () => setForm(null)
 
-  if (!active || form === 'new') {
-    return (
-      <CharacterForm
-        onSave={(identity, actions) => {
-          // Creating a character is not something to undo, so keep no history.
-          const { state } = actions.reduce(perform, NEW_CHARACTER)
-          onChange(addCharacter(roster, { ...identity, state }))
-          close()
-        }}
-        onCancel={active && close}
-      />
-    )
-  }
+  const createForm = (
+    <CharacterForm
+      onSave={(identity, actions) => {
+        // Creating a character is not something to undo, so keep no history.
+        const { state } = actions.reduce(perform, NEW_CHARACTER)
+        onChange(addCharacter(roster, { ...identity, state }))
+        close()
+      }}
+      onCancel={active && close}
+    />
+  )
+  if (!active) return <Page>{createForm}</Page>
 
   const editing = roster.characters.find(({ id }) => id === form)
-  if (editing) {
-    return (
-      <CharacterForm
-        character={editing}
-        onSave={(identity, actions) => {
-          const edited = actions.reduce(perform, { ...editing, ...identity })
-          onChange(updateCharacter(roster, editing.id, edited))
-          close()
-        }}
-        onCancel={close}
-      />
-    )
-  }
+  const editForm = editing && (
+    <CharacterForm
+      character={editing}
+      onSave={(identity, actions) => {
+        const edited = actions.reduce(perform, { ...editing, ...identity })
+        onChange(updateCharacter(roster, editing.id, edited))
+        close()
+      }}
+      onCancel={close}
+    />
+  )
 
   const changeActive = (changed: SavedCharacter) =>
     onChange(updateCharacter(roster, active.id, changed))
 
   return (
-    <>
-      <Tracker
-        key={active.id}
-        character={active}
-        onAction={(action) => changeActive(perform(active, action))}
-        onUndo={() => changeActive(undo(active))}
-      />
+    <Tracker
+      character={active}
+      onAction={(action) => changeActive(perform(active, action))}
+      onUndo={() => changeActive(undo(active))}
+      form={form === 'new' ? createForm : editForm}
+    >
       <CharacterList
         roster={roster}
         onPlay={(id) => onChange(makeActive(roster, id))}
@@ -115,6 +128,7 @@ function Characters({
         onDelete={(id) => onChange(removeCharacter(roster, id))}
         onCreate={() => setForm('new')}
       />
-    </>
+      <ExplainerLink />
+    </Tracker>
   )
 }

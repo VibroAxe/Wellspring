@@ -101,7 +101,7 @@ The character's level in the sorcerer class, 1 to 20, which sizes every pool; ne
 _Avoid_: character level, level (unqualified)
 
 **Strip**:
-The slim, always-visible bar holding the pool numbers, cast buttons, undo and the menu button.
+The slim, always-visible bar holding the pool numbers, spend buttons, cast buttons, undo and the menu button.
 _Avoid_: header, toolbar, bar
 
 **Drawer**:

@@ -1,4 +1,11 @@
-import { act, cleanup, render, screen, within } from '@testing-library/react'
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from '@testing-library/react'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { App } from '../App'
 import {
@@ -233,4 +240,44 @@ test('renaming a character is not an action', () => {
   fill('Name', 'Vexa')
   tap('Save')
   expect(log()).toEqual([])
+})
+
+test('the sheet link opens in a new window', () => {
+  startAtLevel(5)
+  expect(screen.queryByRole('link', { name: 'Open sheet' })).toBeNull()
+  tap('Edit Vex')
+  fill('Sheet link', 'https://example.com/vex')
+  tap('Save')
+  const link = screen.getByRole<HTMLAnchorElement>('link', {
+    name: 'Open sheet',
+  })
+  expect(link.href).toBe('https://example.com/vex')
+  expect(link.target).toBe('_blank')
+  expect(document.querySelector('iframe')).toBeNull()
+})
+
+test('the sheet can be embedded below the strip, with a warning', () => {
+  startAtLevel(5)
+  tap('Edit Vex')
+  fill('Sheet link', 'https://example.com/vex')
+  fireEvent.click(screen.getByLabelText('Show the sheet below the strip'))
+  tap('Save')
+  tap('Menu')
+  expect(screen.getByTitle<HTMLIFrameElement>('Character sheet').src).toBe(
+    'https://example.com/vex',
+  )
+  screen.getByText(/Some sites refuse to be embedded/)
+  reopen()
+  expect(screen.getByTitle('Character sheet')).toBeTruthy()
+})
+
+test('closing the drawer keeps a half-filled form', () => {
+  startAtLevel(5)
+  tap('Edit Vex')
+  fill('Name', 'Vexa')
+  tap('Menu')
+  expect(screen.queryByRole('button', { name: 'Save' })).toBeNull()
+  tap('Menu')
+  tap('Save')
+  expect(playing().textContent).toContain('Vexa')
 })

@@ -4,7 +4,7 @@ import { MODES } from '../modes'
 import { type Action, type Mode } from '../rules/rules'
 import { MAX_SORCERER_LEVEL } from '../rules/tables'
 import { EXPLAINER_HASH } from '../useView'
-import { NEW_CHARACTER, type SavedCharacter } from './roster'
+import { type Identity, NEW_CHARACTER, type SavedCharacter } from './roster'
 import { isValidSheetLink } from './sheetLink'
 
 const LEVELS = Array.from({ length: MAX_SORCERER_LEVEL }, (_, i) => i + 1)
@@ -13,10 +13,7 @@ interface CharacterFormProps {
   /** The character to edit; leave out to create one. */
   character?: SavedCharacter
   /** Receives the actions that turn the character into what was entered. */
-  onSave: (
-    identity: Pick<SavedCharacter, 'name' | 'sheetLink'>,
-    actions: Action[],
-  ) => void
+  onSave: (identity: Identity, actions: Action[]) => void
   /** Leave out when there is nothing to go back to. */
   onCancel?: () => void
 }
@@ -26,6 +23,7 @@ export function CharacterForm(props: CharacterFormProps) {
   const state = (character ?? NEW_CHARACTER).state
   const [name, setName] = useState(character?.name ?? '')
   const [sheetLink, setSheetLink] = useState(character?.sheetLink ?? '')
+  const [embedSheet, setEmbedSheet] = useState(character?.embedSheet ?? false)
   const [level, setLevel] = useState(state.sorcererLevel)
   const [mode, setMode] = useState(state.mode)
   const [spellBonus, setSpellBonus] = useState(
@@ -54,7 +52,10 @@ export function CharacterForm(props: CharacterFormProps) {
         actions.push({ type: 'set-maximum-bonus', pool, bonus })
       }
     }
-    onSave({ name: name.trim(), sheetLink: sheetLink.trim() }, actions)
+    onSave(
+      { name: name.trim(), sheetLink: sheetLink.trim(), embedSheet },
+      actions,
+    )
   }
 
   function submit(event: FormEvent) {
@@ -67,7 +68,7 @@ export function CharacterForm(props: CharacterFormProps) {
   }
 
   return (
-    <form onSubmit={submit} noValidate>
+    <form className="form" onSubmit={submit} noValidate>
       <h2>{character ? `Edit ${character.name}` : 'New character'}</h2>
       <p>
         <label>
@@ -146,15 +147,28 @@ export function CharacterForm(props: CharacterFormProps) {
           />
         </label>
       </p>
+      <p>
+        <label className="checkbox">
+          <input
+            type="checkbox"
+            checked={embedSheet}
+            onChange={(event) => setEmbedSheet(event.target.checked)}
+          />{' '}
+          Show the sheet below the strip
+        </label>{' '}
+        <small>Some sites refuse to be embedded.</small>
+      </p>
       {error && <p role="alert">{error}</p>}
-      <button type="submit">
-        {character ? 'Save' : 'Create character'}
-      </button>{' '}
-      {onCancel && (
-        <button type="button" onClick={onCancel}>
-          Cancel
-        </button>
-      )}
+      <div className="buttons">
+        <button type="submit" className="primary">
+          {character ? 'Save' : 'Create character'}
+        </button>{' '}
+        {onCancel && (
+          <button type="button" onClick={onCancel}>
+            Cancel
+          </button>
+        )}
+      </div>
       {confirmingMode && (
         <ConfirmDialog
           title={`Switch to ${MODES[mode]}?`}

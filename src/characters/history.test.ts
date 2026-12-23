@@ -4,8 +4,12 @@ import { perform, undo } from './history'
 import { addCharacter, EMPTY_ROSTER, type SavedCharacter } from './roster'
 
 const saved = (state: Character): SavedCharacter =>
-  addCharacter(EMPTY_ROSTER, { name: 'Vex', sheetLink: '', state })
-    .characters[0]!
+  addCharacter(EMPTY_ROSTER, {
+    name: 'Vex',
+    sheetLink: '',
+    embedSheet: false,
+    state,
+  }).characters[0]!
 
 const spent: Character = {
   ...newCharacter(11),

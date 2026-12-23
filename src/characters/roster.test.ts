@@ -12,6 +12,7 @@ import {
 const details = (name: string) => ({
   name,
   sheetLink: '',
+  embedSheet: false,
   state: newCharacter(1),
 })
 const three = ['Ash', 'Bryn', 'Cade'].reduce(

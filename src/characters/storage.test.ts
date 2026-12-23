@@ -11,6 +11,7 @@ const two = addCharacter(
   addCharacter(EMPTY_ROSTER, {
     name: 'Ash',
     sheetLink: 'https://example.com/ash',
+    embedSheet: true,
     state: {
       ...newCharacter(11),
       spellPoints: 80,
@@ -19,7 +20,12 @@ const two = addCharacter(
       innateSorceryUses: 0,
     },
   }),
-  { name: 'Bryn', sheetLink: '', state: newCharacter(5, 'wellspring') },
+  {
+    name: 'Bryn',
+    sheetLink: '',
+    embedSheet: false,
+    state: newCharacter(5, 'wellspring'),
+  },
 )
 
 const roster = updateCharacter(
@@ -71,6 +77,10 @@ describe('an unreadable record', () => {
     [
       'has an unsafe sheet link',
       altered((r) => (r.characters[0].sheetLink = 'javascript:alert(1)')),
+    ],
+    [
+      'does not say whether to embed the sheet',
+      altered((r) => (r.characters[0].embedSheet = 'yes')),
     ],
     [
       'has an impossible sorcerer level',

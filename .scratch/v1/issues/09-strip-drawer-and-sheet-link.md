@@ -4,12 +4,25 @@
 
 **Blocked by:** 07, 08
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] The strip shows pools, cast buttons, undo and menu, and nothing else
-- [ ] The drawer holds rests, fund and burn, adjust, Innate Sorcery, the log, character switching and settings
-- [ ] Usable at 360 px wide, and in a window around 300 px tall without the strip scrolling out of reach
-- [ ] Tap targets are comfortably large and do not shift as numbers change
-- [ ] The sheet link opens in a new window
-- [ ] With the embed option on, the sheet link is framed below the strip, with a clear message that some sites refuse to be embedded
-- [ ] Light and dark appearance follow the device setting
+- [x] The strip shows pools, spend buttons, cast buttons, undo and menu, and nothing else
+- [x] The drawer holds rests, fund and burn, adjust, Innate Sorcery, the log, character switching and settings
+- [x] Usable at 360 px wide, and in a window around 300 px tall without the strip scrolling out of reach
+- [x] Tap targets are comfortably large and do not shift as numbers change
+- [x] The sheet link opens in a new window
+- [x] With the embed option on, the sheet link is framed below the strip, with a clear message that some sites refuse to be embedded
+- [x] Light and dark appearance follow the device setting
+
+## Comments
+
+Decided with James:
+
+- The strip also carries the quick spend buttons (1, 2 and 3), in both modes, so that Metamagic is one tap. In Standard mode they take sorcery points.
+- The look is Parchment, following the device's light or dark setting. All its colours and type are variables at the top of `src/styles.css`.
+
+In a window under 480 px tall, an open drawer reduces the strip to its top row (pools, undo and menu), because the full strip would leave the drawer almost no room. Closing the drawer brings the rest back.
+
+The drawer starts open in a window at least 600 px tall, unless the sheet is embedded.
+
+Checked in Chromium at 360 x 740, 360 x 300, 720 x 400, 840 x 740 and 1280 x 800: no sideways scrolling, every button at least 44 px, no button moves as numbers change, and the strip stays at the top while the drawer scrolls. Not yet tried on a real Galaxy Z Fold.

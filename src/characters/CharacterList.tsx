@@ -15,16 +15,17 @@ export function CharacterList(props: CharacterListProps) {
   const [toDelete, setToDelete] = useState<SavedCharacter | null>(null)
   return (
     <section>
-      <h2 id="characters">Characters</h2>
-      <ul aria-labelledby="characters">
+      <h3 id="characters">Characters</h3>
+      <ul className="rows" aria-labelledby="characters">
         {roster.characters.map((character) => {
           const { id, name, state } = character
           return (
             <li key={id}>
-              <strong>{name}</strong>, level {state.sorcererLevel}{' '}
-              {id === roster.activeId ? (
-                '(active) '
-              ) : (
+              <span className="row-name">
+                <strong>{name}</strong>, level {state.sorcererLevel}
+                {id === roster.activeId && ' (active)'}
+              </span>{' '}
+              {id !== roster.activeId && (
                 <>
                   <button
                     type="button"

@@ -30,12 +30,14 @@ export function ConfirmDialog(props: ConfirmDialogProps) {
     >
       <h2 id={titleId}>{props.title}</h2>
       {props.children}
-      <button type="button" onClick={props.onCancel}>
-        Cancel
-      </button>{' '}
-      <button type="button" onClick={props.onConfirm}>
-        {props.confirmLabel}
-      </button>
+      <div className="buttons">
+        <button type="button" onClick={props.onCancel}>
+          Cancel
+        </button>{' '}
+        <button type="button" className="primary" onClick={props.onConfirm}>
+          {props.confirmLabel}
+        </button>
+      </div>
     </dialog>
   )
 }

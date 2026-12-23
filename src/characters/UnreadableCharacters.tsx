@@ -31,15 +31,17 @@ export function UnreadableCharacters({ onReload }: { onReload: () => void }) {
         Do you want to wipe it and start fresh? A copy of the damaged data will
         be kept in this browser, but the app cannot open it.
       </p>
-      <button type="button" onClick={() => setAnswer('no')}>
-        No, leave them
-      </button>{' '}
-      <button
-        type="button"
-        onClick={() => (startFresh() ? onReload() : setAnswer('failed'))}
-      >
-        Yes, start fresh
-      </button>
+      <div className="buttons">
+        <button type="button" onClick={() => setAnswer('no')}>
+          No, leave them
+        </button>{' '}
+        <button
+          type="button"
+          onClick={() => (startFresh() ? onReload() : setAnswer('failed'))}
+        >
+          Yes, start fresh
+        </button>
+      </div>
     </section>
   )
 }

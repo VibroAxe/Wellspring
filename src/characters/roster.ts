@@ -12,11 +12,16 @@ export interface SavedCharacter {
   name: string
   /** Empty when the character has none. */
   sheetLink: string
+  /** Whether to frame the sheet below the strip. */
+  embedSheet: boolean
   /** Everything the rules know about the character. */
   state: Character
   /** Actions that can be undone, oldest first. */
   history: readonly HistoryEntry[]
 }
+
+/** What the rules know nothing about, so undo leaves alone. */
+export type Identity = Pick<SavedCharacter, 'name' | 'sheetLink' | 'embedSheet'>
 
 export type CharacterDetails = Omit<SavedCharacter, 'id' | 'history'>
 
@@ -25,6 +30,7 @@ export const NEW_CHARACTER: SavedCharacter = {
   id: 0,
   name: '',
   sheetLink: '',
+  embedSheet: false,
   state: newCharacter(1),
   history: [],
 }

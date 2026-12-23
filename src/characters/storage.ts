@@ -102,14 +102,15 @@ function isRoster(record: Unchecked<Roster>): record is Roster {
 
 function isSavedCharacter(value: unknown): value is SavedCharacter {
   if (!isObject(value)) return false
-  const { id, name, sheetLink, state, history }: Unchecked<SavedCharacter> =
-    value
+  const character: Unchecked<SavedCharacter> = value
+  const { id, name, sheetLink, embedSheet, state, history } = character
   return (
     isWholeNumber(id, 1) &&
     typeof name === 'string' &&
     name.trim() !== '' &&
     typeof sheetLink === 'string' &&
     isValidSheetLink(sheetLink) &&
+    typeof embedSheet === 'boolean' &&
     isCharacter(state) &&
     Array.isArray(history) &&
     history.every(isHistoryEntry)

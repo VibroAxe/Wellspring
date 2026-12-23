@@ -21,7 +21,7 @@ const HIGH_LEVEL_ROWS = HIGH_LEVELS.map((spellLevel) => ({
 
 export function Explainer() {
   return (
-    <main>
+    <main className="page">
       <h1>Sorcerous Wellspring</h1>
       <p>The rest of the explainer for this homebrew feat will appear here.</p>
 

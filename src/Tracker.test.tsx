@@ -6,7 +6,7 @@ beforeEach(() => localStorage.clear())
 afterEach(cleanup)
 
 const castButtons = () =>
-  screen.getAllByRole('button', { name: /^Cast/ }).map((b) => b.textContent)
+  screen.getAllByRole('button', { name: /^Cast/ }).map((b) => b.ariaLabel)
 
 test('casting spends spell points and a long rest returns them', () => {
   startAtLevel(5)
@@ -172,4 +172,33 @@ test('Wellspring mode has one pool with quick spends and no conversion', () => {
   expect(pool('Wellspring')).toBe('20 / 32')
   tap('Short rest (2)')
   expect(pool('Wellspring')).toBe('22 / 32')
+})
+
+test('Standard mode has quick spends that take sorcery points', () => {
+  startAtLevel(5)
+  tap('Spend 3')
+  expect(pool('Sorcery points')).toBe('2 / 5')
+  expect(pool('Spell points')).toBe('27 / 27')
+  expect(button('Spend 3').disabled).toBe(true)
+  expect(button('Spend 2').disabled).toBe(false)
+})
+
+test('offers no quick spends at sorcerer level 1 in Standard mode', () => {
+  startAtLevel(1)
+  expect(screen.queryByRole('button', { name: /^Spend/ })).toBeNull()
+})
+
+test('the drawer opens and closes, and the strip stays', () => {
+  startAtLevel(5)
+  const menu = button('Menu')
+  expect(menu.ariaExpanded).toBe('true')
+  tap('Menu')
+  expect(menu.ariaExpanded).toBe('false')
+  expect(screen.queryByRole('button', { name: 'Long rest' })).toBeNull()
+  tap('Cast 1st (2)')
+  expect(pool('Spell points')).toBe('25 / 27')
+  tap('Undo')
+  expect(pool('Spell points')).toBe('27 / 27')
+  tap('Menu')
+  tap('Long rest')
 })

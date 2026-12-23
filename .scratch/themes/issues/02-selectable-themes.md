@@ -13,5 +13,14 @@
 
 ## Questions
 
-1. Which themes? Arcane (indigo and violet) and Parchment (cream and dark red) were both mocked up during version 1.
+1. Which themes? Version 1 ships Parchment. The candidate for a second is Arcane; see the notes below.
 2. Is the theme one setting for the app, or one per character?
+
+## Notes on Arcane
+
+The first mock-up (violet and teal, rounded corners, sans-serif) read as psionic rather than arcane. The second is a spellbook by candlelight:
+
+- Dark: midnight blue `#090d1a` and `#101730`, gilt `#d9b65a` for cast buttons, spell points in gold `#e6c56c`, sorcery points in ember `#ff9a5c`, text `#f1e8cf`
+- Light: aged paper `#e9e4d4` and `#f6f2e6`, ink blue `#1b2a52` cast buttons with gilt lettering `#f3dc9a`, sorcery points in rust `#8a3b12`, text `#141c33`
+- Serif type with small capitals, near-square corners, a thin inner rule on the cast buttons and a double rule under the strip
+- A faint summoning circle behind the drawer, a star before each heading, and a slight glow on the pool numbers
