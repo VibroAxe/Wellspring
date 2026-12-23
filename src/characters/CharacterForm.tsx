@@ -32,6 +32,9 @@ export function CharacterForm(props: CharacterFormProps) {
   const [sorceryBonus, setSorceryBonus] = useState(
     bonusText(state.maximumBonus.sorceryPoints),
   )
+  const [hitPointMaximum, setHitPointMaximum] = useState(
+    String(state.hitPoints?.maximum ?? ''),
+  )
   const [error, setError] = useState('')
   const [confirmingMode, setConfirmingMode] = useState(false)
 
@@ -52,6 +55,10 @@ export function CharacterForm(props: CharacterFormProps) {
         actions.push({ type: 'set-maximum-bonus', pool, bonus })
       }
     }
+    const maximum = Number(hitPointMaximum) || null
+    if (maximum !== (state.hitPoints?.maximum ?? null)) {
+      actions.push({ type: 'set-hit-point-maximum', maximum })
+    }
     onSave(
       { name: name.trim(), sheetLink: sheetLink.trim(), embedSheet },
       actions,
@@ -60,7 +67,9 @@ export function CharacterForm(props: CharacterFormProps) {
 
   function submit(event: FormEvent) {
     event.preventDefault()
-    const problem = findProblem(name, sheetLink, [spellBonus, sorceryBonus])
+    const problem =
+      findProblem(name, sheetLink, [spellBonus, sorceryBonus]) ||
+      findHitPointProblem(hitPointMaximum)
     setError(problem)
     if (problem) return
     if (character && mode !== state.mode) setConfirmingMode(true)
@@ -111,6 +120,19 @@ export function CharacterForm(props: CharacterFormProps) {
         <a href={EXPLAINER_HASH} target="_blank" rel="noreferrer">
           What is the difference?
         </a>
+      </p>
+      <p>
+        <label>
+          Hit point maximum{' '}
+          <input
+            type="number"
+            step="1"
+            min="1"
+            value={hitPointMaximum}
+            onChange={(event) => setHitPointMaximum(event.target.value)}
+          />
+        </label>{' '}
+        <small>Leave empty to keep hit points out of the strip.</small>
       </p>
       <p>
         <label>
@@ -190,6 +212,13 @@ export function CharacterForm(props: CharacterFormProps) {
       )}
     </form>
   )
+}
+
+function findHitPointProblem(maximum: string) {
+  const value = Number(maximum)
+  return maximum !== '' && !(Number.isSafeInteger(value) && value > 0)
+    ? 'The hit point maximum must be a whole number, 1 or more.'
+    : ''
 }
 
 const bonusText = (bonus: number) => (bonus === 0 ? '' : String(bonus))

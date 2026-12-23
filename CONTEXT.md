@@ -86,6 +86,10 @@ _Avoid_: partial reset, Sorcerous Restoration (name the feature only when explai
 One of the two uses per long rest of the sorcerer's Innate Sorcery feature, tracked as a counter. Once both are gone, a sorcerer of level 7 or above can pay sorcery points to activate it again, which is not a use.
 _Avoid_: rage, charges
 
+**Hit points**:
+The character's health: current, maximum and temporary. Not a pool, because nothing is cast or converted from them.
+_Avoid_: health, HP (in prose)
+
 ### App
 
 **Character**:

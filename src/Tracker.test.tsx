@@ -1,5 +1,5 @@
 import { cleanup, fireEvent, screen } from '@testing-library/react'
-import { afterEach, beforeEach, expect, test } from 'vitest'
+import { afterEach, beforeEach, describe, expect, test } from 'vitest'
 import {
   button,
   createCharacter,
@@ -303,4 +303,45 @@ test('the drawer returns to its top when a form opens or closes', () => {
   page.scrollTop = 300
   tap('Short rest (4)')
   expect(page.scrollTop).toBe(300)
+})
+
+describe.each(['standard', 'wellspring'])('hit points in %s mode', (mode) => {
+  function start() {
+    startAtLevel(5, mode)
+    expect(screen.queryByRole('button', { name: /^Hit points/ })).toBeNull()
+    tap('Edit Vex')
+    fill('Hit point maximum', '30')
+    tap('Save')
+  }
+  const enter = (digits: string) => [...digits].forEach(tap)
+
+  test('the pad takes damage, heals and sets temporary ones', () => {
+    start()
+    tap('Hit points 30 of 30')
+    expect(button('Damage').disabled).toBe(true)
+    enter('012')
+    tap('Damage 12, leaving 18')
+    tap('Hit points 18 of 30')
+    enter('57')
+    tap('Erase')
+    tap('Temp 5, leaving 18 +5')
+    tap('Hit points 18 of 30, 5 temporary')
+    enter('4')
+    tap('Heal 4, leaving 22 +5')
+    expect(button('Hit points 22 of 30, 5 temporary')).toBeTruthy()
+    screen.getByText('Damage: −12 hit points')
+    tap('Undo')
+    expect(button('Hit points 18 of 30, 5 temporary')).toBeTruthy()
+  })
+
+  test('the pad takes typed digits and closes without a change', () => {
+    start()
+    tap('Hit points 30 of 30')
+    for (const key of ['1', '2', '3', '4', 'x', 'Backspace'])
+      fireEvent.keyDown(button('1'), { key })
+    expect(screen.getByLabelText('Amount').textContent).toBe('12')
+    tap('Close')
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(button('Hit points 30 of 30')).toBeTruthy()
+  })
 })

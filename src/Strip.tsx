@@ -1,8 +1,11 @@
+import { useState } from 'react'
 import { ActionButton, type ActionProps } from './ActionButton'
+import { HitPointPad } from './HitPointPad'
 import { ORDINALS } from './ordinals'
 import {
   type Action,
   castableSpellLevels,
+  type HitPoints,
   innateSorceryCost,
   isHighLevelCastUsed,
   overMaximum,
@@ -56,6 +59,9 @@ export function Strip(props: StripProps) {
               />
             )}
           </>
+        )}
+        {character.hitPoints && (
+          <HitPointGauge {...actionProps} hitPoints={character.hitPoints} />
         )}
       </div>
       <button
@@ -171,6 +177,34 @@ function InnateSorcery(actionProps: ActionProps) {
         <small>{status}</small>
       )}
     </ActionButton>
+  )
+}
+
+/** Tap it to change it: hits vary too much for one-tap amounts. */
+function HitPointGauge(props: ActionProps & { hitPoints: HitPoints }) {
+  const { maximum, current, temporary } = props.hitPoints
+  const [padOpen, setPadOpen] = useState(false)
+  const extra = temporary > 0 ? `, ${temporary} temporary` : ''
+  return (
+    <>
+      <button
+        type="button"
+        className="pool hit-points"
+        aria-label={`Hit points ${current} of ${maximum}${extra}`}
+        onClick={() => setPadOpen(true)}
+      >
+        <span className="pool-name">
+          Hit points{temporary > 0 && <strong> +{temporary}</strong>}
+        </span>
+        <span className="pool-value">
+          <b>{current}</b> / {maximum}
+        </span>
+        <span className="gauge">
+          <span style={{ width: `${(current / maximum) * 100}%` }} />
+        </span>
+      </button>
+      {padOpen && <HitPointPad {...props} onClose={() => setPadOpen(false)} />}
+    </>
   )
 }
 

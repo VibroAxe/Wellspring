@@ -22,6 +22,8 @@
   --track: light-dark(#ecd3af, #2a2f52);
   --warning: light-dark(#a62a0a, #ff8a4a);
 
+  --health: light-dark(#2c6a3c, #7fd694);
+
   /* Cast buttons run from cool to hot as the spell level rises. */
   --cool: light-dark(#8a4a00, #ffd36b);
   --hot: light-dark(#94180f, #ff7a3d);
@@ -185,21 +187,39 @@ button.used {
   white-space: nowrap;
 }
 
+.pool.hit-points {
+  --pool: var(--health);
+  padding: 1px 8px;
+  border-color: var(--health);
+  text-align: left;
+}
+
 .pool-name strong,
 .over output b {
   color: var(--warning);
 }
 
-.pool output {
+.pool output,
+.pool-value {
   color: var(--muted);
   line-height: 1.1;
   white-space: nowrap;
 }
 
-.pool output b {
+.pool output b,
+.pool-value b {
   color: var(--pool);
   font-size: 1.6rem;
   text-shadow: 0 0 16px color-mix(in srgb, var(--pool) 45%, transparent);
+}
+
+.hit-points .pool-name strong {
+  color: var(--health);
+}
+
+.pool-value b {
+  font-size: 1.3rem;
+  line-height: 1;
 }
 
 .gauge {
@@ -699,6 +719,64 @@ dialog > * + * {
   margin-top: 12px;
 }
 
+/* Hit point pad */
+
+.pad {
+  width: min(20rem, calc(100vw - 16px));
+  padding: 14px;
+}
+
+.pad h2 {
+  font-size: 1.15rem;
+}
+
+.pad-body,
+.keys,
+.pad-actions {
+  display: grid;
+  gap: var(--gap);
+}
+
+.pad output {
+  color: var(--health);
+  font-size: 2.2rem;
+  font-weight: 700;
+  line-height: 1.1;
+  text-align: center;
+}
+
+.keys,
+.pad-actions {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.keys button {
+  padding: 0;
+  font-size: 1.2rem;
+}
+
+.keys button:nth-child(10) {
+  font-size: 1rem;
+}
+
+.pad-actions button {
+  display: grid;
+  align-content: center;
+  min-height: 52px;
+  padding: 2px;
+  line-height: 1.2;
+}
+
+.pad-actions .damage:not(:disabled) {
+  border-color: var(--sorcery);
+  color: var(--sorcery);
+}
+
+.pad-actions .heal:not(:disabled) {
+  border-color: var(--health);
+  color: var(--health);
+}
+
 /* Embedded sheet */
 
 .tracker:not(.drawer-open) {
@@ -823,6 +901,10 @@ dialog > * + * {
     padding: 4px;
   }
 
+  .pad-actions button {
+    font-size: 0.85rem;
+  }
+
   .feat {
     padding: 14px 10px;
   }
@@ -834,6 +916,24 @@ dialog > * + * {
 
   .explainer thead th {
     font-size: 0.75rem;
+  }
+}
+
+/* Standard mode with hit points has three pools: hit points go underneath, with
+   undo and menu stacked beside them. */
+@media (min-width: 340px) and (max-width: 699px) {
+  .strip:has(.hit-points:nth-child(3)) {
+    grid-template-columns: 1fr var(--tap);
+  }
+
+  .pools:has(.hit-points:nth-child(3)) {
+    grid-row: 1 / 3;
+    grid-auto-flow: row;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .hit-points:nth-child(3) {
+    grid-column: 1 / -1;
   }
 }
 
@@ -870,6 +970,10 @@ dialog > * + * {
     grid-column: 4;
   }
 
+  .hit-points:nth-child(3) {
+    padding-inline: 5px;
+  }
+
   .casts {
     grid-template-columns: repeat(9, 1fr);
   }
@@ -881,6 +985,23 @@ dialog > * + * {
   .drawer-open .resources,
   .drawer-open .casts {
     display: none;
+  }
+
+  /* The pad's keys and actions side by side, to fit without scrolling. */
+  .pad {
+    width: min(30rem, calc(100vw - 16px));
+  }
+
+  .pad-body {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .keys {
+    grid-row: 1 / 3;
+  }
+
+  .pad-actions {
+    grid-template-columns: 1fr;
   }
 }
 
@@ -902,6 +1023,7 @@ dialog > * + * {
   --spell: light-dark(#7d1d1d, #e58a73);
   --sorcery: light-dark(#85570c, #e0b04f);
   --track: light-dark(#e0d0ab, #46341f);
+  --health: light-dark(#3f5f2a, #a9c67a);
   --warning: light-dark(#8a3a00, #ffb86b);
   --cool: light-dark(#7d1d1d, #e58a73);
   --hot: light-dark(#7d1d1d, #e58a73);
@@ -913,7 +1035,7 @@ dialog > * + * {
   display: none;
 }
 
-[data-theme='parchment'] .pool output b {
+[data-theme='parchment'] .pool b {
   text-shadow: none;
 }
 

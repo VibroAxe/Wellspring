@@ -25,6 +25,9 @@ const REASONS: Record<Refusal, string> = {
   'not-in-this-mode': 'Not available in this mode',
   'already-in-this-mode': 'Already in this mode',
   'invalid-maximum-bonus': 'A maximum bonus must be a whole number',
+  'invalid-hit-point-maximum': 'A hit point maximum must be 1 or more',
+  'invalid-amount': 'Enter an amount first',
+  'no-hit-points': 'No hit point maximum is set',
 }
 
 export interface ActionProps {

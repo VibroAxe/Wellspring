@@ -110,6 +110,16 @@ A level up can happen mid-session, even mid-fight, with DM approval, so it is no
 - Lowering sorcerer level subtracts the difference, never below zero.
 - Only a long rest returns pools to full.
 
+## Hit points
+
+Optional: tracked once the player gives a maximum, in either mode.
+
+- Damage comes off temporary hit points first, then hit points, stopping at zero. Death saves are not tracked.
+- Healing stops at the maximum and does not restore temporary hit points.
+- A long rest restores all hit points. A short rest does not change them; hit dice are not tracked.
+- Raising the maximum adds the growth to the current value; lowering it only caps the current value.
+- To confirm: new temporary hit points replace any that are left rather than adding to them, and a long rest ends them.
+
 ## Innate Sorcery
 
 Two uses per long rest, tracked as a simple counter. From sorcerer level 7, once both are gone, it can be activated again for 2 sorcery points each time (2 Wellspring points in Wellspring mode); the count stays at zero. The app does not model its effects. Cost and level confirmed by James.

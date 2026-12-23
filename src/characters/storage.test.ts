@@ -46,19 +46,16 @@ test('loads what was saved', () => {
 test('the record carries a schema version', () => {
   save(roster)
   expect(JSON.parse(localStorage.getItem(RECORD_KEY)!)).toMatchObject({
-    version: 2,
+    version: 3,
   })
 })
 
-test('version 1 characters load whole, with the default look', () => {
-  const characters = roster.characters.map((character) => ({
-    ...character,
-    look: undefined, // JSON leaves it out.
-  }))
-  localStorage.setItem(
-    RECORD_KEY,
-    JSON.stringify({ version: 1, activeId: roster.activeId, characters }),
+test.each([1, 2])('version %i characters load whole', (version) => {
+  // JSON leaves out what is undefined, as records did before each was added.
+  const older = JSON.stringify({ version, ...roster }, (key, value: unknown) =>
+    key === 'hitPoints' || (key === 'look' && version < 2) ? undefined : value,
   )
+  localStorage.setItem(RECORD_KEY, older)
   expect(load()).toEqual({ ok: true, roster })
 })
 
@@ -67,7 +64,7 @@ test('a character with a damaged look still loads', () => {
   ash.look = { theme: 'gone', appearance: 'dark' }
   localStorage.setItem(
     RECORD_KEY,
-    JSON.stringify({ version: 2, activeId: 2, characters: [ash, bryn] }),
+    JSON.stringify({ version: 3, activeId: 2, characters: [ash, bryn] }),
   )
   expect(load()).toMatchObject({
     ok: true,
@@ -81,7 +78,7 @@ test('a character with a damaged look still loads', () => {
 })
 
 describe('an unreadable record', () => {
-  const saved = JSON.stringify({ version: 2, ...roster })
+  const saved = JSON.stringify({ version: 3, ...roster })
   type LooseCharacter = Record<string, unknown> & {
     state: Record<string, unknown>
   }
@@ -97,10 +94,10 @@ describe('an unreadable record', () => {
   }
 
   test.each<[string, string]>([
-    ['is not JSON', '{"version":2,'],
+    ['is not JSON', '{"version":3,'],
     ['is not an object', 'null'],
     ['has an unknown version', altered((r) => (r.version = 0))],
-    ['has no characters', '{"version":2,"activeId":null}'],
+    ['has no characters', '{"version":3,"activeId":null}'],
     ['has no such active character', altered((r) => (r.activeId = 99))],
     ['repeats an id', altered((r) => (r.characters[0].id = 2))],
     ['has a blank name', altered((r) => (r.characters[0].name = ' '))],
@@ -150,6 +147,17 @@ describe('an unreadable record', () => {
       altered((r) => (r.characters[0].history = [{ label: 'x', before: {} }])),
     ],
     [
+      'has more hit points than the maximum',
+      altered(
+        (r) =>
+          (r.characters[0].state.hitPoints = {
+            maximum: 30,
+            current: 31,
+            temporary: 0,
+          }),
+      ),
+    ],
+    [
       'has too many Innate Sorcery uses',
       altered((r) => (r.characters[0].state.innateSorceryUses = 3)),
     ],
@@ -160,7 +168,7 @@ describe('an unreadable record', () => {
   })
 
   test('is told apart when a newer version of the app saved it', () => {
-    localStorage.setItem(RECORD_KEY, '{"version":3,"anything":true}')
+    localStorage.setItem(RECORD_KEY, '{"version":4,"anything":true}')
     expect(load()).toEqual({ ok: false, newer: true })
   })
 

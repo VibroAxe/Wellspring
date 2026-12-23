@@ -4,7 +4,7 @@
 
 **Blocked by:** `.scratch/innate-sorcery/issues/01`
 
-**Status:** needs-info
+**Status:** claimed
 
 - [ ] The character form takes a hit point maximum; a character without one shows no hit points
 - [ ] The strip shows current and maximum hit points, with a bar
@@ -26,8 +26,8 @@
 
 ## Questions
 
-1. How are damage and healing entered? Not settled. Most hits are too big for 1, 2 and 3 buttons, so a button that asks for an amount is the likely start.
-2. What happens to temporary hit points on a long rest, and when new ones are gained while some remain? Check against the rulebook and add to `docs/rules-reference.md`.
+1. Is the pad right? A first cut is on the branch for James to try.
+2. Temporary hit points, from memory and not yet checked against the rulebook: new ones replace the old and are never added to them, and a long rest ends them.
 
 ## Comments
 
@@ -40,3 +40,5 @@ Strip heights with Innate Sorcery added, Noto Serif, every spell level castable:
 | 720 px wide | 124 px | 124 px |
 
 James's answers: track temporary hit points; show hit points in both modes; no death saves. The 1, 2, 3 buttons first mentioned were meant for Innate Sorcery, not hit points, and the single Innate button replaced them. To be designed later.
+
+First cut: hit points are a pool in the strip, and tapping them opens a pad (`src/HitPointPad.tsx`) to enter an amount and choose Damage, Heal or Temp. Each shows what it would leave. The saved record is version 3. In Wellspring mode the strip is no taller at 360 or 720 px, and one row taller at 264 px; Standard mode gains a row below 700 px.

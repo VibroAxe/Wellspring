@@ -62,6 +62,7 @@ test.each(MAXIMUMS)(
       usedHighLevelCasts: [],
       shortRestUsed: false,
       innateSorceryUses: 2,
+      hitPoints: null,
     })
   },
 )

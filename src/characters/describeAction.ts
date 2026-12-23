@@ -16,7 +16,9 @@ export function describeAction(
   after: Character,
 ): string {
   const withChange = (label: string) => {
-    const change = poolChange(before, after)
+    const change = [poolChange(before, after), hitPointChange(before, after)]
+      .filter(Boolean)
+      .join(', ')
     return change ? `${label}: ${change}` : label
   }
   switch (action.type) {
@@ -46,6 +48,14 @@ export function describeAction(
       )
     case 'set-mode':
       return `Switch to ${MODES[action.mode]}`
+    case 'damage':
+      return withChange('Damage')
+    case 'heal':
+      return withChange('Heal')
+    case 'set-temporary-hit-points':
+      return `Temporary hit points: ${action.points}`
+    case 'set-hit-point-maximum':
+      return `Hit point maximum: ${action.maximum ?? 'none'}`
     case 'set-maximum-bonus': {
       const pool = action.pool === 'spellPoints' ? 'Spell' : 'Sorcery'
       const from = signed(before.maximumBonus[action.pool], '')
@@ -63,6 +73,19 @@ const total = (character: Character) =>
 
 const totalChange = (before: Character, after: Character) =>
   signed(total(after) - total(before))
+
+function hitPointChange(before: Character, after: Character): string {
+  if (!before.hitPoints || !after.hitPoints) return ''
+  const current = after.hitPoints.current - before.hitPoints.current
+  const temporary = after.hitPoints.temporary - before.hitPoints.temporary
+  return [
+    current &&
+      `${signed(current)} hit ${Math.abs(current) === 1 ? 'point' : 'points'}`,
+    temporary && `${signed(temporary)} temporary`,
+  ]
+    .filter(Boolean)
+    .join(', ')
+}
 
 /** Names each pool that changed; there is only one to name in Wellspring mode. */
 function poolChange(before: Character, after: Character): string {

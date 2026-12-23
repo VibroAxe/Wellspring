@@ -85,6 +85,7 @@ describe('sorcerer level sizes the pools', () => {
         usedHighLevelCasts: [],
         shortRestUsed: false,
         innateSorceryUses: 2,
+        hitPoints: null,
       })
     },
   )

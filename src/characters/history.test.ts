@@ -20,6 +20,11 @@ const spent: Character = {
 }
 const merged: Character = { ...newCharacter(11, 'wellspring'), wellspring: 40 }
 
+const hurt: Character = {
+  ...newCharacter(5, 'wellspring'),
+  hitPoints: { maximum: 30, current: 20, temporary: 5 },
+}
+
 describe('each action can be undone, and is logged in plain words', () => {
   test.each<[string, Character, Action]>([
     ['Cast 2nd: −3', spent, { type: 'cast', spellLevel: 2 }],
@@ -62,6 +67,23 @@ describe('each action can be undone, and is logged in plain words', () => {
       { type: 'long-rest' },
     ],
     ['Long rest', newCharacter(5), { type: 'long-rest' }],
+    [
+      'Damage: −7 hit points, −5 temporary',
+      hurt,
+      { type: 'damage', points: 12 },
+    ],
+    ['Heal: +1 hit point', hurt, { type: 'heal', points: 1 }],
+    [
+      'Temporary hit points: 8',
+      hurt,
+      { type: 'set-temporary-hit-points', points: 8 },
+    ],
+    ['Long rest: +10 hit points, −5 temporary', hurt, { type: 'long-rest' }],
+    [
+      'Hit point maximum: 36',
+      hurt,
+      { type: 'set-hit-point-maximum', maximum: 36 },
+    ],
     [
       'Level 11 to 13: +10 spell points, +2 sorcery points',
       spent,

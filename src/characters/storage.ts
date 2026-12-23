@@ -23,7 +23,8 @@ const COPY_KEY = 'wellspring-unreadable-'
 // Raise this when the record's shape changes, and convert older versions in
 // load() so that nobody loses a character (ADR 0006).
 // 2: each character has a look.
-const VERSION = 2
+// 3: each state has hit points.
+const VERSION = 3
 
 export type Loaded =
   | { ok: true; roster: Roster }
@@ -41,10 +42,10 @@ export function load(): Loaded {
   }
   if (text === null) return { ok: true, roster: EMPTY_ROSTER }
   try {
-    const record: unknown = JSON.parse(text)
+    const record = upgraded(JSON.parse(text))
     if (
       isObject(record) &&
-      (record.version === 1 || record.version === VERSION) &&
+      isWholeNumber(record.version, 1, VERSION) &&
       isRoster(record)
     ) {
       const { activeId } = record
@@ -90,6 +91,21 @@ export function startFresh(): boolean {
   } catch {
     return false
   }
+}
+
+/** Fills in what version 3 added, in a freshly parsed record. */
+function upgraded(record: unknown): unknown {
+  if (!isObject(record) || !isWholeNumber(record.version, 1, 2)) return record
+  const { characters } = record
+  if (!Array.isArray(characters)) return record
+  for (const character of characters) {
+    const history = Array.isArray(character?.history) ? character.history : []
+    const befores = history.map((entry: HistoryEntry) => entry?.before)
+    for (const state of [character?.state, ...befores]) {
+      if (isObject(state)) state.hitPoints = null
+    }
+  }
+  return record
 }
 
 type Unchecked<T> = { [K in keyof T]?: unknown }
@@ -142,6 +158,16 @@ function isHistoryEntry(value: unknown): value is HistoryEntry {
   )
 }
 
+function isHitPoints(value: unknown): value is Character['hitPoints'] {
+  if (value === null) return true
+  return (
+    isObject(value) &&
+    isWholeNumber(value.maximum, 1) &&
+    isWholeNumber(value.current, 0, Number(value.maximum)) &&
+    isWholeNumber(value.temporary, 0)
+  )
+}
+
 function isCharacter(value: unknown): value is Character {
   if (!isObject(value)) return false
   const { maximumBonus, usedHighLevelCasts } = value
@@ -153,7 +179,8 @@ function isCharacter(value: unknown): value is Character {
     Array.isArray(usedHighLevelCasts) &&
     usedHighLevelCasts.every((level) => HIGH_LEVELS.includes(level)) &&
     typeof value.shortRestUsed === 'boolean' &&
-    isWholeNumber(value.innateSorceryUses, 0, INNATE_SORCERY_USES)
+    isWholeNumber(value.innateSorceryUses, 0, INNATE_SORCERY_USES) &&
+    isHitPoints(value.hitPoints)
   if (!sized) return false
   // The level and bonuses are sound, so the maximums can be worked out.
   const size = value as unknown as Character

@@ -1,4 +1,5 @@
-import { type ReactNode, useEffect, useId, useRef } from 'react'
+import type { ReactNode } from 'react'
+import { Dialog } from './Dialog'
 
 interface ConfirmDialogProps {
   title: string
@@ -10,25 +11,8 @@ interface ConfirmDialogProps {
 
 /** Asks before going ahead. Escape cancels, as does the Cancel button. */
 export function ConfirmDialog(props: ConfirmDialogProps) {
-  const dialog = useRef<HTMLDialogElement>(null)
-  const titleId = useId()
-
-  useEffect(() => {
-    const element = dialog.current
-    element?.showModal()
-    return () => element?.close()
-  }, [])
-
   return (
-    <dialog
-      ref={dialog}
-      aria-labelledby={titleId}
-      onCancel={(event) => {
-        event.preventDefault()
-        props.onCancel()
-      }}
-    >
-      <h2 id={titleId}>{props.title}</h2>
+    <Dialog title={props.title} onClose={props.onCancel}>
       {props.children}
       <div className="buttons">
         <button type="button" onClick={props.onCancel}>
@@ -38,6 +22,6 @@ export function ConfirmDialog(props: ConfirmDialogProps) {
           {props.confirmLabel}
         </button>
       </div>
-    </dialog>
+    </Dialog>
   )
 }

@@ -24,12 +24,21 @@ export interface MaximumBonus {
   sorceryPoints: number
 }
 
+export interface HitPoints {
+  maximum: number
+  current: number
+  /** Lost before the rest, and never healed or added together. */
+  temporary: number
+}
+
 interface AnyCharacter {
   sorcererLevel: number
   maximumBonus: MaximumBonus
   usedHighLevelCasts: readonly HighLevel[]
   shortRestUsed: boolean
   innateSorceryUses: number
+  /** Null until the player gives a maximum. */
+  hitPoints: HitPoints | null
 }
 
 export interface StandardCharacter extends AnyCharacter {
@@ -62,6 +71,11 @@ export type Action =
   | { type: 'set-level'; sorcererLevel: number }
   | { type: 'set-mode'; mode: Mode }
   | { type: 'set-maximum-bonus'; pool: keyof MaximumBonus; bonus: number }
+  | { type: 'damage'; points: number }
+  | { type: 'heal'; points: number }
+  | { type: 'set-temporary-hit-points'; points: number }
+  /** Null stops tracking hit points. */
+  | { type: 'set-hit-point-maximum'; maximum: number | null }
 
 export type Refusal =
   | 'spell-level-not-castable'
@@ -80,6 +94,9 @@ export type Refusal =
   | 'above-maximum'
   | 'invalid-sorcerer-level'
   | 'invalid-maximum-bonus'
+  | 'invalid-hit-point-maximum'
+  | 'invalid-amount'
+  | 'no-hit-points'
   | 'not-in-this-mode'
   | 'already-in-this-mode'
 
@@ -158,11 +175,18 @@ export function newCharacter(
   sorcererLevel: number,
   mode: Mode = 'standard',
 ): Character {
-  return longRested({ sorcererLevel, maximumBonus: NO_BONUS }, mode)
+  return longRested(
+    { sorcererLevel, maximumBonus: NO_BONUS, hitPoints: null },
+    mode,
+  )
 }
 
 function longRested(
-  { sorcererLevel, maximumBonus }: PoolSize,
+  {
+    sorcererLevel,
+    maximumBonus,
+    hitPoints,
+  }: PoolSize & Pick<AnyCharacter, 'hitPoints'>,
   mode: Mode,
 ): Character {
   const rested: AnyCharacter = {
@@ -171,6 +195,11 @@ function longRested(
     usedHighLevelCasts: [],
     shortRestUsed: false,
     innateSorceryUses: INNATE_SORCERY_USES,
+    hitPoints: hitPoints && {
+      ...hitPoints,
+      current: hitPoints.maximum,
+      temporary: 0,
+    },
   }
   if (mode === 'wellspring') {
     return { ...rested, mode, wellspring: wellspringMaximum(rested) }
@@ -254,6 +283,12 @@ export function transition(character: Character, action: Action): Result {
       return setMode(character, action.mode)
     case 'set-maximum-bonus':
       return setMaximumBonus(character, action.pool, action.bonus)
+    case 'damage':
+    case 'heal':
+    case 'set-temporary-hit-points':
+      return changeHitPoints(character, action.type, action.points)
+    case 'set-hit-point-maximum':
+      return setHitPointMaximum(character, action.maximum)
   }
 }
 
@@ -418,6 +453,51 @@ function adjust(character: Character, pool: Pool, by: number): Result {
 function outOfBounds(value: number, maximum: number): Result | undefined {
   if (value < 0) return refuse('below-zero')
   if (value > maximum) return refuse('above-maximum')
+}
+
+function changeHitPoints(
+  character: Character,
+  change: 'damage' | 'heal' | 'set-temporary-hit-points',
+  points: number,
+): Result {
+  const { hitPoints } = character
+  if (!hitPoints) return refuse('no-hit-points')
+  if (!Number.isSafeInteger(points) || points < 1) {
+    return refuse('invalid-amount')
+  }
+  const { maximum, current, temporary } = hitPoints
+  const to = (changed: Partial<HitPoints>) =>
+    allow({ ...character, hitPoints: { ...hitPoints, ...changed } })
+  switch (change) {
+    case 'damage': {
+      if (current + temporary === 0) return refuse('below-zero')
+      const absorbed = Math.min(temporary, points)
+      return to({
+        temporary: temporary - absorbed,
+        current: Math.max(0, current - (points - absorbed)),
+      })
+    }
+    case 'heal':
+      if (current === maximum) return refuse('above-maximum')
+      return to({ current: Math.min(maximum, current + points) })
+    case 'set-temporary-hit-points':
+      return to({ temporary: points })
+  }
+}
+
+// As for the pools, growth is added to the current value (ADR 0010).
+function setHitPointMaximum(
+  character: Character,
+  maximum: number | null,
+): Result {
+  if (maximum === null) return allow({ ...character, hitPoints: null })
+  if (!Number.isSafeInteger(maximum) || maximum < 1) {
+    return refuse('invalid-hit-point-maximum')
+  }
+  const before = character.hitPoints ?? { maximum: 0, current: 0, temporary: 0 }
+  const growth = Math.max(0, maximum - before.maximum)
+  const current = Math.min(maximum, before.current + growth)
+  return allow({ ...character, hitPoints: { ...before, maximum, current } })
 }
 
 function setLevel(character: Character, sorcererLevel: number): Result {
