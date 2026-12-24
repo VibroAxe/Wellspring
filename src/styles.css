@@ -789,7 +789,7 @@ dialog > * + * {
   stroke-width: calc(1px + 0.9px * var(--power));
   filter: drop-shadow(0 0 3px var(--flare-glow))
     drop-shadow(0 0 calc(6px + 14px * var(--power)) var(--flare-glow));
-  animation: flare 1400ms var(--start) both;
+  animation: flare 800ms var(--start) both;
 }
 
 .flares .sigil > :is(circle, path) {
@@ -806,11 +806,8 @@ dialog > * + * {
   0% {
     opacity: 0.4;
   }
-  28% {
+  49% {
     opacity: calc(0.55 + 0.45 * var(--power));
-  }
-  45% {
-    opacity: calc(0.45 + 0.4 * var(--power));
   }
   100% {
     opacity: 0;
