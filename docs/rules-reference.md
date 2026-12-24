@@ -98,7 +98,7 @@ Funding may take spell points over-maximum. Over-maximum points are lost on a lo
 
 ## Maximum bonus
 
-Each pool's maximum is its table value plus the character's maximum bonus for that pool (zero by default; it may be negative). In Wellspring mode the two bonuses are summed along with the two table values. Setting or changing a bonus mid-session adds the change to the current value, as a level up does.
+Each pool's maximum is its table value plus the character's maximum bonus for that pool (zero by default; it may be negative). In Wellspring mode the two bonuses are summed along with the two table values, and the player sees and sets only their total. Setting or changing a bonus mid-session adds the change to the current value, as a level up does.
 
 ## Level up
 

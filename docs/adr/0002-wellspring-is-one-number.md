@@ -5,4 +5,4 @@ Wellspring mode could have been two pools with free one-for-one conversion, whic
 ## Consequences
 
 - In Wellspring mode nothing distinguishes a "sorcery point" from a "spell point", so points regained on a short rest can be spent on spells. That is accepted as part of the homebrew.
-- The two maximum bonuses are still stored separately and summed, so switching mode keeps working.
+- The two maximum bonuses are still stored separately and summed, so switching mode keeps working. The form shows only their total in Wellspring mode; a change to it goes on the spell point part.

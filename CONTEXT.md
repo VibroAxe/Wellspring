@@ -27,7 +27,7 @@ The value a pool returns to on a long rest: the table value for the sorcerer lev
 _Avoid_: base, cap, total
 
 **Maximum bonus**:
-A per-character number added to a pool's table maximum, for a DM-granted feat, an item or a similar boon. It stays in place as the character levels, so the pool keeps growing.
+A per-character number added to a pool's table maximum, for a DM-granted feat, an item or a similar boon. It stays in place as the character levels, so the pool keeps growing. Standard mode has one for each pool; Wellspring mode shows one, for the Wellspring.
 _Avoid_: override, custom max, replacement maximum
 
 **Over-maximum**:

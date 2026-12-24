@@ -100,7 +100,7 @@ describe('each action can be undone, and is logged in plain words', () => {
       { type: 'set-maximum-bonus', pool: 'spellPoints', bonus: 5 },
     ],
     [
-      'Sorcery point maximum bonus 0 to −2: −2',
+      'Wellspring maximum bonus 0 to −2: −2',
       merged,
       { type: 'set-maximum-bonus', pool: 'sorceryPoints', bonus: -2 },
     ],

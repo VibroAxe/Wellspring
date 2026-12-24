@@ -32,15 +32,35 @@ export function CharacterForm(props: CharacterFormProps) {
   const [sorceryBonus, setSorceryBonus] = useState(
     bonusText(state.maximumBonus.sorceryPoints),
   )
+  // Wellspring mode has one pool, so it shows one bonus: the two added together.
+  const [wellspringBonus, setWellspringBonus] = useState(
+    bonusText(
+      state.maximumBonus.spellPoints + state.maximumBonus.sorceryPoints,
+    ),
+  )
   const [hitPointMaximum, setHitPointMaximum] = useState(
     String(state.hitPoints?.maximum ?? ''),
   )
   const [error, setError] = useState('')
   const [confirmingMode, setConfirmingMode] = useState(false)
 
+  /** The sorcery point part stays as it was, and spell points take the rest. */
+  const spellBonusToSave =
+    mode === 'wellspring'
+      ? Number(wellspringBonus) - Number(sorceryBonus)
+      : Number(spellBonus)
+
+  function changeMode(changed: Mode) {
+    setMode(changed)
+    // What was entered for one mode carries over to the other.
+    if (changed === 'wellspring') {
+      setWellspringBonus(bonusText(Number(spellBonus) + Number(sorceryBonus)))
+    } else setSpellBonus(bonusText(spellBonusToSave))
+  }
+
   function save() {
     const bonuses = {
-      spellPoints: Number(spellBonus),
+      spellPoints: spellBonusToSave,
       sorceryPoints: Number(sorceryBonus),
     }
     const actions: Action[] = []
@@ -68,7 +88,7 @@ export function CharacterForm(props: CharacterFormProps) {
   function submit(event: FormEvent) {
     event.preventDefault()
     const problem =
-      findProblem(name, sheetLink, [spellBonus, sorceryBonus]) ||
+      findProblem(name, sheetLink, [String(spellBonusToSave), sorceryBonus]) ||
       findHitPointProblem(hitPointMaximum)
     setError(problem)
     if (problem) return
@@ -107,7 +127,7 @@ export function CharacterForm(props: CharacterFormProps) {
           Mode{' '}
           <select
             value={mode}
-            onChange={(event) => setMode(event.target.value as Mode)}
+            onChange={(event) => changeMode(event.target.value as Mode)}
           >
             {Object.entries(MODES).map(([value, label]) => (
               <option key={value} value={value}>
@@ -134,30 +154,26 @@ export function CharacterForm(props: CharacterFormProps) {
         </label>{' '}
         <small>Leave empty to keep hit points out of the strip.</small>
       </p>
-      <p>
-        <label>
-          Spell point maximum bonus{' '}
-          <input
-            type="number"
-            step="1"
-            placeholder="0"
+      {mode === 'wellspring' ? (
+        <BonusField
+          pool="Wellspring"
+          value={wellspringBonus}
+          onChange={setWellspringBonus}
+        />
+      ) : (
+        <>
+          <BonusField
+            pool="Spell point"
             value={spellBonus}
-            onChange={(event) => setSpellBonus(event.target.value)}
+            onChange={setSpellBonus}
           />
-        </label>
-      </p>
-      <p>
-        <label>
-          Sorcery point maximum bonus{' '}
-          <input
-            type="number"
-            step="1"
-            placeholder="0"
+          <BonusField
+            pool="Sorcery point"
             value={sorceryBonus}
-            onChange={(event) => setSorceryBonus(event.target.value)}
+            onChange={setSorceryBonus}
           />
-        </label>
-      </p>
+        </>
+      )}
       <p>
         <label>
           Sheet link{' '}
@@ -219,6 +235,29 @@ function findHitPointProblem(maximum: string) {
   return maximum !== '' && !(Number.isSafeInteger(value) && value > 0)
     ? 'The hit point maximum must be a whole number, 1 or more.'
     : ''
+}
+
+interface BonusFieldProps {
+  pool: string
+  value: string
+  onChange: (value: string) => void
+}
+
+function BonusField({ pool, value, onChange }: BonusFieldProps) {
+  return (
+    <p>
+      <label>
+        {pool} maximum bonus{' '}
+        <input
+          type="number"
+          step="1"
+          placeholder="0"
+          value={value}
+          onChange={(event) => onChange(event.target.value)}
+        />
+      </label>
+    </p>
+  )
 }
 
 const bonusText = (bonus: number) => (bonus === 0 ? '' : String(bonus))

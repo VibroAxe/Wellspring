@@ -112,6 +112,44 @@ test('editing levels up without a rest and sets a maximum bonus', () => {
   expect(pool('Spell points')).toBe('24 / 27')
 })
 
+const bonusFields = () =>
+  screen.getAllByLabelText(/maximum bonus/).map((input) => {
+    const label = input.closest('label')?.textContent?.trim()
+    return [label, (input as HTMLInputElement).value]
+  })
+
+test('Wellspring mode has one maximum bonus', () => {
+  startAtLevel(5, 'wellspring')
+  tap('Edit Vex')
+  expect(bonusFields()).toEqual([['Wellspring maximum bonus', '']])
+  fill('Wellspring maximum bonus', '4')
+  tap('Save')
+  expect(pool('Wellspring')).toBe('36 / 36')
+  expect(log()[0]).toBe('Wellspring maximum bonus 0 to 4: +4')
+  tap('Edit Vex')
+  expect(bonusFields()).toEqual([['Wellspring maximum bonus', '4']])
+})
+
+test('a change of mode keeps the maximum bonuses, added together or apart', () => {
+  startAtLevel(5)
+  tap('Edit Vex')
+  fill('Spell point maximum bonus', '2')
+  fill('Sorcery point maximum bonus', '3')
+  fill('Mode', 'wellspring')
+  expect(bonusFields()).toEqual([['Wellspring maximum bonus', '5']])
+  tap('Save')
+  tap('Switch mode')
+  expect(pool('Wellspring')).toBe('37 / 37')
+
+  tap('Edit Vex')
+  fill('Wellspring maximum bonus', '7')
+  fill('Mode', 'standard')
+  expect(bonusFields()).toEqual([
+    ['Spell point maximum bonus', '4'],
+    ['Sorcery point maximum bonus', '3'],
+  ])
+})
+
 test('cancelling an edit changes nothing', () => {
   startAtLevel(4)
   tap('Edit Vex')

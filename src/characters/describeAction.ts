@@ -57,6 +57,12 @@ export function describeAction(
     case 'set-hit-point-maximum':
       return `Hit point maximum: ${action.maximum ?? 'none'}`
     case 'set-maximum-bonus': {
+      if (after.mode === 'wellspring') {
+        const [from, to] = [before, after].map(({ maximumBonus }) =>
+          signed(maximumBonus.spellPoints + maximumBonus.sorceryPoints, ''),
+        )
+        return withChange(`Wellspring maximum bonus ${from} to ${to}`)
+      }
       const pool = action.pool === 'spellPoints' ? 'Spell' : 'Sorcery'
       const from = signed(before.maximumBonus[action.pool], '')
       return withChange(
