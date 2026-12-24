@@ -28,7 +28,9 @@ export function LookSettings({ name, look, onChange }: LookSettingsProps) {
         />
       </div>
       {look.theme === 'parchment' && (
-        <p>Parchment is a quiet page: no lightning, flashes, glow or sparks.</p>
+        <p>
+          Parchment has sigils for lightning, and no flashes for hit points.
+        </p>
       )}
     </section>
   )

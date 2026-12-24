@@ -43,3 +43,5 @@ The saved record is now version 2. Version 1 records load with the default look.
 Parchment has no backdrop, so no lightning either; the drawer says so. To add a theme, name it in `THEMES` in `src/look.ts` and give it a block in `src/styles.css`.
 
 Lowest text contrast, buttons that cannot be used aside: 5.74 to 1 (Parchment, light); AA asks for 4.5.
+
+James then asked for the sigils from the second Arcane on Parchment, flaring in place of the lightning. The backdrop is `src/Sigils.tsx`: three circles in faint ink, with made-up glyphs. They flare whenever lightning would strike, brighter for a higher spell level; levels 7 and 8 light two, and level 9 all three.

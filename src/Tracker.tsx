@@ -4,6 +4,7 @@ import { HitEffects } from './HitEffects'
 import { MODES } from './modes'
 import { PlayPanels } from './PlayPanels'
 import type { Action } from './rules/rules'
+import { Sigils } from './Sigils'
 import { Strip } from './Strip'
 import { Upwelling } from './Upwelling'
 import { useHitEffects } from './useHitEffects'
@@ -39,6 +40,7 @@ export function Tracker(props: TrackerProps) {
     document.documentElement.scrollTop = 0
   }, [character.id, formOpen])
 
+  const Backdrop = character.look.theme === 'parchment' ? Sigils : Upwelling
   const { storm, strikeFor } = useLightning()
   const { effect, showEffect } = useHitEffects()
   const onAction = (action: Action) => {
@@ -56,7 +58,7 @@ export function Tracker(props: TrackerProps) {
   return (
     <div className={drawerOpen ? 'tracker drawer-open' : 'tracker'}>
       <h1 className="visually-hidden">Wellspring</h1>
-      <Upwelling storm={storm} over={sheetShown} />
+      <Backdrop storm={storm} over={sheetShown} />
       <HitEffects effect={effect} />
       <Strip
         character={state}

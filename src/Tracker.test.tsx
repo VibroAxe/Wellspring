@@ -279,6 +279,22 @@ test('lightning strikes over an embedded sheet, without the glow and sparks', ()
   expect(document.querySelector('.glow, .spark')).toBeNull()
 })
 
+test('Parchment has sigils, which flare where lightning would strike', () => {
+  startAtLevel(17)
+  fill('Theme', 'parchment')
+  const count = (of: string) => document.querySelectorAll(of).length
+  expect(count('.sigils > .sigil')).toBe(3)
+  expect(count('.upwelling')).toBe(0)
+  expect(count('.flares .sigil')).toBe(0)
+  tap('Cast 1st (2)')
+  expect(count('.flares .sigil')).toBe(1)
+  tap('Cast 7th (10)')
+  expect(count('.flares .sigil')).toBe(2)
+  tap('Cast 9th (13)')
+  expect(count('.flares .sigil')).toBe(3)
+  expect(bolt()).toBeUndefined()
+})
+
 test('no lightning for anything else', () => {
   startAtLevel(17)
   tap('Add 1 spell point')

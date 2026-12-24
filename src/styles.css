@@ -591,7 +591,8 @@ button.used {
 
 /* Only the glow for anyone who has asked their device for less motion. */
 @media (prefers-reduced-motion: reduce) {
-  .upwelling * {
+  .upwelling *,
+  .sigils * {
     animation: none !important;
   }
 }
@@ -736,6 +737,91 @@ dialog::backdrop {
 
 dialog > * + * {
   margin-top: 12px;
+}
+
+/* Sigils: Parchment's backdrop. Each flare is drawn in light, blazes and dies
+   away, over the ink. --power is as for the lightning. */
+
+.sigils {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.sigils.over {
+  z-index: 0;
+}
+
+.sigil {
+  --size: min(94vw, 66vh, 40rem);
+  position: absolute;
+  top: 64%;
+  left: 50%;
+  width: var(--size);
+  height: var(--size);
+  overflow: visible;
+  opacity: 0.16;
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 0.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  translate: -50% -50%;
+}
+
+.sigil.place-1 {
+  --size: min(52vw, 40vh, 24rem);
+  top: 96%;
+  left: 4%;
+}
+
+.sigil.place-2 {
+  --size: min(52vw, 40vh, 24rem);
+  top: 34%;
+  left: 98%;
+}
+
+.flares .sigil {
+  --start: calc(350ms * var(--order));
+  stroke: var(--flare);
+  stroke-width: calc(1px + 0.9px * var(--power));
+  filter: drop-shadow(0 0 3px var(--flare-glow))
+    drop-shadow(0 0 calc(6px + 14px * var(--power)) var(--flare-glow));
+  animation: flare 1400ms var(--start) both;
+}
+
+.flares .sigil > :is(circle, path) {
+  stroke-dasharray: 1 2;
+  stroke-dashoffset: 1.02;
+  animation: grow 380ms ease-out var(--start) forwards;
+}
+
+.flares .details {
+  animation: details 500ms var(--start) both;
+}
+
+@keyframes flare {
+  0% {
+    opacity: 0.4;
+  }
+  28% {
+    opacity: calc(0.55 + 0.45 * var(--power));
+  }
+  45% {
+    opacity: calc(0.45 + 0.4 * var(--power));
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes details {
+  0%,
+  40% {
+    opacity: 0;
+  }
 }
 
 /* Hit effects: one flash each, animating only opacity and transform. */
@@ -1142,7 +1228,7 @@ dialog > * + * {
 /* Other themes: a block for each in THEMES (look.ts), naming its colours and any
    ornament, but never layout or tap target sizes. */
 
-/* Parchment: ink on an old page, with no backdrop. */
+/* Parchment: ink on an old page, with sigils that flare (Sigils.tsx). */
 [data-theme='parchment'] {
   --radius: 4px;
 
@@ -1163,9 +1249,11 @@ dialog > * + * {
   --hot: light-dark(#7d1d1d, #e58a73);
 
   --glow: transparent;
+  --flare: light-dark(#b3261e, #ffd98a);
+  --flare-glow: light-dark(#f0a030, #e8862e);
 }
 
-[data-theme='parchment'] :is(.upwelling, .hurt, .burst) {
+[data-theme='parchment'] :is(.hurt, .burst) {
   display: none;
 }
 
@@ -1217,6 +1305,7 @@ dialog > * + * {
   }
 
   .screen-only,
+  .sigils,
   .upwelling {
     display: none;
   }
