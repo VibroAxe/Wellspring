@@ -41,3 +41,5 @@ First cut: hit points are a pool in the strip, and tapping them opens a pad (`sr
 James confirmed the temporary hit point rules and asked for effects: a hit flashes red around the edges of the window, and healing bursts gold out of the hit points. Both are stronger for a bigger share of the maximum, and are left out in Parchment and for anyone who has asked their device for less motion.
 
 After trying it, James found "+5" by the name too easy to miss, because the bar did not change. Temporary hit points now have a number and a bar of their own in the box, out of the most recent amount gained, for as long as any are left. The saved record is version 4, which remembers that amount.
+
+James later asked for a subtle pulse on Parchment for both: a faint red edge for a hit, and a soft gold glow around the hit points for healing.

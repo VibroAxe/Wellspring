@@ -29,7 +29,7 @@ export function LookSettings({ name, look, onChange }: LookSettingsProps) {
       </div>
       {look.theme === 'parchment' && (
         <p>
-          Parchment has sigils for lightning, and no flashes for hit points.
+          Parchment has sigils for lightning, and a soft pulse for hit points.
         </p>
       )}
     </section>

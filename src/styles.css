@@ -1345,8 +1345,35 @@ dialog > * + * {
   --flare-glow: light-dark(#f0a030, #e8862e);
 }
 
-[data-theme='parchment'] :is(.hurt, .burst) {
+/* Hits and healing only pulse, softly. */
+[data-theme='parchment'] .ray {
   display: none;
+}
+
+[data-theme='parchment'] .hurt {
+  background: radial-gradient(
+    ellipse at center,
+    transparent 55%,
+    color-mix(in srgb, var(--hurt) 60%, transparent)
+  );
+}
+
+[data-theme='parchment'] .halo {
+  inset: -150px;
+}
+
+[data-theme='parchment'] :is(.hurt, .halo) {
+  animation: pulse 900ms ease-in-out both;
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  35% {
+    opacity: calc(0.3 + 0.35 * var(--power));
+  }
 }
 
 [data-theme='parchment'] .pool b {
