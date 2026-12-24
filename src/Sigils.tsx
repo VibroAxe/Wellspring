@@ -8,12 +8,20 @@ interface Sigil {
   glyphs: number
 }
 
-/** In the order they flare: a mighty spell lights more than one. */
+/** In the order they flare. */
 const SIGILS: Sigil[] = [
   { points: 7, step: 3, glyphs: 21 },
   { points: 8, step: 3, glyphs: 16 },
   { points: 9, step: 4, glyphs: 18 },
+  { points: 5, step: 2, glyphs: 15 },
 ]
+
+/** How many light up: from level 5 they build, one after another. */
+function lit(level: number) {
+  if (level >= 9) return 4
+  if (level >= 7) return 3
+  return level >= 5 ? 2 : 1
+}
 
 /** Made-up strokes on a grid 4 wide and 6 high, from no real alphabet. */
 const GLYPHS = [
@@ -61,9 +69,14 @@ export function Sigils(props: { storm: Storm | null; over: boolean }) {
         <div
           key={storm.id}
           className="flares"
-          style={{ '--power': storm.level / 9 } as CSSProperties}
+          style={
+            {
+              '--power': storm.level / 9,
+              '--last': lit(storm.level) - 1,
+            } as CSSProperties
+          }
         >
-          {SIGILS.slice(0, storm.bolts.length).map((sigil, index) => (
+          {SIGILS.slice(0, lit(storm.level)).map((sigil, index) => (
             <Drawing key={index} sigil={sigil} place={index} />
           ))}
         </div>

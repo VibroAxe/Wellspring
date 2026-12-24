@@ -739,8 +739,8 @@ dialog > * + * {
   margin-top: 12px;
 }
 
-/* Sigils: Parchment's backdrop. Each flare is drawn in light, blazes and dies
-   away, over the ink. --power is as for the lightning. */
+/* Sigils: Parchment's backdrop. Flares are drawn in light over the ink, one
+   after another, and die away together. --power is as for the lightning. */
 
 .sigils {
   position: fixed;
@@ -783,13 +783,24 @@ dialog > * + * {
   left: 98%;
 }
 
+.sigil.place-3 {
+  --size: min(44vw, 34vh, 20rem);
+  top: 94%;
+  left: 100%;
+}
+
+/* All that are lit stay lit until the last has joined, then go out as one. */
+.flares {
+  animation: die-away 410ms ease-in calc(350ms * var(--last) + 390ms) forwards;
+}
+
 .flares .sigil {
   --start: calc(350ms * var(--order));
   stroke: var(--flare);
   stroke-width: calc(1px + 0.9px * var(--power));
   filter: drop-shadow(0 0 3px var(--flare-glow))
     drop-shadow(0 0 calc(6px + 14px * var(--power)) var(--flare-glow));
-  animation: flare 800ms var(--start) both;
+  animation: flare 390ms var(--start) both;
 }
 
 .flares .sigil > :is(circle, path) {
@@ -803,13 +814,16 @@ dialog > * + * {
 }
 
 @keyframes flare {
-  0% {
-    opacity: 0.4;
+  from {
+    opacity: 0;
   }
-  49% {
+  to {
     opacity: calc(0.55 + 0.45 * var(--power));
   }
-  100% {
+}
+
+@keyframes die-away {
+  to {
     opacity: 0;
   }
 }

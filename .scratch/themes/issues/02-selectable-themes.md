@@ -44,4 +44,4 @@ Parchment has no backdrop, so no lightning either; the drawer says so. To add a 
 
 Lowest text contrast, buttons that cannot be used aside: 5.74 to 1 (Parchment, light); AA asks for 4.5.
 
-James then asked for the sigils from the second Arcane on Parchment, flaring in place of the lightning. The backdrop is `src/Sigils.tsx`: three circles in faint ink, with made-up glyphs. They flare whenever lightning would strike, brighter for a higher spell level; levels 7 and 8 light two, and level 9 all three.
+James then asked for the sigils from the second Arcane on Parchment, flaring in place of the lightning. The backdrop is `src/Sigils.tsx`: four circles in faint ink, with made-up glyphs. They flare whenever lightning would strike, brighter for a higher spell level; levels 5 and 6 light two, 7 and 8 three, and level 9 all four. They light one after another, as a build-up of power, then go out together.

@@ -279,19 +279,26 @@ test('lightning strikes over an embedded sheet, without the glow and sparks', ()
   expect(document.querySelector('.glow, .spark')).toBeNull()
 })
 
-test('Parchment has sigils, which flare where lightning would strike', () => {
+test('Parchment has sigils, and a mightier spell lights more of them', () => {
   startAtLevel(17)
   fill('Theme', 'parchment')
   const count = (of: string) => document.querySelectorAll(of).length
-  expect(count('.sigils > .sigil')).toBe(3)
+  expect(count('.sigils > .sigil')).toBe(4)
   expect(count('.upwelling')).toBe(0)
   expect(count('.flares .sigil')).toBe(0)
-  tap('Cast 1st (2)')
-  expect(count('.flares .sigil')).toBe(1)
-  tap('Cast 7th (10)')
-  expect(count('.flares .sigil')).toBe(2)
-  tap('Cast 9th (13)')
-  expect(count('.flares .sigil')).toBe(3)
+  const lit = [
+    'Cast 1st (2)',
+    'Cast 4th (6)',
+    'Cast 5th (7)',
+    'Cast 6th (9)',
+    'Cast 7th (10)',
+    'Cast 8th (11)',
+    'Cast 9th (13)',
+  ].map((cast) => {
+    tap(cast)
+    return count('.flares .sigil')
+  })
+  expect(lit).toEqual([1, 1, 2, 2, 3, 3, 4])
   expect(bolt()).toBeUndefined()
 })
 
