@@ -122,7 +122,7 @@ test('the explainer stands on its own', () => {
     'Font of Magic',
     'Rests',
   ]) {
-    screen.getByText(`${rule}.`)
+    screen.getByRole('heading', { name: rule })
   }
   expect(text).toContain('This feat replaces your Font of Magic feature')
   expect(text).not.toContain('at a table using the Spell Points variant')

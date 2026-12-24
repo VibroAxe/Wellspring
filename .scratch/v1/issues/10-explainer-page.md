@@ -24,3 +24,5 @@ Changed after James tried the first deploy:
 
 - The feat replaces Font of Magic completely and no longer requires the Spell Points variant, so it now has its own Wellspring and spell cost tables
 - "For the DM: playing with the feat" explains the feat in use, with a worked example, before the page covers play without it
+
+At James's request the feat now looks like a page from a rulebook in every look: mottled paper, small capitals over gold rules, a blackletter initial and two columns where there is room. The paper and the flourish are drawn in `src/styles.css`; the two typefaces, Baskervville SC and Pirata One, are under the SIL Open Font License.

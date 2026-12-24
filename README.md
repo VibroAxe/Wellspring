@@ -48,6 +48,6 @@ The workflow takes the base path from GitHub Pages, so it follows the repository
 
 ## Licence
 
-MIT. See `LICENSE`.
+MIT. See `LICENSE`. The explainer page's typefaces, Baskervville SC and Pirata One, are under the SIL Open Font License 1.1.
 
 This is an unofficial fan tool. It describes rules in its own words and does not reproduce rulebook text.

@@ -58,33 +58,35 @@ export function Explainer() {
             Homebrew feat. Prerequisite: Sorcerer. Requires your DM’s approval.
           </em>
         </p>
-        <p>
+        <p className="feat-opening">
           Your magic does not come in two kinds. The power you shape into spells
           and the power you bend them with rise from the same source.
         </p>
-        <Rule name="One Wellspring">
-          You have a single pool of points, your Wellspring, in place of
-          sorcerer spell slots and sorcery points. Your sorcerer level sets its
-          maximum, as shown below.
-        </Rule>
-        <Rule name="Casting">
-          You cast a sorcerer spell by spending Wellspring points equal to its
-          cost, up to the highest spell level for your sorcerer level. You can
-          cast one spell of each of 6th, 7th, 8th and 9th level per long rest.
-        </Rule>
-        <Rule name="Metamagic and sorcery">
-          Whenever a feature asks you to spend sorcery points, you spend the
-          same number of Wellspring points instead.
-        </Rule>
-        <Rule name="Font of Magic">
-          This feat replaces your Font of Magic feature completely.
-        </Rule>
-        <Rule name="Rests">
-          A long rest refills your Wellspring. From sorcerer level{' '}
-          {SHORT_REST_SORCERER_LEVEL}, once per long rest, a short rest returns
-          points equal to half your sorcerer level (rounded down), up to your
-          maximum.
-        </Rule>
+        <div className="feat-rules">
+          <Rule name="One Wellspring">
+            You have a single pool of points, your Wellspring, in place of
+            sorcerer spell slots and sorcery points. Your sorcerer level sets
+            its maximum, as shown below.
+          </Rule>
+          <Rule name="Casting">
+            You cast a sorcerer spell by spending Wellspring points equal to its
+            cost, up to the highest spell level for your sorcerer level. You can
+            cast one spell of each of 6th, 7th, 8th and 9th level per long rest.
+          </Rule>
+          <Rule name="Metamagic and sorcery">
+            Whenever a feature asks you to spend sorcery points, you spend the
+            same number of Wellspring points instead.
+          </Rule>
+          <Rule name="Font of Magic">
+            This feat replaces your Font of Magic feature completely.
+          </Rule>
+          <Rule name="Rests">
+            A long rest refills your Wellspring. From sorcerer level{' '}
+            {SHORT_REST_SORCERER_LEVEL}, once per long rest, a short rest
+            returns points equal to half your sorcerer level (rounded down), up
+            to your maximum.
+          </Rule>
+        </div>
         <div className="feat-tables">
           <Table
             caption="Wellspring by sorcerer level"
@@ -273,9 +275,10 @@ export function Explainer() {
 
 function Rule({ name, children }: { name: string; children: ReactNode }) {
   return (
-    <p>
-      <strong>{name}.</strong> {children}
-    </p>
+    <div className="feat-rule">
+      <h2>{name}</h2>
+      <p>{children}</p>
+    </div>
   )
 }
 

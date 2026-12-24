@@ -1001,7 +1001,28 @@ dialog > * + * {
   background: #fff;
 }
 
-/* Explainer */
+/* Explainer. The feat is a page from a rulebook, whatever the look. */
+
+@font-face {
+  font-family: 'Baskervville SC';
+  font-weight: 700;
+  font-display: swap;
+  src: url('@fontsource/baskervville-sc/files/baskervville-sc-latin-700-normal.woff2')
+    format('woff2');
+}
+
+@font-face {
+  font-family: 'Pirata One';
+  font-display: swap;
+  src: url('@fontsource/pirata-one/files/pirata-one-latin-400-normal.woff2')
+    format('woff2');
+}
+
+.feat {
+  --paper: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600'%3E%3Cfilter id='a' x='0' y='0' width='1' height='1'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.007' numOctaves='4' seed='8' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .66 0 0 0 0 .5 0 0 0 0 .24 1.5 0 0 0 -.56'/%3E%3C/filter%3E%3Crect width='600' height='600' filter='url(%23a)'/%3E%3C/svg%3E");
+  --flourish-left: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 24'%3E%3Cpath fill='none' stroke='%23c9a552' d='M0 2C12 2 16 9 30 9.5H60M0 5C6 8 9 14 12 22C15 14 22 12 32 11.5C42 11 50 9.5 60 9.5'/%3E%3C/svg%3E");
+  --flourish-right: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 24'%3E%3Cpath fill='none' stroke='%23c9a552' d='M0 2C12 2 16 9 30 9.5H60M0 5C6 8 9 14 12 22C15 14 22 12 32 11.5C42 11 50 9.5 60 9.5' transform='matrix(-1 0 0 1 60 0)'/%3E%3C/svg%3E");
+}
 
 .explainer section,
 .explainer article,
@@ -1018,14 +1039,74 @@ dialog > * + * {
 }
 
 .feat {
-  padding: 18px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--surface);
-  box-shadow: 0 0 28px color-mix(in srgb, var(--glow) 25%, transparent);
+  --page: #f1e8d0;
+  --surface: #f1e8d0;
+  --raised: #e2dfbd;
+  --line: #c9a552;
+  --ink: #1d1610;
+  --muted: #4a3b2c;
+  --accent: #58180d;
+  position: relative;
+  padding: 22px 18px 44px;
+  background: var(--paper) var(--page);
+  color: var(--ink);
+  font-family:
+    'Bookman Old Style', Bookman, 'URW Bookman', 'Noto Serif', Georgia, serif;
+  box-shadow: 0 2px 14px rgb(0 0 0 / 45%);
+  color-scheme: light;
 }
 
-.feat h1,
+/* The flourish along the foot of the page. */
+.feat::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 8px;
+  height: 24px;
+  background:
+    var(--flourish-left) left / 60px 24px no-repeat,
+    var(--flourish-right) right / 60px 24px no-repeat,
+    linear-gradient(var(--line), var(--line)) 60px 9px / calc(100% - 120px) 1px
+      no-repeat;
+}
+
+.explainer .feat :is(h1, h2, caption) {
+  color: var(--accent);
+  font-family: 'Baskervville SC', Palatino, Georgia, serif;
+  font-variant: normal;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+.feat h1 {
+  font-size: clamp(1.7rem, 7.5vw, 2.5rem);
+  line-height: 1.1;
+}
+
+.explainer .feat h2 {
+  margin-bottom: 4px;
+  font-size: 1.25rem;
+  line-height: 1.2;
+}
+
+.feat-opening::first-letter {
+  float: left;
+  padding: 4px 8px 0 5px;
+  color: var(--ink);
+  font-family: 'Pirata One', serif;
+  font-size: 4.6rem;
+  line-height: 0.78;
+}
+
+.feat-rules {
+  columns: 2 17rem;
+  column-gap: 26px;
+}
+
+.feat-rule {
+  padding-bottom: 14px;
+  break-inside: avoid;
+}
+
 .explainer h2 {
   color: var(--accent);
 }
@@ -1280,13 +1361,6 @@ dialog > * + * {
   font-variant-caps: normal;
 }
 
-[data-theme='parchment'] .feat {
-  border-width: 4px 0;
-  border-style: double;
-  border-color: var(--accent);
-  background: none;
-}
-
 /* On paper: dark on white whatever the device setting, and no links. */
 @media print {
   :root {
@@ -1345,7 +1419,29 @@ dialog > * + * {
   }
 
   .feat {
+    --page: #fff;
+    gap: 6px;
+    padding: 0 0 26px;
+    background: none;
     box-shadow: none;
+  }
+
+  .feat h1 {
+    font-size: 18pt;
+  }
+
+  .explainer .feat h2 {
+    margin-bottom: 2px;
+    font-size: 11pt;
+  }
+
+  .feat-opening::first-letter {
+    padding: 0 4px 0 2px;
+    font-size: 26pt;
+  }
+
+  .feat-rule {
+    padding-bottom: 4px;
   }
 
   .feat,
