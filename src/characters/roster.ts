@@ -50,11 +50,14 @@ export function activeCharacter(roster: Roster): SavedCharacter | undefined {
   return roster.characters.find(({ id }) => id === roster.activeId)
 }
 
+const nextId = (characters: readonly SavedCharacter[]) =>
+  1 + Math.max(0, ...characters.map(({ id }) => id))
+
 export function addCharacter(
   { characters }: Roster,
   details: CharacterDetails,
 ): Roster {
-  const id = 1 + Math.max(0, ...characters.map((character) => character.id))
+  const id = nextId(characters)
   return {
     characters: [
       ...characters,
@@ -90,4 +93,54 @@ export function removeCharacter(roster: Roster, id: number): Roster {
   if (id !== roster.activeId) return { ...roster, characters }
   const next = characters[index] ?? characters.at(-1)
   return { characters, activeId: next?.id ?? null }
+}
+
+/** Adds another roster's characters, and never changes or removes one. Those
+    already here exactly as they are in the other roster are left out. */
+export function mergeRosters(roster: Roster, other: Roster) {
+  const characters = [...roster.characters]
+  const added: string[] = []
+  const alreadyHere: string[] = []
+  let { activeId } = roster
+  for (const character of other.characters) {
+    const { name } = character
+    if (roster.characters.some((existing) => isCopy(existing, character))) {
+      alreadyHere.push(name)
+      continue
+    }
+    const id = nextId(characters)
+    const taken = new Set(characters.map((existing) => existing.name))
+    let newName = name
+    for (let copy = 2; taken.has(newName); copy++) newName = `${name} (${copy})`
+    characters.push({ ...character, id, name: newName })
+    added.push(newName)
+    if (roster.activeId === null && character.id === other.activeId) {
+      activeId = id
+    }
+  }
+  return { roster: { characters, activeId }, added, alreadyHere }
+}
+
+/** The same in everything but id, and perhaps a number added to the name. */
+function isCopy(existing: SavedCharacter, character: SavedCharacter) {
+  const suffix = existing.name.startsWith(character.name)
+    ? existing.name.slice(character.name.length)
+    : null
+  if (suffix === null || !/^( \(\d+\))?$/.test(suffix)) return false
+  const { name, id } = character
+  return isEqual({ ...existing, name, id }, character)
+}
+
+/** For values as JSON has them. The order of an object's keys is no matter. */
+function isEqual(a: unknown, b: unknown): boolean {
+  if (a === b) return true
+  if (typeof a !== 'object' || typeof b !== 'object' || !a || !b) return false
+  if (Array.isArray(a) !== Array.isArray(b)) return false
+  const [inA, inB] = [new Map(Object.entries(a)), new Map(Object.entries(b))]
+  return (
+    inA.size === inB.size &&
+    [...inA].every(
+      ([key, value]) => inB.has(key) && isEqual(value, inB.get(key)),
+    )
+  )
 }

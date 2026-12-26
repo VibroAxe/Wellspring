@@ -100,6 +100,10 @@ _Avoid_: profile, save, sheet
 The one character currently shown and tracked; exactly one is active at a time.
 _Avoid_: current, selected
 
+**Backup**:
+A file holding every character, saved by the player. Loading one adds its characters and never replaces any.
+_Avoid_: export, import, save game
+
 **Sorcerer level**:
 The character's level in the sorcerer class, 1 to 20, which sizes every pool; never the total character level.
 _Avoid_: character level, level (unqualified)

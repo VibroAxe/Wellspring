@@ -1,4 +1,5 @@
 import { type ReactNode, useEffect, useLayoutEffect, useState } from 'react'
+import { Backup, type LoadResult } from './characters/Backup'
 import { CharacterForm } from './characters/CharacterForm'
 import { CharacterList } from './characters/CharacterList'
 import {
@@ -113,6 +114,20 @@ function Characters({
   const active = activeCharacter(roster)
   const close = () => setForm(null)
 
+  // Kept here, as loading the first characters replaces the whole page.
+  const [result, setResult] = useState<LoadResult | null>(null)
+  const backup = (
+    <Backup
+      roster={roster}
+      // Out of date once anything has changed.
+      message={result?.roster === roster ? result.message : null}
+      onLoad={(loaded) => {
+        setResult(loaded)
+        if (loaded.roster !== roster) onChange(loaded.roster)
+      }}
+    />
+  )
+
   const createForm = (
     <CharacterForm
       onSave={(identity, actions) => {
@@ -124,7 +139,14 @@ function Characters({
       onCancel={active && close}
     />
   )
-  if (!active) return <Page>{createForm}</Page>
+  if (!active) {
+    return (
+      <Page>
+        {createForm}
+        {backup}
+      </Page>
+    )
+  }
 
   const editing = roster.characters.find(({ id }) => id === form)
   const editForm = editing && (
@@ -156,6 +178,7 @@ function Characters({
         onDelete={(id) => onChange(removeCharacter(roster, id))}
         onCreate={() => setForm('new')}
       />
+      {backup}
       <LookSettings
         name={active.name}
         look={active.look}

@@ -1001,6 +1001,12 @@ dialog > * + * {
   background: #fff;
 }
 
+/* On a page with no character yet: just the backup. */
+.page:not(.explainer) > section {
+  display: grid;
+  gap: 8px;
+}
+
 /* Explainer. The feat is a page from a rulebook, whatever the look. */
 
 @font-face {

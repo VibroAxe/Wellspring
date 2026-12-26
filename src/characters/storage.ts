@@ -21,7 +21,7 @@ export const RECORD_KEY = 'wellspring'
 const COPY_KEY = 'wellspring-unreadable-'
 
 // Raise this when the record's shape changes, and convert older versions in
-// load() so that nobody loses a character (ADR 0006).
+// readRecord() so that nobody loses a character (ADR 0006).
 // 2: each character has a look.
 // 3: each state has hit points.
 // 4: and how many temporary ones were gained.
@@ -42,6 +42,11 @@ export function load(): Loaded {
     return { ok: true, roster: EMPTY_ROSTER }
   }
   if (text === null) return { ok: true, roster: EMPTY_ROSTER }
+  return readRecord(text)
+}
+
+/** Checks a record, from here or from a backup, and upgrades an older one. */
+export function readRecord(text: string): Loaded {
   try {
     const record = upgraded(JSON.parse(text))
     if (
@@ -65,13 +70,13 @@ export function load(): Loaded {
   return { ok: false, newer: false }
 }
 
+export const writeRecord = (roster: Roster) =>
+  JSON.stringify({ version: VERSION, ...roster })
+
 /** Returns whether the characters were saved. */
 export function save(roster: Roster): boolean {
   try {
-    localStorage.setItem(
-      RECORD_KEY,
-      JSON.stringify({ version: VERSION, ...roster }),
-    )
+    localStorage.setItem(RECORD_KEY, writeRecord(roster))
     return true
   } catch {
     return false
@@ -125,7 +130,7 @@ function isWholeNumber(value: unknown, min: number, max = Infinity) {
   )
 }
 
-/** Leaves out the look, which load() puts right instead. */
+/** Leaves out the look, which readRecord() puts right instead. */
 function isRoster(record: Unchecked<Roster>): record is Roster {
   const { characters, activeId } = record
   if (!Array.isArray(characters) || !characters.every(isSavedCharacter)) {
