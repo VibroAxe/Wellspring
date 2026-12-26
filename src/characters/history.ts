@@ -1,6 +1,11 @@
-import { type Action, transition } from '../rules/rules'
+import {
+  type Action,
+  type Character,
+  concentrationDifficulty,
+  transition,
+} from '../rules/rules'
 import { describeAction } from './describeAction'
-import type { SavedCharacter } from './roster'
+import type { HistoryEntry, SavedCharacter } from './roster'
 
 const HISTORY_LIMIT = 50
 
@@ -13,11 +18,29 @@ export function perform(
   const result = transition(before, action)
   if (!result.ok) return character
   const state = result.character
-  const entry = { label: describeAction(action, before, state), before }
+  const concentration = concentrationAfter(action, state)
+  const label = describeAction(action, before, state)
+  const entry: HistoryEntry = { label, before }
+  if (concentration !== undefined) {
+    entry.concentration = concentration
+    if (concentration) entry.label += ` (concentration DC ${concentration})`
+  }
   return {
     ...character,
     state,
     history: [...character.history, entry].slice(-HISTORY_LIMIT),
+  }
+}
+
+/** Undefined for an action that has nothing to do with it. */
+function concentrationAfter(action: Action, { hitPoints }: Character) {
+  switch (action.type) {
+    case 'damage':
+      // Nobody concentrates at zero hit points, so there is no save to make.
+      return hitPoints?.current ? concentrationDifficulty(action.points) : null
+    case 'short-rest':
+    case 'long-rest':
+      return null
   }
 }
 

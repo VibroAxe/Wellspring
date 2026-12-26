@@ -6,6 +6,8 @@ export interface HistoryEntry {
   label: string
   /** The state to go back to. */
   before: Character
+  /** A hit's concentration DC, or null for what makes the last one old news. */
+  concentration?: number | null
 }
 
 export interface SavedCharacter {
@@ -144,3 +146,8 @@ function isEqual(a: unknown, b: unknown): boolean {
     )
   )
 }
+
+/** The concentration DC of the last hit, until it is old news. */
+export const lastConcentration = ({ history }: SavedCharacter) =>
+  history.findLast(({ concentration }) => concentration !== undefined)
+    ?.concentration ?? null

@@ -1,5 +1,11 @@
 import { describe, expect, test } from 'vitest'
-import { type Action, type Character, newCharacter, transition } from './rules'
+import {
+  concentrationDifficulty,
+  type Action,
+  type Character,
+  newCharacter,
+  transition,
+} from './rules'
 
 function apply(character: Character, action: Action): Character {
   const result = transition(character, action)
@@ -38,6 +44,17 @@ describe.each(['standard', 'wellspring'] as const)('in %s mode', (mode) => {
     )
     expect(apply(having(5), { type: 'damage', points: 12 })).toEqual(having(0))
     expect(refusal(having(0), { type: 'damage', points: 1 })).toBe('below-zero')
+  })
+
+  test.each([
+    [1, 10],
+    [21, 10],
+    [22, 11],
+    [23, 11],
+    [60, 30],
+    [200, 30],
+  ])('%i damage has concentration DC %i', (damage, difficulty) => {
+    expect(concentrationDifficulty(damage)).toBe(difficulty)
   })
 
   test('damage comes off temporary hit points first', () => {

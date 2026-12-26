@@ -1,5 +1,5 @@
 import { type ReactNode, useEffect, useState } from 'react'
-import type { SavedCharacter } from './characters/roster'
+import { lastConcentration, type SavedCharacter } from './characters/roster'
 import { HitEffects } from './HitEffects'
 import { MODES } from './modes'
 import { PlayPanels } from './PlayPanels'
@@ -64,6 +64,7 @@ export function Tracker(props: TrackerProps) {
         character={state}
         onAction={onAction}
         lastAction={history.at(-1)?.label}
+        concentration={lastConcentration(character)}
         onUndo={onUndo}
         drawerOpen={drawerOpen}
         onToggleDrawer={() => setDrawerOpen(!drawerOpen)}

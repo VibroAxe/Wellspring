@@ -164,6 +164,7 @@ function isHistoryEntry(value: unknown): value is HistoryEntry {
   return (
     isObject(value) &&
     typeof value.label === 'string' &&
+    (value.concentration == null || isWholeNumber(value.concentration, 1)) &&
     isCharacter(value.before)
   )
 }

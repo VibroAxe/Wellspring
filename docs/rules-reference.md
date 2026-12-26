@@ -119,6 +119,7 @@ Optional: tracked once the player gives a maximum, in either mode.
 - A long rest restores all hit points. A short rest does not change them; hit dice are not tracked.
 - Raising the maximum adds the growth to the current value; lowering it only caps the current value.
 - New temporary hit points replace any that are left rather than adding to them, and a long rest ends them. Confirmed by James.
+- A hit on someone who is concentrating calls for a save to keep the spell. Its DC is half the damage, rounded down, but at least 10 and at most 30. Damage that temporary hit points absorb counts in full. Confirmed by James. The app shows the DC for every hit, as it does not know who is concentrating, except one that leaves no hit points, when there is no save to make.
 
 ## Innate Sorcery
 

@@ -557,3 +557,9 @@ function setMode(character: Character, mode: Mode): Result {
   if (mode === character.mode) return refuse('already-in-this-mode')
   return allow(longRested(character, mode))
 }
+
+/** The difficulty of the save to keep concentrating after a hit. Temporary hit
+    points make no difference, so it takes the whole of the damage. */
+export function concentrationDifficulty(damage: number): number {
+  return Math.min(30, Math.max(10, Math.floor(damage / 2)))
+}

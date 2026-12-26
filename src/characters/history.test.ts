@@ -68,7 +68,7 @@ describe('each action can be undone, and is logged in plain words', () => {
     ],
     ['Long rest', newCharacter(5), { type: 'long-rest' }],
     [
-      'Damage: −7 hit points, −5 temporary',
+      'Damage: −7 hit points, −5 temporary (concentration DC 10)',
       hurt,
       { type: 'damage', points: 12 },
     ],

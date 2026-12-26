@@ -20,6 +20,8 @@ const QUICK_SPENDS = [1, 2, 3]
 interface StripProps extends ActionProps {
   /** The log's label for the last action, if there is one to undo. */
   lastAction: string | undefined
+  /** The concentration DC of the last hit, if there is one to show. */
+  concentration: number | null
   onUndo: () => void
   drawerOpen: boolean
   onToggleDrawer: () => void
@@ -27,7 +29,7 @@ interface StripProps extends ActionProps {
 
 /** The always-visible bar: what is needed every turn, and nothing else. */
 export function Strip(props: StripProps) {
-  const { character, onAction, lastAction, onUndo } = props
+  const { character, onAction, lastAction, concentration, onUndo } = props
   const { drawerOpen, onToggleDrawer } = props
   const actionProps = { character, onAction }
   // Only a Standard mode character without sorcery points has nothing to spend.
@@ -119,6 +121,11 @@ export function Strip(props: StripProps) {
           )
         })}
       </div>
+      {concentration !== null && (
+        <p className="concentration" role="status">
+          Last hit: concentration <b>DC {concentration}</b>
+        </p>
+      )}
     </header>
   )
 }
