@@ -4,7 +4,7 @@
 
 **Blocked by:** none
 
-**Status:** needs-info
+**Status:** wontfix
 
 - [ ] The rules are checked against the 2024 rulebook and added to `docs/rules-reference.md`, in our own words
 - [ ] The drawer shows how many hit dice are left
@@ -25,3 +25,7 @@
 ## Notes
 
 Needs a new version of the saved record; see `VERSION` in `src/characters/storage.ts`.
+
+## Comments
+
+James decided against this: the player can roll and count hit dice by hand, then enter the result with Heal.
