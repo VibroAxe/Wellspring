@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { type ReactNode, useState } from 'react'
 import { ActionButton, type ActionProps } from './ActionButton'
 import { HitPointPad } from './HitPointPad'
 import { ORDINALS } from './ordinals'
@@ -63,7 +63,11 @@ export function Strip(props: StripProps) {
           </>
         )}
         {character.hitPoints && (
-          <HitPointGauge {...actionProps} hitPoints={character.hitPoints} />
+          <HitPointGauge
+            {...actionProps}
+            hitPoints={character.hitPoints}
+            concentration={concentration}
+          />
         )}
       </div>
       <button
@@ -121,11 +125,6 @@ export function Strip(props: StripProps) {
           )
         })}
       </div>
-      {concentration !== null && (
-        <p className="concentration" role="status">
-          Last hit: concentration <b>DC {concentration}</b>
-        </p>
-      )}
     </header>
   )
 }
@@ -187,21 +186,38 @@ function InnateSorcery(actionProps: ActionProps) {
   )
 }
 
+interface HitPointGaugeProps extends ActionProps {
+  hitPoints: HitPoints
+  concentration: number | null
+}
+
 /** Tap it to change it: hits vary too much for one-tap amounts. Temporary hit
     points have a number and a bar of their own while there are any. */
-function HitPointGauge(props: ActionProps & { hitPoints: HitPoints }) {
+function HitPointGauge({ concentration, ...props }: HitPointGaugeProps) {
   const { maximum, current, temporary, temporaryMaximum } = props.hitPoints
   const [padOpen, setPadOpen] = useState(false)
-  const spoken = temporary > 0 ? `, ${temporary} temporary` : ''
+  const spoken = [
+    `Hit points ${current} of ${maximum}`,
+    temporary > 0 && `${temporary} temporary`,
+    concentration && `last hit concentration DC ${concentration}`,
+  ]
+  // The DC shares the name's line, so that the strip never grows.
+  const name = concentration ? (
+    <>
+      HP · <b>DC {concentration}</b>
+    </>
+  ) : (
+    'Hit points'
+  )
   return (
     <>
       <button
         type="button"
         className="pool hit-points"
-        aria-label={`Hit points ${current} of ${maximum}${spoken}`}
+        aria-label={spoken.filter(Boolean).join(', ')}
         onClick={() => setPadOpen(true)}
       >
-        <HitPointCount name="Hit points" current={current} maximum={maximum} />
+        <HitPointCount name={name} current={current} maximum={maximum} />
         {temporary > 0 && (
           <HitPointCount
             name="Temp"
@@ -215,7 +231,13 @@ function HitPointGauge(props: ActionProps & { hitPoints: HitPoints }) {
   )
 }
 
-function HitPointCount({ name, current, maximum }: PoolGaugeProps) {
+interface HitPointCountProps {
+  name: ReactNode
+  current: number
+  maximum: number
+}
+
+function HitPointCount({ name, current, maximum }: HitPointCountProps) {
   return (
     <span className="count">
       <span className="pool-name">{name}</span>

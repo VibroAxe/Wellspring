@@ -164,19 +164,6 @@ button.used {
     0 6px 22px color-mix(in srgb, var(--glow) 25%, transparent);
 }
 
-.concentration {
-  grid-column: 1 / -1;
-  margin: 0;
-  color: var(--muted);
-  font-size: 0.85rem;
-  line-height: 1.2;
-  text-align: center;
-}
-
-.concentration b {
-  color: var(--ink);
-}
-
 .pools {
   display: grid;
   grid-auto-flow: column;
@@ -239,6 +226,10 @@ button.used {
 .count {
   display: grid;
   align-content: space-between;
+}
+
+.pool-name b {
+  color: var(--ink);
 }
 
 .count + .count {

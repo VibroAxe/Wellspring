@@ -344,17 +344,21 @@ describe.each(['standard', 'wellspring'])('hit points in %s mode', (mode) => {
     expect(button('Damage').disabled).toBe(true)
     enter('012')
     tap('Damage 12, leaving 18')
-    tap('Hit points 18 of 30')
+    tap('Hit points 18 of 30, last hit concentration DC 10')
     enter('57')
     tap('Erase')
     tap('Temp 5, leaving 18 +5')
-    tap('Hit points 18 of 30, 5 temporary')
+    tap('Hit points 18 of 30, 5 temporary, last hit concentration DC 10')
     enter('4')
     tap('Heal 4, leaving 22 +5')
-    expect(button('Hit points 22 of 30, 5 temporary')).toBeTruthy()
+    expect(
+      button('Hit points 22 of 30, 5 temporary, last hit concentration DC 10'),
+    ).toBeTruthy()
     screen.getByText('Damage: −12 hit points (concentration DC 10)')
     tap('Undo')
-    expect(button('Hit points 18 of 30, 5 temporary')).toBeTruthy()
+    expect(
+      button('Hit points 18 of 30, 5 temporary, last hit concentration DC 10'),
+    ).toBeTruthy()
   })
 
   test('temporary ones have a number and bar of their own while they last', () => {
@@ -379,7 +383,7 @@ describe.each(['standard', 'wellspring'])('hit points in %s mode', (mode) => {
       ['30/30', '100%'],
       ['6/10', '60%'],
     ])
-    tap('Hit points 30 of 30, 6 temporary')
+    tap('Hit points 30 of 30, 6 temporary, last hit concentration DC 10')
     screen.getByRole('heading', { name: 'Hit points 30/30, temp 6/10' })
     enter('12')
     fireEvent.click(screen.getByRole('button', { name: /^Damage/ }))
@@ -388,7 +392,8 @@ describe.each(['standard', 'wellspring'])('hit points in %s mode', (mode) => {
 
   test('the last hit shows its concentration DC until a rest', () => {
     start()
-    const shown = () => document.querySelector('.concentration')?.textContent
+    const shown = () =>
+      document.querySelector('.hit-points .pool-name')?.textContent
     const hit = (points: string, kind = 'Damage') => {
       fireEvent.click(screen.getByRole('button', { name: /^Hit points/ }))
       enter(points)
@@ -396,24 +401,25 @@ describe.each(['standard', 'wellspring'])('hit points in %s mode', (mode) => {
         screen.getByRole('button', { name: new RegExp(`^${kind}`) }),
       )
     }
-    expect(shown()).toBeUndefined()
+    expect(shown()).toBe('Hit points')
     hit('10', 'Temp')
-    expect(shown()).toBeUndefined()
+    expect(shown()).toBe('Hit points')
     // Temporary hit points take some of it, but all of it counts.
     hit('27')
-    expect(shown()).toBe('Last hit: concentration DC 13')
+    expect(shown()).toBe('HP · DC 13')
+    button('Hit points 13 of 30, last hit concentration DC 13')
     hit('4', 'Heal')
     tap('Cast 1st (2)')
-    expect(shown()).toBe('Last hit: concentration DC 13')
+    expect(shown()).toBe('HP · DC 13')
     hit('2')
-    expect(shown()).toBe('Last hit: concentration DC 10')
+    expect(shown()).toBe('HP · DC 10')
     tap('Undo')
-    expect(shown()).toBe('Last hit: concentration DC 13')
+    expect(shown()).toBe('HP · DC 13')
     hit('30')
-    expect(shown()).toBeUndefined()
+    expect(shown()).toBe('Hit points')
     tap('Undo')
     tap('Long rest')
-    expect(shown()).toBeUndefined()
+    expect(shown()).toBe('Hit points')
   })
 
   test('a hit flashes red and healing bursts gold, but nothing else does', () => {

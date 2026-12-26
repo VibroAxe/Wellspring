@@ -23,3 +23,5 @@
 ## Comments
 
 James confirmed the difficulty, rounded down, and that temporary hit points make no difference. They wanted it simple: no marker for concentrating and nothing to answer, only a label with the DC of the last hit. It goes away at a rest, and does not show for a hit that leaves no hit points.
+
+It was first a line of its own below the strip's buttons. Screen space is short, so it now shares the line with the name in the hit point box.
