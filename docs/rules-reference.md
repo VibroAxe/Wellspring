@@ -106,6 +106,7 @@ A level up can happen mid-session, even mid-fight, with DM approval, so it is no
 
 - Raising sorcerer level adds the growth in each maximum to the current value. Example: level 4 to 5 in Standard mode adds 10 spell points (17 to 27) and 1 sorcery point (4 to 5); in Wellspring mode it adds 11.
 - Nothing else changes: used high-level casts, the short rest and Innate Sorcery uses stay as they are. Newly castable spell levels are available at once.
+- Hit point maximum and luck points depend on things the app does not know, so a change of level asks the player to check them.
 - A maximum bonus is unaffected: it is added on top of the new level's table value, so a pool with a bonus grows by the same amount as one without.
 - Lowering sorcerer level subtracts the difference, never below zero.
 - Only a long rest returns pools to full.

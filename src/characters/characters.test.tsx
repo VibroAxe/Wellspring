@@ -6,7 +6,7 @@ import {
   screen,
   within,
 } from '@testing-library/react'
-import { afterEach, beforeEach, expect, test, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import { App } from '../App'
 import {
   button,
@@ -192,6 +192,76 @@ test('luck points are for the characters that have them', () => {
   expect(screen.queryByLabelText(number)).toBeNull()
   tap('Save')
   expect(luck()).toBeNull()
+})
+
+describe('a change of level asks about what the app cannot work out', () => {
+  const inDialog = (label: string) =>
+    within(screen.getByRole('dialog')).queryByLabelText<HTMLInputElement>(label)
+  const enter = (label: string, value: string) =>
+    fireEvent.change(inDialog(label)!, { target: { value } })
+  const change = (level: number) => {
+    tap('Edit Vex')
+    fill('Sorcerer level', String(level))
+    tap('Save')
+  }
+  const start = (hitPoints: string, luck: string) => {
+    startAtLevel(5)
+    tap('Edit Vex')
+    fill('Hit point maximum', hitPoints)
+    if (luck) {
+      fireEvent.click(screen.getByLabelText('Track luck points'))
+      fill('Number of luck points', luck)
+    }
+    tap('Save')
+    expect(screen.queryByRole('dialog')).toBeNull()
+  }
+
+  test.each([6, 4])('from 5 to %i', (level) => {
+    start('30', '3')
+    change(level)
+    screen.getByRole('dialog', { name: `Level 5 to ${level}` })
+    expect(inDialog('Hit point maximum')!.value).toBe('30')
+    expect(inDialog('Number of luck points')!.value).toBe('3')
+    enter('Hit point maximum', '')
+    tap('Save')
+    expect(screen.getByRole('alert').textContent).toBe(
+      'The hit point maximum must be a whole number, 1 or more.',
+    )
+    enter('Hit point maximum', '36')
+    enter('Number of luck points', '4')
+    tap('Save')
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(playing().textContent).toContain(`level ${level}`)
+    button('Hit points 36 of 36')
+    button('Use a luck point (4 of 4 left)')
+  })
+
+  test('only for what the character tracks', () => {
+    start('30', '')
+    change(6)
+    expect(inDialog('Number of luck points')).toBeNull()
+    tap('Cancel')
+    tap('Cancel')
+    expect(playing().textContent).toContain('level 5')
+    tap('Edit Vex')
+    fill('Hit point maximum', '')
+    fill('Sorcerer level', '6')
+    tap('Save')
+    expect(playing().textContent).toContain('level 6')
+  })
+
+  test('before asking about a change of mode', () => {
+    start('30', '')
+    tap('Edit Vex')
+    fill('Mode', 'wellspring')
+    fill('Sorcerer level', '6')
+    tap('Save')
+    enter('Hit point maximum', '36')
+    tap('Save')
+    tap('Switch mode')
+    expect(playing().textContent).toBe('Vex, level 6, Wellspring mode')
+    button('Hit points 36 of 36')
+  })
 })
 
 test('Wellspring mode has one maximum bonus', () => {

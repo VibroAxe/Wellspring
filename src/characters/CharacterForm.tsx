@@ -1,4 +1,4 @@
-import { type FormEvent, useState } from 'react'
+import { useState } from 'react'
 import { ConfirmDialog } from '../ConfirmDialog'
 import { MODES } from '../modes'
 import { type Action, type Mode } from '../rules/rules'
@@ -45,6 +45,9 @@ export function CharacterForm(props: CharacterFormProps) {
   const [lucky, setLucky] = useState(state.luck !== null)
   const [luck, setLuck] = useState(String(state.luck?.maximum ?? ''))
   const [error, setError] = useState('')
+  // After a change of level, what the app cannot work out is checked. Holds what
+  // to ask for from the start, so that emptying a box does not remove it.
+  const [check, setCheck] = useState<{ hitPoints: boolean } | null>(null)
   const [confirmingMode, setConfirmingMode] = useState(false)
 
   /** The sorcery point part stays as it was, and spell points take the rest. */
@@ -95,22 +98,43 @@ export function CharacterForm(props: CharacterFormProps) {
     )
   }
 
-  function submit(event: FormEvent) {
-    event.preventDefault()
+  /** Goes on to the next question, or saves when there is none left. */
+  function proceed() {
     const problem =
       findProblem(name, sheetLink, [String(spellBonusToSave), sorceryBonus]) ||
-      findNumberProblem('The hit point maximum', hitPointMaximum) ||
-      // Ticked but empty is a problem too, so it counts as zero.
+      // Asked for in the check, or ticked: then empty is a problem too.
+      findNumberProblem(
+        'The hit point maximum',
+        check?.hitPoints ? hitPointMaximum || '0' : hitPointMaximum,
+      ) ||
       (lucky && findNumberProblem('The number of luck points', luck || '0')) ||
       ''
     setError(problem)
     if (problem) return
+    const hitPoints = hitPointMaximum !== ''
+    if (
+      character &&
+      level !== state.sorcererLevel &&
+      (hitPoints || lucky) &&
+      !check
+    ) {
+      setCheck({ hitPoints })
+      return
+    }
+    setCheck(null)
     if (character && mode !== state.mode) setConfirmingMode(true)
     else save()
   }
 
   return (
-    <form className="form" onSubmit={submit} noValidate>
+    <form
+      className="form"
+      onSubmit={(event) => {
+        event.preventDefault()
+        proceed()
+      }}
+      noValidate
+    >
       <h2>{character ? `Edit ${character.name}` : 'New character'}</h2>
       <p>
         <label>
@@ -210,18 +234,11 @@ export function CharacterForm(props: CharacterFormProps) {
         <small>For the Lucky feat. Adds a button to the strip.</small>
       </p>
       {lucky && (
-        <p>
-          <label>
-            Number of luck points{' '}
-            <input
-              type="number"
-              step="1"
-              min="1"
-              value={luck}
-              onChange={(event) => setLuck(event.target.value)}
-            />
-          </label>
-        </p>
+        <NumberField
+          label="Number of luck points"
+          value={luck}
+          onChange={setLuck}
+        />
       )}
       <p>
         <label>
@@ -248,7 +265,7 @@ export function CharacterForm(props: CharacterFormProps) {
           sheet in the menu instead.
         </small>
       </p>
-      {error && <p role="alert">{error}</p>}
+      {error && !check && <p role="alert">{error}</p>}
       <div className="buttons">
         <button type="submit" className="primary">
           {character ? 'Save' : 'Create character'}
@@ -259,6 +276,34 @@ export function CharacterForm(props: CharacterFormProps) {
           </button>
         )}
       </div>
+      {check && (
+        <ConfirmDialog
+          title={`Level ${state.sorcererLevel} to ${level}`}
+          confirmLabel="Save"
+          onCancel={() => {
+            setCheck(null)
+            setError('')
+          }}
+          onConfirm={proceed}
+        >
+          <p>Is this still right? The app cannot tell from your level.</p>
+          {check.hitPoints && (
+            <NumberField
+              label="Hit point maximum"
+              value={hitPointMaximum}
+              onChange={setHitPointMaximum}
+            />
+          )}
+          {lucky && (
+            <NumberField
+              label="Number of luck points"
+              value={luck}
+              onChange={setLuck}
+            />
+          )}
+          {error && <p role="alert">{error}</p>}
+        </ConfirmDialog>
+      )}
       {confirmingMode && (
         <ConfirmDialog
           title={`Switch to ${MODES[mode]}?`}
@@ -284,6 +329,30 @@ function findNumberProblem(what: string, text: string) {
   return text !== '' && !(Number.isSafeInteger(value) && value > 0)
     ? `${what} must be a whole number, 1 or more.`
     : ''
+}
+
+interface NumberFieldProps {
+  label: string
+  value: string
+  onChange: (value: string) => void
+}
+
+/** For a whole number, 1 or more. */
+function NumberField({ label, value, onChange }: NumberFieldProps) {
+  return (
+    <p>
+      <label>
+        {label}{' '}
+        <input
+          type="number"
+          step="1"
+          min="1"
+          value={value}
+          onChange={(event) => onChange(event.target.value)}
+        />
+      </label>
+    </p>
+  )
 }
 
 interface BonusFieldProps {
