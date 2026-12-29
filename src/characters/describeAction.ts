@@ -42,6 +42,10 @@ export function describeAction(
       return 'Use Tides of Chaos'
     case 'set-tides-of-chaos':
       return `${action.tracked ? 'Track' : 'Stop tracking'} Tides of Chaos`
+    case 'use-luck':
+      return `Luck: ${after.luck?.left} left`
+    case 'set-luck':
+      return `Luck points: ${action.maximum ?? 'none'}`
     case 'short-rest':
       return withChange('Short rest')
     case 'long-rest':

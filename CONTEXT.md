@@ -90,6 +90,10 @@ _Avoid_: rage, charges
 A Wild Magic feature with one use, back after the next cast or a long rest. Tracked only for characters that have it.
 _Avoid_: tides use, ToC
 
+**Luck points**:
+The uses of the Lucky feat, all back on a long rest. Tracked only for characters that have it. Not a pool.
+_Avoid_: luck dice, inspiration
+
 **Hit points**:
 The character's health: current, maximum and temporary. Not a pool, because nothing is cast or converted from them.
 _Avoid_: health, HP (in prose)
@@ -113,7 +117,7 @@ The character's level in the sorcerer class, 1 to 20, which sizes every pool; ne
 _Avoid_: character level, level (unqualified)
 
 **Strip**:
-The slim, always-visible bar holding the pool numbers, spend buttons, Innate Sorcery uses, Tides of Chaos if tracked, cast buttons, undo and the menu button.
+The slim, always-visible bar holding the pool numbers, spend buttons, Innate Sorcery uses, Tides of Chaos and luck points if tracked, cast buttons, undo and the menu button.
 _Avoid_: header, toolbar, bar
 
 **Drawer**:

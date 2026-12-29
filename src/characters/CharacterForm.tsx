@@ -42,6 +42,7 @@ export function CharacterForm(props: CharacterFormProps) {
     String(state.hitPoints?.maximum ?? ''),
   )
   const [tides, setTides] = useState(state.tidesOfChaos !== null)
+  const [luck, setLuck] = useState(String(state.luck?.maximum ?? ''))
   const [error, setError] = useState('')
   const [confirmingMode, setConfirmingMode] = useState(false)
 
@@ -83,6 +84,10 @@ export function CharacterForm(props: CharacterFormProps) {
     if (tides !== (state.tidesOfChaos !== null)) {
       actions.push({ type: 'set-tides-of-chaos', tracked: tides })
     }
+    const luckMaximum = Number(luck) || null
+    if (luckMaximum !== (state.luck?.maximum ?? null)) {
+      actions.push({ type: 'set-luck', maximum: luckMaximum })
+    }
     onSave(
       { name: name.trim(), sheetLink: sheetLink.trim(), embedSheet },
       actions,
@@ -93,7 +98,8 @@ export function CharacterForm(props: CharacterFormProps) {
     event.preventDefault()
     const problem =
       findProblem(name, sheetLink, [String(spellBonusToSave), sorceryBonus]) ||
-      findHitPointProblem(hitPointMaximum)
+      findNumberProblem('The hit point maximum', hitPointMaximum) ||
+      findNumberProblem('The number of luck points', luck)
     setError(problem)
     if (problem) return
     if (character && mode !== state.mode) setConfirmingMode(true)
@@ -191,6 +197,19 @@ export function CharacterForm(props: CharacterFormProps) {
       </p>
       <p>
         <label>
+          Luck points{' '}
+          <input
+            type="number"
+            step="1"
+            min="1"
+            value={luck}
+            onChange={(event) => setLuck(event.target.value)}
+          />
+        </label>{' '}
+        <small>For the Lucky feat. Leave empty without it.</small>
+      </p>
+      <p>
+        <label>
           Sheet link{' '}
           <input
             type="url"
@@ -245,10 +264,10 @@ export function CharacterForm(props: CharacterFormProps) {
   )
 }
 
-function findHitPointProblem(maximum: string) {
-  const value = Number(maximum)
-  return maximum !== '' && !(Number.isSafeInteger(value) && value > 0)
-    ? 'The hit point maximum must be a whole number, 1 or more.'
+function findNumberProblem(what: string, text: string) {
+  const value = Number(text)
+  return text !== '' && !(Number.isSafeInteger(value) && value > 0)
+    ? `${what} must be a whole number, 1 or more.`
     : ''
 }
 

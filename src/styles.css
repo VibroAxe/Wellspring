@@ -1204,6 +1204,11 @@ dialog > * + * {
 /* Thin windows, such as a side-by-side split: stack the pools, with undo and
    menu beside them, and give each row of levels three buttons, not five. */
 @media (max-width: 339px) {
+  .innate {
+    flex-basis: 3.8rem;
+    padding-inline: 2px;
+  }
+
   .pools {
     grid-row: 1;
     grid-auto-flow: row;
@@ -1270,20 +1275,38 @@ dialog > * + * {
   }
 }
 
-/* Innate Sorcery and Tides of Chaos share one row with the amounts. */
+/* Tides of Chaos and luck points share one row with the rest. */
 @media (min-width: 340px) and (max-width: 699px) {
-  .resources:has(.tides) {
+  .resources:has(.tides, .luck) {
     flex-wrap: nowrap;
+
+    .amounts {
+      flex: 1 0 12.4rem;
+    }
+
+    .innate {
+      flex: 2 0 52px;
+      padding: 2px 0;
+      font-size: 0.85rem;
+    }
   }
 
-  .resources:has(.tides) .amounts {
-    flex: 1 0 12.4rem;
-  }
+  /* With both, a minus stands in for the word "Spend". */
+  .resources:has(.tides):has(.luck) {
+    --gap: 6px;
 
-  .resources:has(.tides) .innate {
-    flex: 2 0 52px;
-    padding: 2px 0;
-    font-size: 0.85rem;
+    .amounts {
+      flex: 1 0 9rem;
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .amounts span {
+      display: none;
+    }
+
+    .amounts button::before {
+      content: '−';
+    }
   }
 }
 
@@ -1308,7 +1331,7 @@ dialog > * + * {
     width: 5.5rem;
   }
 
-  .resources:has(.tides) .innate {
+  .resources:has(.tides, .luck) .innate {
     width: 3.9rem;
     padding: 2px 0;
   }
@@ -1334,14 +1357,44 @@ dialog > * + * {
   }
 }
 
+/* With both Tides of Chaos and luck points, luck goes to the end of the row
+   below, under undo and menu. The :where() lets a short window's open drawer
+   still hide the row. */
+@media (min-width: 700px) {
+  .strip:has(.tides):has(.luck) {
+    grid-template-columns: 1fr repeat(3, auto) var(--tap) var(--tap);
+
+    .icon {
+      grid-column: 5;
+    }
+
+    .icon + .icon {
+      grid-column: 6;
+    }
+
+    .casts {
+      grid-area: 2 / 1 / auto / -3;
+    }
+
+    .resources .luck {
+      grid-area: 2 / -3 / auto / -1;
+      width: auto;
+    }
+  }
+
+  :where(.strip:has(.tides):has(.luck)) .resources {
+    display: contents;
+  }
+}
+
 /* Three pools in one row: with temporary ones, only the numbers left fit. */
 @media (min-width: 700px) and (max-width: 899px) {
   .hit-points:nth-child(3):has(.count + .count) .of {
     display: none;
   }
 
-  /* With Tides of Chaos too, a minus stands in for the word "Spend". */
-  .strip:has(.hit-points:nth-child(3)):has(.tides) .amounts {
+  /* With Tides of Chaos or luck too, a minus stands in for the word "Spend". */
+  .strip:has(.hit-points:nth-child(3)):has(.tides, .luck) .amounts {
     grid-template-columns: repeat(3, 44px);
 
     span {

@@ -1,0 +1,69 @@
+import { describe, expect, test } from 'vitest'
+import { type Action, type Character, newCharacter, transition } from './rules'
+
+function apply(character: Character, ...actions: Action[]): Character {
+  return actions.reduce((state, action) => {
+    const result = transition(state, action)
+    if (!result.ok) throw new Error(`refused: ${result.refusal}`)
+    return result.character
+  }, character)
+}
+
+function refusal(character: Character, action: Action) {
+  const result = transition(character, action)
+  return result.ok ? undefined : result.refusal
+}
+
+const use: Action = { type: 'use-luck' }
+const set = (maximum: number | null): Action => ({ type: 'set-luck', maximum })
+
+describe.each(['standard', 'wellspring'] as const)('in %s mode', (mode) => {
+  const without = newCharacter(5, mode)
+  const lucky = apply(without, set(3))
+  const left = (points: number, maximum = 3) => ({
+    ...lucky,
+    luck: { maximum, left: points },
+  })
+
+  test('there is none until the player gives a number', () => {
+    expect(without.luck).toBeNull()
+    expect(refusal(without, use)).toBe('no-luck')
+    expect(lucky).toEqual({ ...without, luck: { maximum: 3, left: 3 } })
+    expect(apply(lucky, use, set(null))).toEqual(without)
+  })
+
+  test('the number must be whole, and 1 or more', () => {
+    for (const maximum of [0, -1, 1.5, NaN]) {
+      expect(refusal(without, set(maximum))).toBe('invalid-luck')
+    }
+  })
+
+  test('each use takes one point and nothing else, until none are left', () => {
+    expect(apply(lucky, use)).toEqual(left(2))
+    const none = apply(lucky, use, use, use)
+    expect(none).toEqual(left(0))
+    expect(refusal(none, use)).toBe('no-luck-left')
+  })
+
+  test('only a long rest brings them back', () => {
+    const used = apply(lucky, use, use)
+    expect(apply(used, { type: 'long-rest' })).toEqual(lucky)
+    expect(apply(used, { type: 'short-rest' }).luck).toEqual(used.luck)
+    expect(apply(used, { type: 'cast', spellLevel: 1 }).luck).toEqual(used.luck)
+  })
+
+  test('raising the number adds the growth; lowering it only caps', () => {
+    const used = apply(lucky, use, use)
+    expect(apply(used, set(4))).toEqual(left(2, 4))
+    expect(apply(used, set(2))).toEqual(left(1, 2))
+    expect(apply(lucky, set(2))).toEqual(left(2, 2))
+  })
+})
+
+test('a change of mode keeps luck, all back as after a long rest', () => {
+  const used = apply(newCharacter(5), set(3), use)
+  expect(apply(used, { type: 'set-mode', mode: 'wellspring' }).luck).toEqual({
+    maximum: 3,
+    left: 3,
+  })
+})

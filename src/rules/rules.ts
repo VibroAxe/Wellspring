@@ -33,6 +33,12 @@ export interface HitPoints {
   temporaryMaximum: number
 }
 
+/** For the Lucky feat. */
+export interface Luck {
+  maximum: number
+  left: number
+}
+
 interface AnyCharacter {
   sorcererLevel: number
   maximumBonus: MaximumBonus
@@ -43,6 +49,8 @@ interface AnyCharacter {
   hitPoints: HitPoints | null
   /** Null unless the player tracks it, as only Wild Magic sorcerers have it. */
   tidesOfChaos: 'ready' | 'used' | null
+  /** Null until the player gives a number. */
+  luck: Luck | null
 }
 
 export interface StandardCharacter extends AnyCharacter {
@@ -72,6 +80,9 @@ export type Action =
   | { type: 'restore-innate-sorcery' }
   | { type: 'use-tides-of-chaos' }
   | { type: 'set-tides-of-chaos'; tracked: boolean }
+  | { type: 'use-luck' }
+  /** Null stops tracking luck points. */
+  | { type: 'set-luck'; maximum: number | null }
   | { type: 'short-rest' }
   | { type: 'long-rest' }
   | { type: 'set-level'; sorcererLevel: number }
@@ -96,6 +107,9 @@ export type Refusal =
   | 'all-innate-sorcery-uses-left'
   | 'no-tides-of-chaos'
   | 'tides-of-chaos-used'
+  | 'no-luck'
+  | 'no-luck-left'
+  | 'invalid-luck'
   | 'no-short-rest-yet'
   | 'short-rest-used'
   | 'below-zero'
@@ -189,6 +203,7 @@ export function newCharacter(
       maximumBonus: NO_BONUS,
       hitPoints: null,
       tidesOfChaos: null,
+      luck: null,
     },
     mode,
   )
@@ -200,7 +215,8 @@ function longRested(
     maximumBonus,
     hitPoints,
     tidesOfChaos,
-  }: PoolSize & Pick<AnyCharacter, 'hitPoints' | 'tidesOfChaos'>,
+    luck,
+  }: PoolSize & Pick<AnyCharacter, 'hitPoints' | 'tidesOfChaos' | 'luck'>,
   mode: Mode,
 ): Character {
   const rested: AnyCharacter = {
@@ -216,6 +232,7 @@ function longRested(
       temporaryMaximum: 0,
     },
     tidesOfChaos: tidesOfChaos && 'ready',
+    luck: luck && { ...luck, left: luck.maximum },
   }
   if (mode === 'wellspring') {
     return { ...rested, mode, wellspring: wellspringMaximum(rested) }
@@ -296,6 +313,10 @@ export function transition(character: Character, action: Action): Result {
         ...character,
         tidesOfChaos: action.tracked ? 'ready' : null,
       })
+    case 'use-luck':
+      return spendLuck(character)
+    case 'set-luck':
+      return setLuck(character, action.maximum)
     case 'short-rest':
       return shortRest(character)
     case 'long-rest':
@@ -445,6 +466,27 @@ function activateTidesOfChaos(character: Character): Result {
   if (character.tidesOfChaos === null) return refuse('no-tides-of-chaos')
   if (character.tidesOfChaos === 'used') return refuse('tides-of-chaos-used')
   return allow({ ...character, tidesOfChaos: 'used' })
+}
+
+function spendLuck(character: Character): Result {
+  const { luck } = character
+  if (!luck) return refuse('no-luck')
+  if (luck.left === 0) return refuse('no-luck-left')
+  return allow({ ...character, luck: { ...luck, left: luck.left - 1 } })
+}
+
+// Like the other maximums: growth is added, and a cut only caps what is left.
+function setLuck(character: Character, maximum: number | null): Result {
+  if (maximum === null) return allow({ ...character, luck: null })
+  if (!Number.isSafeInteger(maximum) || maximum < 1) {
+    return refuse('invalid-luck')
+  }
+  const { maximum: before, left } = character.luck ?? { maximum: 0, left: 0 }
+  const growth = Math.max(0, maximum - before)
+  return allow({
+    ...character,
+    luck: { maximum, left: Math.min(maximum, left + growth) },
+  })
 }
 
 function shortRest(character: Character): Result {

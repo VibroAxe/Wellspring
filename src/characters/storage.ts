@@ -26,7 +26,8 @@ const COPY_KEY = 'wellspring-unreadable-'
 // 3: each state has hit points.
 // 4: and how many temporary ones were gained.
 // 5: each state has Tides of Chaos.
-const VERSION = 5
+// 6: each state has luck points.
+const VERSION = 6
 
 export type Loaded =
   | { ok: true; roster: Roster }
@@ -100,9 +101,9 @@ export function startFresh(): boolean {
   }
 }
 
-/** Fills in what versions 3 to 5 added, in a freshly parsed record. */
+/** Fills in what versions 3 to 6 added, in a freshly parsed record. */
 function upgraded(record: unknown): unknown {
-  if (!isObject(record) || !isWholeNumber(record.version, 1, 4)) return record
+  if (!isObject(record) || !isWholeNumber(record.version, 1, 5)) return record
   const { characters } = record
   if (!Array.isArray(characters)) return record
   for (const character of characters) {
@@ -110,7 +111,8 @@ function upgraded(record: unknown): unknown {
     const befores = history.map((entry: HistoryEntry) => entry?.before)
     for (const state of [character?.state, ...befores]) {
       if (!isObject(state)) continue
-      state.tidesOfChaos = null
+      state.luck = null
+      if (Number(record.version) < 5) state.tidesOfChaos = null
       if (Number(record.version) < 3) state.hitPoints = null
       else if (record.version === 3 && isObject(state.hitPoints)) {
         state.hitPoints.temporaryMaximum = state.hitPoints.temporary
@@ -182,6 +184,15 @@ function isHitPoints(value: unknown): value is Character['hitPoints'] {
   )
 }
 
+function isLuck(value: unknown): value is Character['luck'] {
+  if (value === null) return true
+  return (
+    isObject(value) &&
+    isWholeNumber(value.maximum, 1) &&
+    isWholeNumber(value.left, 0, Number(value.maximum))
+  )
+}
+
 function isCharacter(value: unknown): value is Character {
   if (!isObject(value)) return false
   const { maximumBonus, usedHighLevelCasts } = value
@@ -195,6 +206,7 @@ function isCharacter(value: unknown): value is Character {
     typeof value.shortRestUsed === 'boolean' &&
     isWholeNumber(value.innateSorceryUses, 0, INNATE_SORCERY_USES) &&
     isHitPoints(value.hitPoints) &&
+    isLuck(value.luck) &&
     [null, 'ready', 'used'].includes(value.tidesOfChaos as string | null)
   if (!sized) return false
   // The level and bonuses are sound, so the maximums can be worked out.

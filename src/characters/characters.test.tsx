@@ -152,6 +152,34 @@ test('Tides of Chaos is for the characters that have it', () => {
   expect(tides()).toBeNull()
 })
 
+test('luck points are for the characters that have them', () => {
+  startAtLevel(5)
+  const luck = () => screen.queryByRole('button', { name: /luck point/ })
+  expect(luck()).toBeNull()
+  tap('Edit Vex')
+  fill('Luck points', '0')
+  tap('Save')
+  expect(screen.getByRole('alert').textContent).toBe(
+    'The number of luck points must be a whole number, 1 or more.',
+  )
+  fill('Luck points', '2')
+  tap('Save')
+  expect(log()[0]).toBe('Luck points: 2')
+  tap('Use a luck point (2 of 2 left)')
+  expect(log()[0]).toBe('Luck: 1 left')
+  tap('Use a luck point (1 of 2 left)')
+  reopen()
+  expect(button('Use a luck point (0 of 2 left)').disabled).toBe(true)
+  tap('Undo')
+  button('Use a luck point (1 of 2 left)')
+  tap('Long rest')
+  button('Use a luck point (2 of 2 left)')
+  tap('Edit Vex')
+  fill('Luck points', '')
+  tap('Save')
+  expect(luck()).toBeNull()
+})
+
 test('Wellspring mode has one maximum bonus', () => {
   startAtLevel(5, 'wellspring')
   tap('Edit Vex')
