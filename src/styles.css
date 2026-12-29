@@ -306,7 +306,7 @@ button.used {
 }
 
 .uses {
-  display: flex;
+  display: grid;
   gap: 6px;
 }
 
@@ -315,6 +315,20 @@ button.used {
   height: 10px;
   border: 2px solid var(--sorcery);
   border-radius: 50%;
+}
+
+.innate:has(.two-rows) {
+  gap: 2px;
+  padding-block: 0;
+}
+
+.two-rows {
+  gap: 3px 5px;
+}
+
+.two-rows i {
+  width: 8px;
+  height: 8px;
 }
 
 .uses .left {

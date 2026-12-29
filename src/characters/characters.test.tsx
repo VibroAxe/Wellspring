@@ -167,6 +167,11 @@ test('luck points are for the characters that have them', () => {
   expect(log()[0]).toBe('Luck points: 2')
   tap('Use a luck point (2 of 2 left)')
   expect(log()[0]).toBe('Luck: 1 left')
+  const dots = () => [
+    luck()!.querySelectorAll('i').length,
+    luck()!.querySelectorAll('i.left').length,
+  ]
+  expect(dots()).toEqual([2, 1])
   tap('Use a luck point (1 of 2 left)')
   reopen()
   expect(button('Use a luck point (0 of 2 left)').disabled).toBe(true)
@@ -174,6 +179,10 @@ test('luck points are for the characters that have them', () => {
   button('Use a luck point (1 of 2 left)')
   tap('Long rest')
   button('Use a luck point (2 of 2 left)')
+  tap('Edit Vex')
+  fill('Luck points', '7')
+  tap('Save')
+  expect(luck()!.textContent).toBe('Luck7/7')
   tap('Edit Vex')
   fill('Luck points', '')
   tap('Save')

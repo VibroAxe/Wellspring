@@ -18,6 +18,9 @@ import { CAST_COST, INNATE_SORCERY_USES } from './rules/tables'
 
 const QUICK_SPENDS = [1, 2, 3]
 
+const DOTS_IN_A_ROW = 3
+const MOST_DOTS = 2 * DOTS_IN_A_ROW
+
 interface StripProps extends ActionProps {
   /** The log's label for the last action, if there is one to undo. */
   lastAction: string | undefined
@@ -160,6 +163,22 @@ function QuickAmounts(props: QuickAmountsProps) {
   )
 }
 
+/** A dot for each use, filled while it is left. Past three, two tighter rows. */
+function Uses({ left, maximum }: { left: number; maximum: number }) {
+  const twoRows = maximum > DOTS_IN_A_ROW
+  const columns = twoRows ? Math.ceil(maximum / 2) : maximum
+  return (
+    <span
+      className={twoRows ? 'uses two-rows' : 'uses'}
+      style={{ gridTemplateColumns: `repeat(${columns}, auto)` }}
+    >
+      {Array.from({ length: maximum }, (_, use) => (
+        <i key={use} className={use < left ? 'left' : undefined} />
+      ))}
+    </span>
+  )
+}
+
 /** The count and the button in one: a dot for each use, then what it costs. */
 function InnateSorcery(actionProps: ActionProps) {
   const { innateSorceryUses: left } = actionProps.character
@@ -179,11 +198,7 @@ function InnateSorcery(actionProps: ActionProps) {
     >
       <b>Innate</b>
       {cost === 0 ? (
-        <span className="uses">
-          {Array.from({ length: INNATE_SORCERY_USES }, (_, use) => (
-            <i key={use} className={use < left ? 'left' : undefined} />
-          ))}
-        </span>
+        <Uses left={left} maximum={INNATE_SORCERY_USES} />
       ) : (
         <small>{status}</small>
       )}
@@ -201,9 +216,7 @@ function TidesOfChaos(actionProps: ActionProps) {
       className={ready ? 'innate tides' : 'innate tides used'}
     >
       <b>Tides</b>
-      <span className="uses">
-        <i className={ready ? 'left' : undefined} />
-      </span>
+      <Uses left={ready ? 1 : 0} maximum={1} />
     </ActionButton>
   )
 }
@@ -218,9 +231,13 @@ function LuckPoints({ luck, ...props }: ActionProps & { luck: Luck }) {
       className={left > 0 ? 'innate luck' : 'innate luck used'}
     >
       <b>Luck</b>
-      <small>
-        {left}/{maximum}
-      </small>
+      {maximum <= MOST_DOTS ? (
+        <Uses left={left} maximum={maximum} />
+      ) : (
+        <small>
+          {left}/{maximum}
+        </small>
+      )}
     </ActionButton>
   )
 }
