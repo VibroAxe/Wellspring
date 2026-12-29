@@ -157,12 +157,16 @@ test('luck points are for the characters that have them', () => {
   const luck = () => screen.queryByRole('button', { name: /luck point/ })
   expect(luck()).toBeNull()
   tap('Edit Vex')
-  fill('Luck points', '0')
+  const number = 'Number of luck points'
+  const track = () =>
+    fireEvent.click(screen.getByLabelText('Track luck points'))
+  expect(screen.queryByLabelText(number)).toBeNull()
+  track()
   tap('Save')
   expect(screen.getByRole('alert').textContent).toBe(
     'The number of luck points must be a whole number, 1 or more.',
   )
-  fill('Luck points', '2')
+  fill(number, '2')
   tap('Save')
   expect(log()[0]).toBe('Luck points: 2')
   tap('Use a luck point (2 of 2 left)')
@@ -180,11 +184,12 @@ test('luck points are for the characters that have them', () => {
   tap('Long rest')
   button('Use a luck point (2 of 2 left)')
   tap('Edit Vex')
-  fill('Luck points', '7')
+  fill(number, '7')
   tap('Save')
   expect(luck()!.textContent).toBe('Luck7/7')
   tap('Edit Vex')
-  fill('Luck points', '')
+  track()
+  expect(screen.queryByLabelText(number)).toBeNull()
   tap('Save')
   expect(luck()).toBeNull()
 })

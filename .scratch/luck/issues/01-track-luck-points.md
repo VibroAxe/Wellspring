@@ -6,7 +6,7 @@
 
 **Status:** resolved
 
-- [x] The player gives the number for each character; without one nothing shows
+- [x] Ticked for each character, which then asks for the number; otherwise nothing shows
 - [x] A button in the strip shows how many are left and spends one, without adding a line
 - [x] Each use is logged and can be undone
 - [x] Characters saved before this still load

@@ -42,6 +42,7 @@ export function CharacterForm(props: CharacterFormProps) {
     String(state.hitPoints?.maximum ?? ''),
   )
   const [tides, setTides] = useState(state.tidesOfChaos !== null)
+  const [lucky, setLucky] = useState(state.luck !== null)
   const [luck, setLuck] = useState(String(state.luck?.maximum ?? ''))
   const [error, setError] = useState('')
   const [confirmingMode, setConfirmingMode] = useState(false)
@@ -84,7 +85,7 @@ export function CharacterForm(props: CharacterFormProps) {
     if (tides !== (state.tidesOfChaos !== null)) {
       actions.push({ type: 'set-tides-of-chaos', tracked: tides })
     }
-    const luckMaximum = Number(luck) || null
+    const luckMaximum = lucky ? Number(luck) : null
     if (luckMaximum !== (state.luck?.maximum ?? null)) {
       actions.push({ type: 'set-luck', maximum: luckMaximum })
     }
@@ -99,7 +100,9 @@ export function CharacterForm(props: CharacterFormProps) {
     const problem =
       findProblem(name, sheetLink, [String(spellBonusToSave), sorceryBonus]) ||
       findNumberProblem('The hit point maximum', hitPointMaximum) ||
-      findNumberProblem('The number of luck points', luck)
+      // Ticked but empty is a problem too, so it counts as zero.
+      (lucky && findNumberProblem('The number of luck points', luck || '0')) ||
+      ''
     setError(problem)
     if (problem) return
     if (character && mode !== state.mode) setConfirmingMode(true)
@@ -196,18 +199,30 @@ export function CharacterForm(props: CharacterFormProps) {
         <small>For Wild Magic sorcerers. Adds a button to the strip.</small>
       </p>
       <p>
-        <label>
-          Luck points{' '}
+        <label className="checkbox">
           <input
-            type="number"
-            step="1"
-            min="1"
-            value={luck}
-            onChange={(event) => setLuck(event.target.value)}
-          />
+            type="checkbox"
+            checked={lucky}
+            onChange={(event) => setLucky(event.target.checked)}
+          />{' '}
+          Track luck points
         </label>{' '}
-        <small>For the Lucky feat. Leave empty without it.</small>
+        <small>For the Lucky feat. Adds a button to the strip.</small>
       </p>
+      {lucky && (
+        <p>
+          <label>
+            Number of luck points{' '}
+            <input
+              type="number"
+              step="1"
+              min="1"
+              value={luck}
+              onChange={(event) => setLuck(event.target.value)}
+            />
+          </label>
+        </p>
+      )}
       <p>
         <label>
           Sheet link{' '}
