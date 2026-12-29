@@ -127,4 +127,4 @@ Two uses per long rest, tracked as a simple counter. From sorcerer level 7, once
 
 ## Tides of Chaos
 
-For Wild Magic sorcerers, tracked only if the player ticks it for the character. It has one use, which costs no points. Casting a spell or taking a long rest brings it back; a short rest, spending sorcery points, funding and burning do not. Confirmed by James. The app does not model its effects, nor the surge that may follow.
+For Wild Magic sorcerers, tracked only if the player ticks it for the character. It has one use, which costs no points. Casting a spell or taking a long rest brings it back; a short rest, spending sorcery points, funding and burning do not. The cast that brings it back also calls for a roll on the Wild Magic Surge table, so the app gives a reminder. Confirmed by James. The app does not model its effects, nor those of the surge.

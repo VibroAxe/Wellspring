@@ -65,6 +65,7 @@ export function Tracker(props: TrackerProps) {
         onAction={onAction}
         lastAction={history.at(-1)?.label}
         concentration={lastConcentration(character)}
+        surge={history.at(-1)?.surge === true}
         onUndo={onUndo}
         drawerOpen={drawerOpen}
         onToggleDrawer={() => setDrawerOpen(!drawerOpen)}

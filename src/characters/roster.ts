@@ -8,6 +8,8 @@ export interface HistoryEntry {
   before: Character
   /** A hit's concentration DC, or null for what makes the last one old news. */
   concentration?: number | null
+  /** Set for a cast that brought Tides of Chaos back, so calls for a surge. */
+  surge?: boolean
 }
 
 export interface SavedCharacter {

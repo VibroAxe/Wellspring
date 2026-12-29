@@ -300,6 +300,11 @@ button.used {
   border-color: var(--line);
 }
 
+.surge {
+  background: var(--sorcery);
+  color: var(--on-accent);
+}
+
 .innate small {
   font-size: 0.8rem;
   white-space: nowrap;

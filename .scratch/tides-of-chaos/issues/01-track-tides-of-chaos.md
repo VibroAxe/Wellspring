@@ -12,3 +12,4 @@
 - [x] Each use is logged and can be undone
 - [x] Characters saved before this still load
 - [x] Covered by rules tests
+- [x] The cast that brings it back gives a reminder to roll for a surge, in the button and the log
