@@ -86,6 +86,7 @@ describe('sorcerer level sizes the pools', () => {
         shortRestUsed: false,
         innateSorceryUses: 2,
         hitPoints: null,
+        tidesOfChaos: null,
       })
     },
   )

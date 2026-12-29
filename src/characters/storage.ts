@@ -25,7 +25,8 @@ const COPY_KEY = 'wellspring-unreadable-'
 // 2: each character has a look.
 // 3: each state has hit points.
 // 4: and how many temporary ones were gained.
-const VERSION = 4
+// 5: each state has Tides of Chaos.
+const VERSION = 5
 
 export type Loaded =
   | { ok: true; roster: Roster }
@@ -99,9 +100,9 @@ export function startFresh(): boolean {
   }
 }
 
-/** Fills in what versions 3 and 4 added, in a freshly parsed record. */
+/** Fills in what versions 3 to 5 added, in a freshly parsed record. */
 function upgraded(record: unknown): unknown {
-  if (!isObject(record) || !isWholeNumber(record.version, 1, 3)) return record
+  if (!isObject(record) || !isWholeNumber(record.version, 1, 4)) return record
   const { characters } = record
   if (!Array.isArray(characters)) return record
   for (const character of characters) {
@@ -109,8 +110,9 @@ function upgraded(record: unknown): unknown {
     const befores = history.map((entry: HistoryEntry) => entry?.before)
     for (const state of [character?.state, ...befores]) {
       if (!isObject(state)) continue
+      state.tidesOfChaos = null
       if (Number(record.version) < 3) state.hitPoints = null
-      else if (isObject(state.hitPoints)) {
+      else if (record.version === 3 && isObject(state.hitPoints)) {
         state.hitPoints.temporaryMaximum = state.hitPoints.temporary
       }
     }
@@ -192,7 +194,8 @@ function isCharacter(value: unknown): value is Character {
     usedHighLevelCasts.every((level) => HIGH_LEVELS.includes(level)) &&
     typeof value.shortRestUsed === 'boolean' &&
     isWholeNumber(value.innateSorceryUses, 0, INNATE_SORCERY_USES) &&
-    isHitPoints(value.hitPoints)
+    isHitPoints(value.hitPoints) &&
+    [null, 'ready', 'used'].includes(value.tidesOfChaos as string | null)
   if (!sized) return false
   // The level and bonuses are sound, so the maximums can be worked out.
   const size = value as unknown as Character

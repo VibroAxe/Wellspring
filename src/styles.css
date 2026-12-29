@@ -1237,6 +1237,23 @@ dialog > * + * {
   }
 }
 
+/* Innate Sorcery and Tides of Chaos share one row with the amounts. */
+@media (min-width: 340px) and (max-width: 699px) {
+  .resources:has(.tides) {
+    flex-wrap: nowrap;
+  }
+
+  .resources:has(.tides) .amounts {
+    flex: 1 0 12.4rem;
+  }
+
+  .resources:has(.tides) .innate {
+    flex: 2 0 52px;
+    padding: 2px 0;
+    font-size: 0.85rem;
+  }
+}
+
 /* Wide windows, such as an unfolded phone: fewer, longer rows. */
 @media (min-width: 700px) {
   .strip {
@@ -1256,6 +1273,11 @@ dialog > * + * {
   .innate {
     flex: none;
     width: 5.5rem;
+  }
+
+  .resources:has(.tides) .innate {
+    width: 3.9rem;
+    padding: 2px 0;
   }
 
   .pools {
@@ -1283,6 +1305,19 @@ dialog > * + * {
 @media (min-width: 700px) and (max-width: 899px) {
   .hit-points:nth-child(3):has(.count + .count) .of {
     display: none;
+  }
+
+  /* With Tides of Chaos too, a minus stands in for the word "Spend". */
+  .strip:has(.hit-points:nth-child(3)):has(.tides) .amounts {
+    grid-template-columns: repeat(3, 44px);
+
+    span {
+      display: none;
+    }
+
+    button::before {
+      content: '−';
+    }
   }
 
   /* Its colour has to do, but the row stays, to line up the two bars. */

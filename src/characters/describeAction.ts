@@ -38,6 +38,10 @@ export function describeAction(
       return withChange('Use Innate Sorcery')
     case 'restore-innate-sorcery':
       return 'Restore Innate Sorcery'
+    case 'use-tides-of-chaos':
+      return 'Use Tides of Chaos'
+    case 'set-tides-of-chaos':
+      return `${action.tracked ? 'Track' : 'Stop tracking'} Tides of Chaos`
     case 'short-rest':
       return withChange('Short rest')
     case 'long-rest':

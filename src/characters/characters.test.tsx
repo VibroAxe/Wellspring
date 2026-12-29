@@ -118,6 +118,32 @@ const bonusFields = () =>
     return [label, (input as HTMLInputElement).value]
   })
 
+test('Tides of Chaos is for the characters that have it', () => {
+  startAtLevel(5)
+  const tides = () => screen.queryByRole('button', { name: /Tides of Chaos/ })
+  expect(tides()).toBeNull()
+  tap('Edit Vex')
+  fireEvent.click(screen.getByLabelText('Track Tides of Chaos'))
+  tap('Save')
+  expect(log()[0]).toBe('Track Tides of Chaos')
+  tap('Use Tides of Chaos (ready)')
+  expect(log()[0]).toBe('Use Tides of Chaos')
+  expect(button('Use Tides of Chaos (used)').disabled).toBe(true)
+  tap('Cast 1st (2)')
+  expect(button('Use Tides of Chaos (ready)').disabled).toBe(false)
+  tap('Undo')
+  button('Use Tides of Chaos (used)')
+  reopen()
+  button('Use Tides of Chaos (used)')
+  tap('Edit Vex')
+  fireEvent.click(screen.getByLabelText('Track Tides of Chaos'))
+  tap('Save')
+  expect(tides()).toBeNull()
+  tap('New character')
+  createCharacter('Ash')
+  expect(tides()).toBeNull()
+})
+
 test('Wellspring mode has one maximum bonus', () => {
   startAtLevel(5, 'wellspring')
   tap('Edit Vex')

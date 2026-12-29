@@ -41,6 +41,8 @@ interface AnyCharacter {
   innateSorceryUses: number
   /** Null until the player gives a maximum. */
   hitPoints: HitPoints | null
+  /** Null unless the player tracks it, as only Wild Magic sorcerers have it. */
+  tidesOfChaos: 'ready' | 'used' | null
 }
 
 export interface StandardCharacter extends AnyCharacter {
@@ -68,6 +70,8 @@ export type Action =
   | { type: 'restore-high-level-cast'; spellLevel: HighLevel }
   | { type: 'use-innate-sorcery' }
   | { type: 'restore-innate-sorcery' }
+  | { type: 'use-tides-of-chaos' }
+  | { type: 'set-tides-of-chaos'; tracked: boolean }
   | { type: 'short-rest' }
   | { type: 'long-rest' }
   | { type: 'set-level'; sorcererLevel: number }
@@ -90,6 +94,8 @@ export type Refusal =
   | 'high-level-cast-not-used'
   | 'no-innate-sorcery-uses'
   | 'all-innate-sorcery-uses-left'
+  | 'no-tides-of-chaos'
+  | 'tides-of-chaos-used'
   | 'no-short-rest-yet'
   | 'short-rest-used'
   | 'below-zero'
@@ -178,7 +184,12 @@ export function newCharacter(
   mode: Mode = 'standard',
 ): Character {
   return longRested(
-    { sorcererLevel, maximumBonus: NO_BONUS, hitPoints: null },
+    {
+      sorcererLevel,
+      maximumBonus: NO_BONUS,
+      hitPoints: null,
+      tidesOfChaos: null,
+    },
     mode,
   )
 }
@@ -188,7 +199,8 @@ function longRested(
     sorcererLevel,
     maximumBonus,
     hitPoints,
-  }: PoolSize & Pick<AnyCharacter, 'hitPoints'>,
+    tidesOfChaos,
+  }: PoolSize & Pick<AnyCharacter, 'hitPoints' | 'tidesOfChaos'>,
   mode: Mode,
 ): Character {
   const rested: AnyCharacter = {
@@ -203,6 +215,7 @@ function longRested(
       temporary: 0,
       temporaryMaximum: 0,
     },
+    tidesOfChaos: tidesOfChaos && 'ready',
   }
   if (mode === 'wellspring') {
     return { ...rested, mode, wellspring: wellspringMaximum(rested) }
@@ -261,7 +274,7 @@ export function burnOutcome(
 export function transition(character: Character, action: Action): Result {
   switch (action.type) {
     case 'cast':
-      return spendSpellLevel(character, action.spellLevel)
+      return cast(character, action.spellLevel)
     case 'adjust':
       return adjust(character, action.pool, action.by)
     case 'spend':
@@ -276,6 +289,13 @@ export function transition(character: Character, action: Action): Result {
       return activateInnateSorcery(character)
     case 'restore-innate-sorcery':
       return restoreInnateSorcery(character)
+    case 'use-tides-of-chaos':
+      return activateTidesOfChaos(character)
+    case 'set-tides-of-chaos':
+      return allow({
+        ...character,
+        tidesOfChaos: action.tracked ? 'ready' : null,
+      })
     case 'short-rest':
       return shortRest(character)
     case 'long-rest':
@@ -332,6 +352,14 @@ function spend(character: Character, points: number): Result {
   return character.mode === 'wellspring'
     ? payFromWellspring(character, points)
     : paySorceryPoints(character, points)
+}
+
+function cast(character: Character, spellLevel: SpellLevel): Result {
+  const { tidesOfChaos } = character
+  return spendSpellLevel(
+    { ...character, tidesOfChaos: tidesOfChaos && 'ready' },
+    spellLevel,
+  )
 }
 
 // A cast and a burn both give up the spell level's cost, and its high-level cast.
@@ -411,6 +439,12 @@ function restoreInnateSorcery(character: Character): Result {
     return refuse('all-innate-sorcery-uses-left')
   }
   return allow({ ...character, innateSorceryUses })
+}
+
+function activateTidesOfChaos(character: Character): Result {
+  if (character.tidesOfChaos === null) return refuse('no-tides-of-chaos')
+  if (character.tidesOfChaos === 'used') return refuse('tides-of-chaos-used')
+  return allow({ ...character, tidesOfChaos: 'used' })
 }
 
 function shortRest(character: Character): Result {

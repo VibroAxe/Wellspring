@@ -104,6 +104,7 @@ export function Strip(props: StripProps) {
           />
         )}
         <InnateSorcery {...actionProps} />
+        {character.tidesOfChaos && <TidesOfChaos {...actionProps} />}
       </div>
 
       <div className="casts" role="group" aria-label="Cast">
@@ -182,6 +183,23 @@ function InnateSorcery(actionProps: ActionProps) {
       ) : (
         <small>{status}</small>
       )}
+    </ActionButton>
+  )
+}
+
+function TidesOfChaos(actionProps: ActionProps) {
+  const ready = actionProps.character.tidesOfChaos === 'ready'
+  return (
+    <ActionButton
+      {...actionProps}
+      action={{ type: 'use-tides-of-chaos' }}
+      label={`Use Tides of Chaos (${ready ? 'ready' : 'used'})`}
+      className={ready ? 'innate tides' : 'innate tides used'}
+    >
+      <b>Tides</b>
+      <span className="uses">
+        <i className={ready ? 'left' : undefined} />
+      </span>
     </ActionButton>
   )
 }

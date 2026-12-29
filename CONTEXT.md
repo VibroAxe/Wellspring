@@ -86,6 +86,10 @@ _Avoid_: partial reset, Sorcerous Restoration (name the feature only when explai
 One of the two uses per long rest of the sorcerer's Innate Sorcery feature, tracked as a counter. Once both are gone, a sorcerer of level 7 or above can pay sorcery points to activate it again, which is not a use.
 _Avoid_: rage, charges
 
+**Tides of Chaos**:
+A Wild Magic feature with one use, back after the next cast or a long rest. Tracked only for characters that have it.
+_Avoid_: tides use, ToC
+
 **Hit points**:
 The character's health: current, maximum and temporary. Not a pool, because nothing is cast or converted from them.
 _Avoid_: health, HP (in prose)
@@ -109,7 +113,7 @@ The character's level in the sorcerer class, 1 to 20, which sizes every pool; ne
 _Avoid_: character level, level (unqualified)
 
 **Strip**:
-The slim, always-visible bar holding the pool numbers, spend buttons, Innate Sorcery uses, cast buttons, undo and the menu button.
+The slim, always-visible bar holding the pool numbers, spend buttons, Innate Sorcery uses, Tides of Chaos if tracked, cast buttons, undo and the menu button.
 _Avoid_: header, toolbar, bar
 
 **Drawer**:

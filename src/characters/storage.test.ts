@@ -46,14 +46,18 @@ test('loads what was saved', () => {
 test('the record carries a schema version', () => {
   save(roster)
   expect(JSON.parse(localStorage.getItem(RECORD_KEY)!)).toMatchObject({
-    version: 4,
+    version: 5,
   })
 })
 
 test.each([1, 2])('version %i characters load whole', (version) => {
   // JSON leaves out what is undefined, as records did before each was added.
   const older = JSON.stringify({ version, ...roster }, (key, value: unknown) =>
-    key === 'hitPoints' || (key === 'look' && version < 2) ? undefined : value,
+    key === 'tidesOfChaos' ||
+    key === 'hitPoints' ||
+    (key === 'look' && version < 2)
+      ? undefined
+      : value,
   )
   localStorage.setItem(RECORD_KEY, older)
   expect(load()).toEqual({ ok: true, roster })
@@ -72,7 +76,28 @@ test('version 3 temporary hit points count as all those gained', () => {
   localStorage.setItem(
     RECORD_KEY,
     JSON.stringify({ version: 3, ...saved }, (key, value: unknown) =>
-      key === 'temporaryMaximum' ? undefined : value,
+      key === 'temporaryMaximum' || key === 'tidesOfChaos' ? undefined : value,
+    ),
+  )
+  expect(load()).toEqual({ ok: true, roster: saved })
+})
+
+test('version 4 characters load whole, without Tides of Chaos', () => {
+  const ash = perform(roster.characters[0]!, {
+    type: 'set-hit-point-maximum',
+    maximum: 30,
+  })
+  const temporary = { type: 'set-temporary-hit-points', points: 5 } as const
+  const hit = { type: 'damage', points: 2 } as const
+  const saved = updateCharacter(
+    roster,
+    1,
+    [temporary, hit].reduce(perform, ash),
+  )
+  localStorage.setItem(
+    RECORD_KEY,
+    JSON.stringify({ version: 4, ...saved }, (key, value: unknown) =>
+      key === 'tidesOfChaos' ? undefined : value,
     ),
   )
   expect(load()).toEqual({ ok: true, roster: saved })
@@ -83,7 +108,7 @@ test('a character with a damaged look still loads', () => {
   ash.look = { theme: 'gone', appearance: 'dark' }
   localStorage.setItem(
     RECORD_KEY,
-    JSON.stringify({ version: 4, activeId: 2, characters: [ash, bryn] }),
+    JSON.stringify({ version: 5, activeId: 2, characters: [ash, bryn] }),
   )
   expect(load()).toMatchObject({
     ok: true,
@@ -97,7 +122,7 @@ test('a character with a damaged look still loads', () => {
 })
 
 describe('an unreadable record', () => {
-  const saved = JSON.stringify({ version: 4, ...roster })
+  const saved = JSON.stringify({ version: 5, ...roster })
   type LooseCharacter = Record<string, unknown> & {
     state: Record<string, unknown>
   }
@@ -113,10 +138,10 @@ describe('an unreadable record', () => {
   }
 
   test.each<[string, string]>([
-    ['is not JSON', '{"version":4,'],
+    ['is not JSON', '{"version":5,'],
     ['is not an object', 'null'],
     ['has an unknown version', altered((r) => (r.version = 0))],
-    ['has no characters', '{"version":4,"activeId":null}'],
+    ['has no characters', '{"version":5,"activeId":null}'],
     ['has no such active character', altered((r) => (r.activeId = 99))],
     ['repeats an id', altered((r) => (r.characters[0].id = 2))],
     ['has a blank name', altered((r) => (r.characters[0].name = ' '))],
@@ -188,7 +213,7 @@ describe('an unreadable record', () => {
   })
 
   test('is told apart when a newer version of the app saved it', () => {
-    localStorage.setItem(RECORD_KEY, '{"version":5,"anything":true}')
+    localStorage.setItem(RECORD_KEY, '{"version":6,"anything":true}')
     expect(load()).toEqual({ ok: false, newer: true })
   })
 

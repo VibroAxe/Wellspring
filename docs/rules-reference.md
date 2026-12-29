@@ -124,3 +124,7 @@ Optional: tracked once the player gives a maximum, in either mode.
 ## Innate Sorcery
 
 Two uses per long rest, tracked as a simple counter. From sorcerer level 7, once both are gone, it can be activated again for 2 sorcery points each time (2 Wellspring points in Wellspring mode); the count stays at zero. The app does not model its effects. Cost and level confirmed by James.
+
+## Tides of Chaos
+
+For Wild Magic sorcerers, tracked only if the player ticks it for the character. It has one use, which costs no points. Casting a spell or taking a long rest brings it back; a short rest, spending sorcery points, funding and burning do not. Confirmed by James. The app does not model its effects, nor the surge that may follow.

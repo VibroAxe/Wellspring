@@ -63,6 +63,7 @@ test.each(MAXIMUMS)(
       shortRestUsed: false,
       innateSorceryUses: 2,
       hitPoints: null,
+      tidesOfChaos: null,
     })
   },
 )

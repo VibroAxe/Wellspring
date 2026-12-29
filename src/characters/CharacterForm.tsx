@@ -41,6 +41,7 @@ export function CharacterForm(props: CharacterFormProps) {
   const [hitPointMaximum, setHitPointMaximum] = useState(
     String(state.hitPoints?.maximum ?? ''),
   )
+  const [tides, setTides] = useState(state.tidesOfChaos !== null)
   const [error, setError] = useState('')
   const [confirmingMode, setConfirmingMode] = useState(false)
 
@@ -78,6 +79,9 @@ export function CharacterForm(props: CharacterFormProps) {
     const maximum = Number(hitPointMaximum) || null
     if (maximum !== (state.hitPoints?.maximum ?? null)) {
       actions.push({ type: 'set-hit-point-maximum', maximum })
+    }
+    if (tides !== (state.tidesOfChaos !== null)) {
+      actions.push({ type: 'set-tides-of-chaos', tracked: tides })
     }
     onSave(
       { name: name.trim(), sheetLink: sheetLink.trim(), embedSheet },
@@ -174,6 +178,17 @@ export function CharacterForm(props: CharacterFormProps) {
           />
         </>
       )}
+      <p>
+        <label className="checkbox">
+          <input
+            type="checkbox"
+            checked={tides}
+            onChange={(event) => setTides(event.target.checked)}
+          />{' '}
+          Track Tides of Chaos
+        </label>{' '}
+        <small>For Wild Magic sorcerers. Adds a button to the strip.</small>
+      </p>
       <p>
         <label>
           Sheet link{' '}

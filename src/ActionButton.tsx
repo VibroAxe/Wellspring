@@ -17,6 +17,8 @@ const REASONS: Record<Refusal, string> = {
   'high-level-cast-not-used': 'Not used yet',
   'no-innate-sorcery-uses': 'None left until a long rest',
   'all-innate-sorcery-uses-left': 'None used yet',
+  'no-tides-of-chaos': 'Not tracked for this character',
+  'tides-of-chaos-used': 'Used until you cast a spell or take a long rest',
   'no-short-rest-yet': 'Your sorcerer level is too low',
   'short-rest-used': 'Used until a long rest',
   'below-zero': 'Already at zero',
