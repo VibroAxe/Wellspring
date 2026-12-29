@@ -306,8 +306,10 @@ button.used {
 }
 
 .uses {
-  display: grid;
+  display: flex;
+  flex-wrap: wrap;
   gap: 6px;
+  justify-content: center;
 }
 
 .uses i {
@@ -324,6 +326,7 @@ button.used {
 
 .two-rows {
   gap: 3px 5px;
+  width: calc(var(--columns) * 13px - 5px);
 }
 
 .two-rows i {
@@ -1371,8 +1374,8 @@ dialog > * + * {
   }
 }
 
-/* With both Tides of Chaos and luck points, luck goes to the end of the row
-   below, under undo and menu. The :where() lets a short window's open drawer
+/* With both Tides of Chaos and luck points, Tides goes to the end of the row
+   below, as it is a cast that brings it back. The :where() lets a short window's open drawer
    still hide the row. */
 @media (min-width: 700px) {
   .strip:has(.tides):has(.luck) {
@@ -1390,7 +1393,7 @@ dialog > * + * {
       grid-area: 2 / 1 / auto / -3;
     }
 
-    .resources .luck {
+    .resources .tides {
       grid-area: 2 / -3 / auto / -1;
       width: auto;
     }

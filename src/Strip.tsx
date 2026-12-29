@@ -1,4 +1,4 @@
-import { type ReactNode, useState } from 'react'
+import { type CSSProperties, type ReactNode, useState } from 'react'
 import { ActionButton, type ActionProps } from './ActionButton'
 import { HitPointPad } from './HitPointPad'
 import { ORDINALS } from './ordinals'
@@ -166,11 +166,11 @@ function QuickAmounts(props: QuickAmountsProps) {
 /** A dot for each use, filled while it is left. Past three, two tighter rows. */
 function Uses({ left, maximum }: { left: number; maximum: number }) {
   const twoRows = maximum > DOTS_IN_A_ROW
-  const columns = twoRows ? Math.ceil(maximum / 2) : maximum
+  const columns = { '--columns': Math.ceil(maximum / 2) } as CSSProperties
   return (
     <span
       className={twoRows ? 'uses two-rows' : 'uses'}
-      style={{ gridTemplateColumns: `repeat(${columns}, auto)` }}
+      style={twoRows ? columns : undefined}
     >
       {Array.from({ length: maximum }, (_, use) => (
         <i key={use} className={use < left ? 'left' : undefined} />
