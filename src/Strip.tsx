@@ -22,8 +22,6 @@ interface StripProps extends ActionProps {
   lastAction: string | undefined
   /** The concentration DC of the last hit, if there is one to show. */
   concentration: number | null
-  /** Whether the last action calls for a surge roll. */
-  surge: boolean
   onUndo: () => void
   drawerOpen: boolean
   onToggleDrawer: () => void
@@ -31,8 +29,7 @@ interface StripProps extends ActionProps {
 
 /** The always-visible bar: what is needed every turn, and nothing else. */
 export function Strip(props: StripProps) {
-  const { character, onAction, lastAction, onUndo } = props
-  const { concentration, surge } = props
+  const { character, onAction, lastAction, concentration, onUndo } = props
   const { drawerOpen, onToggleDrawer } = props
   const actionProps = { character, onAction }
   // Only a Standard mode character without sorcery points has nothing to spend.
@@ -107,9 +104,7 @@ export function Strip(props: StripProps) {
           />
         )}
         <InnateSorcery {...actionProps} />
-        {character.tidesOfChaos && (
-          <TidesOfChaos {...actionProps} surge={surge} />
-        )}
+        {character.tidesOfChaos && <TidesOfChaos {...actionProps} />}
       </div>
 
       <div className="casts" role="group" aria-label="Cast">
@@ -192,27 +187,19 @@ function InnateSorcery(actionProps: ActionProps) {
   )
 }
 
-/** One dot, or for a moment the reminder, which has no room of its own. */
-function TidesOfChaos(props: ActionProps & { surge: boolean }) {
-  const { surge, ...actionProps } = props
+function TidesOfChaos(actionProps: ActionProps) {
   const ready = actionProps.character.tidesOfChaos === 'ready'
-  const status = surge ? 'ready, roll for a surge' : ready ? 'ready' : 'used'
-  const look = surge ? 'surge' : ready ? '' : 'used'
   return (
     <ActionButton
       {...actionProps}
       action={{ type: 'use-tides-of-chaos' }}
-      label={`Use Tides of Chaos (${status})`}
-      className={`innate tides ${look}`}
+      label={`Use Tides of Chaos (${ready ? 'ready' : 'used'})`}
+      className={ready ? 'innate tides' : 'innate tides used'}
     >
       <b>Tides</b>
-      {surge ? (
-        <small>Surge!</small>
-      ) : (
-        <span className="uses">
-          <i className={ready ? 'left' : undefined} />
-        </span>
-      )}
+      <span className="uses">
+        <i className={ready ? 'left' : undefined} />
+      </span>
     </ActionButton>
   )
 }

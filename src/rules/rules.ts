@@ -597,3 +597,9 @@ function setMode(character: Character, mode: Mode): Result {
 export function concentrationDifficulty(damage: number): number {
   return Math.min(30, Math.max(10, Math.floor(damage / 2)))
 }
+
+/** Whether an action, once allowed, calls for a roll for a Wild Magic Surge:
+    a cast that brings Tides of Chaos back. */
+export function callsForSurge(action: Action, before: Character): boolean {
+  return action.type === 'cast' && before.tidesOfChaos === 'used'
+}

@@ -3,9 +3,10 @@ import { lastConcentration, type SavedCharacter } from './characters/roster'
 import { HitEffects } from './HitEffects'
 import { MODES } from './modes'
 import { PlayPanels } from './PlayPanels'
-import type { Action } from './rules/rules'
+import { type Action, callsForSurge } from './rules/rules'
 import { Sigils } from './Sigils'
 import { Strip } from './Strip'
+import { SurgeDialog } from './SurgeDialog'
 import { Upwelling } from './Upwelling'
 import { useHitEffects } from './useHitEffects'
 import { useLightning } from './useLightning'
@@ -43,10 +44,12 @@ export function Tracker(props: TrackerProps) {
   const Backdrop = character.look.theme === 'parchment' ? Sigils : Upwelling
   const { storm, strikeFor } = useLightning()
   const { effect, showEffect } = useHitEffects()
+  const [surging, setSurging] = useState(false)
   const onAction = (action: Action) => {
     props.onAction(action)
     strikeFor(action, state)
     showEffect(action, state)
+    if (callsForSurge(action, state)) setSurging(true)
   }
 
   const openSheet = sheetLink !== '' && (
@@ -60,12 +63,12 @@ export function Tracker(props: TrackerProps) {
       <h1 className="visually-hidden">Wellspring</h1>
       <Backdrop storm={storm} over={sheetShown} />
       <HitEffects effect={effect} />
+      {surging && <SurgeDialog onClose={() => setSurging(false)} />}
       <Strip
         character={state}
         onAction={onAction}
         lastAction={history.at(-1)?.label}
         concentration={lastConcentration(character)}
-        surge={history.at(-1)?.surge === true}
         onUndo={onUndo}
         drawerOpen={drawerOpen}
         onToggleDrawer={() => setDrawerOpen(!drawerOpen)}

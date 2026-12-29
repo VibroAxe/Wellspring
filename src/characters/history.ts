@@ -1,5 +1,6 @@
 import {
   type Action,
+  callsForSurge,
   type Character,
   concentrationDifficulty,
   transition,
@@ -25,10 +26,7 @@ export function perform(
     entry.concentration = concentration
     if (concentration) entry.label += ` (concentration DC ${concentration})`
   }
-  if (action.type === 'cast' && before.tidesOfChaos === 'used') {
-    entry.surge = true
-    entry.label += ' (roll for a surge)'
-  }
+  if (callsForSurge(action, before)) entry.label += ' (roll for a surge)'
   return {
     ...character,
     state,
