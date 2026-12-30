@@ -43,9 +43,13 @@ export function CharacterForm(props: CharacterFormProps) {
   )
   const [tides, setTides] = useState(state.tidesOfChaos !== null)
   const [lucky, setLucky] = useState(state.luck !== null)
-  // Until there is a number, a guess that follows the level.
+  // Null until the player enters a number: then it is a guess that follows the
+  // level. A saved number that matches the guess counts as one.
+  const savedLuck = state.luck?.maximum ?? null
   const [enteredLuck, setLuck] = useState(
-    state.luck && String(state.luck.maximum),
+    savedLuck === null || savedLuck === guessLuckMaximum(state.sorcererLevel)
+      ? null
+      : String(savedLuck),
   )
   const luck = enteredLuck ?? String(guessLuckMaximum(level))
   const [error, setError] = useState('')
@@ -93,7 +97,7 @@ export function CharacterForm(props: CharacterFormProps) {
       actions.push({ type: 'set-tides-of-chaos', tracked: tides })
     }
     const luckMaximum = lucky ? Number(luck) : null
-    if (luckMaximum !== (state.luck?.maximum ?? null)) {
+    if (luckMaximum !== savedLuck) {
       actions.push({ type: 'set-luck', maximum: luckMaximum })
     }
     onSave(

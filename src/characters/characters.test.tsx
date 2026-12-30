@@ -243,6 +243,18 @@ describe('a change of level asks about what the app cannot work out', () => {
     button('Use a luck point (4 of 4 left)')
   })
 
+  test.each([
+    ['a guess is made again', '3', 9, '4'],
+    ['a guess is made again on the way down', '3', 4, '2'],
+    ['a number of their own is kept', '5', 9, '5'],
+  ])('luck points: %s', (_, luck, level, shown) => {
+    start('', luck)
+    change(level)
+    expect(inDialog('Number of luck points')!.value).toBe(shown)
+    tap('Save')
+    button(`Use a luck point (${shown} of ${shown} left)`)
+  })
+
   test('only for what the character tracks', () => {
     start('30', '')
     change(6)

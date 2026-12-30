@@ -9,3 +9,4 @@
 - [x] Asks only for what the character tracks, and not at all when that is nothing
 - [x] Filled in with the current numbers, so that nothing has to be typed if they are right
 - [x] Cancelling goes back to the form without saving
+- [x] Luck points that match the suggestion for the old level are suggested again for the new one; any other number is kept
