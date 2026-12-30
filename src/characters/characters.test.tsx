@@ -224,11 +224,11 @@ describe('a change of level asks about what the app cannot work out', () => {
   }
 
   test.each([6, 4])('from 5 to %i', (level) => {
-    start('30', '3')
+    start('30', '5')
     change(level)
     screen.getByRole('dialog', { name: `Level 5 to ${level}` })
     expect(inDialog('Hit point maximum')!.value).toBe('30')
-    expect(inDialog('Number of luck points')!.value).toBe('3')
+    expect(inDialog('Number of luck points')!.value).toBe('5')
     enter('Hit point maximum', '')
     tap('Save')
     expect(screen.getByRole('alert').textContent).toBe(
