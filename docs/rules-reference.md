@@ -132,4 +132,4 @@ For Wild Magic sorcerers, tracked only if the player ticks it for the character.
 
 ## Luck points
 
-For the Lucky feat, tracked once the player says how many they have, as the app does not know the total character level that sets it. Each use takes one, and a long rest brings them all back. Raising the number adds the growth to those left; lowering it only caps them. From memory, not yet confirmed by James. The app does not model what a luck point does to a roll.
+For the Lucky feat, tracked once the player says how many they have, as the app does not know the total character level that sets it. Each use takes one, and a long rest brings them all back. Raising the number adds the growth to those left; lowering it only caps them. The app does not model what a luck point does to a roll.
