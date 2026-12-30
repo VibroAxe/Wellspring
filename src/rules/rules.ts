@@ -35,7 +35,8 @@ export interface HitPoints {
 
 /** For the Lucky feat. */
 export interface Luck {
-  maximum: number
+  /** The number the player entered, or else a guess that follows the level. */
+  maximum: number | 'guess'
   left: number
 }
 
@@ -82,7 +83,7 @@ export type Action =
   | { type: 'set-tides-of-chaos'; tracked: boolean }
   | { type: 'use-luck' }
   /** Null stops tracking luck points. */
-  | { type: 'set-luck'; maximum: number | null }
+  | { type: 'set-luck'; maximum: Luck['maximum'] | null }
   | { type: 'short-rest' }
   | { type: 'long-rest' }
   | { type: 'set-level'; sorcererLevel: number }
@@ -232,7 +233,7 @@ function longRested(
       temporaryMaximum: 0,
     },
     tidesOfChaos: tidesOfChaos && 'ready',
-    luck: luck && { ...luck, left: luck.maximum },
+    luck: luck && { ...luck, left: luckMaximum({ sorcererLevel, luck }) },
   }
   if (mode === 'wellspring') {
     return { ...rested, mode, wellspring: wellspringMaximum(rested) }
@@ -475,18 +476,28 @@ function spendLuck(character: Character): Result {
   return allow({ ...character, luck: { ...luck, left: luck.left - 1 } })
 }
 
-// Like the other maximums: growth is added, and a cut only caps what is left.
-function setLuck(character: Character, maximum: number | null): Result {
+function setLuck(
+  character: Character,
+  maximum: Luck['maximum'] | null,
+): Result {
   if (maximum === null) return allow({ ...character, luck: null })
-  if (!Number.isSafeInteger(maximum) || maximum < 1) {
+  if (maximum !== 'guess' && (!Number.isSafeInteger(maximum) || maximum < 1)) {
     return refuse('invalid-luck')
   }
-  const { maximum: before, left } = character.luck ?? { maximum: 0, left: 0 }
-  const growth = Math.max(0, maximum - before)
-  return allow({
+  const left = character.luck?.left ?? 0
+  return allow(followLuck({ ...character, luck: { maximum, left } }, character))
+}
+
+// Like the other maximums: growth is added, and a cut only caps what is left.
+function followLuck(character: Character, before: Character): Character {
+  if (!character.luck) return character
+  const { maximum, left } = character.luck
+  const most = luckMaximum(character)
+  const growth = Math.max(0, most - luckMaximum(before))
+  return {
     ...character,
-    luck: { maximum, left: Math.min(maximum, left + growth) },
-  })
+    luck: { maximum, left: Math.min(most, left + growth) },
+  }
 }
 
 function shortRest(character: Character): Result {
@@ -596,7 +607,7 @@ function setLevel(character: Character, sorcererLevel: number): Result {
   ) {
     return refuse('invalid-sorcerer-level')
   }
-  return allow(resize(character, { sorcererLevel }))
+  return allow(followLuck(resize(character, { sorcererLevel }), character))
 }
 
 function setMaximumBonus(
@@ -644,6 +655,17 @@ export function concentrationDifficulty(damage: number): number {
     a cast that brings Tides of Chaos back. */
 export function callsForSurge(action: Action, before: Character): boolean {
   return action.type === 'cast' && before.tidesOfChaos === 'used'
+}
+
+/** The luck points after a long rest, or zero without luck. */
+export function luckMaximum(
+  character: Pick<AnyCharacter, 'sorcererLevel' | 'luck'>,
+): number {
+  if (!character.luck) return 0
+  const { maximum } = character.luck
+  return maximum === 'guess'
+    ? guessLuckMaximum(character.sorcererLevel)
+    : maximum
 }
 
 /** The proficiency bonus at the sorcerer level, which is how many luck points a

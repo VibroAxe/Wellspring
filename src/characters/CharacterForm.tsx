@@ -43,15 +43,10 @@ export function CharacterForm(props: CharacterFormProps) {
   )
   const [tides, setTides] = useState(state.tidesOfChaos !== null)
   const [lucky, setLucky] = useState(state.luck !== null)
-  // Null until the player enters a number: then it is a guess that follows the
-  // level. A saved number that matches the guess counts as one.
   const savedLuck = state.luck?.maximum ?? null
-  const [enteredLuck, setLuck] = useState(
-    savedLuck === null || savedLuck === guessLuckMaximum(state.sorcererLevel)
-      ? null
-      : String(savedLuck),
+  const [luck, setLuck] = useState(
+    savedLuck === 'guess' ? '' : String(savedLuck ?? ''),
   )
-  const luck = enteredLuck ?? String(guessLuckMaximum(level))
   const [error, setError] = useState('')
   // After a change of level, what the app cannot work out is checked. Holds what
   // to ask for from the start, so that emptying a box does not remove it.
@@ -96,7 +91,7 @@ export function CharacterForm(props: CharacterFormProps) {
     if (tides !== (state.tidesOfChaos !== null)) {
       actions.push({ type: 'set-tides-of-chaos', tracked: tides })
     }
-    const luckMaximum = lucky ? Number(luck) : null
+    const luckMaximum = lucky ? Number(luck) || 'guess' : null
     if (luckMaximum !== savedLuck) {
       actions.push({ type: 'set-luck', maximum: luckMaximum })
     }
@@ -110,12 +105,12 @@ export function CharacterForm(props: CharacterFormProps) {
   function proceed() {
     const problem =
       findProblem(name, sheetLink, [String(spellBonusToSave), sorceryBonus]) ||
-      // Asked for in the check, or ticked: then empty is a problem too.
+      // Asked for in the check: then empty is a problem too.
       findNumberProblem(
         'The hit point maximum',
         check?.hitPoints ? hitPointMaximum || '0' : hitPointMaximum,
       ) ||
-      (lucky && findNumberProblem('The number of luck points', luck || '0')) ||
+      (lucky && findNumberProblem('The number of luck points', luck)) ||
       ''
     setError(problem)
     if (problem) return
@@ -133,6 +128,16 @@ export function CharacterForm(props: CharacterFormProps) {
     if (character && mode !== state.mode) setConfirmingMode(true)
     else save()
   }
+
+  // Left empty, the number is a guess that follows the level.
+  const luckField = lucky && (
+    <NumberField
+      label="Number of luck points"
+      value={luck}
+      onChange={setLuck}
+      guess={guessLuckMaximum(level)}
+    />
+  )
 
   return (
     <form
@@ -241,13 +246,7 @@ export function CharacterForm(props: CharacterFormProps) {
         </label>{' '}
         <small>For the Lucky feat. Adds a button to the strip.</small>
       </p>
-      {lucky && (
-        <NumberField
-          label="Number of luck points"
-          value={luck}
-          onChange={setLuck}
-        />
-      )}
+      {luckField}
       <p>
         <label>
           Sheet link{' '}
@@ -302,13 +301,7 @@ export function CharacterForm(props: CharacterFormProps) {
               onChange={setHitPointMaximum}
             />
           )}
-          {lucky && (
-            <NumberField
-              label="Number of luck points"
-              value={luck}
-              onChange={setLuck}
-            />
-          )}
+          {luckField}
           {error && <p role="alert">{error}</p>}
         </ConfirmDialog>
       )}
@@ -343,10 +336,12 @@ interface NumberFieldProps {
   label: string
   value: string
   onChange: (value: string) => void
+  /** What the app goes by while the field is empty. */
+  guess?: number
 }
 
 /** For a whole number, 1 or more. */
-function NumberField({ label, value, onChange }: NumberFieldProps) {
+function NumberField({ label, value, onChange, guess }: NumberFieldProps) {
   return (
     <p>
       <label>
@@ -355,10 +350,12 @@ function NumberField({ label, value, onChange }: NumberFieldProps) {
           type="number"
           step="1"
           min="1"
+          placeholder={guess?.toString()}
           value={value}
           onChange={(event) => onChange(event.target.value)}
         />
-      </label>
+      </label>{' '}
+      {guess && <small>Leave empty to go by your level: {guess}.</small>}
     </p>
   )
 }

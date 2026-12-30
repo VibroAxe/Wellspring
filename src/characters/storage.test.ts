@@ -46,7 +46,7 @@ test('loads what was saved', () => {
 test('the record carries a schema version', () => {
   save(roster)
   expect(JSON.parse(localStorage.getItem(RECORD_KEY)!)).toMatchObject({
-    version: 6,
+    version: 7,
   })
 })
 
@@ -124,12 +124,36 @@ test('version 5 characters load whole, without luck points', () => {
   expect(load()).toEqual({ ok: true, roster: saved })
 })
 
+test('version 6 characters load whole, with the luck points they had', () => {
+  const saved = updateCharacter(
+    roster,
+    1,
+    [
+      { type: 'set-luck', maximum: 3 } as const,
+      { type: 'use-luck' } as const,
+    ].reduce(perform, roster.characters[0]!),
+  )
+  localStorage.setItem(RECORD_KEY, JSON.stringify({ version: 6, ...saved }))
+  expect(load()).toEqual({ ok: true, roster: saved })
+})
+
+test('a guess at the luck points is saved without a number', () => {
+  const saved = updateCharacter(
+    roster,
+    1,
+    perform(roster.characters[0]!, { type: 'set-luck', maximum: 'guess' }),
+  )
+  save(saved)
+  expect(localStorage.getItem(RECORD_KEY)).toContain('"maximum":"guess"')
+  expect(load()).toEqual({ ok: true, roster: saved })
+})
+
 test('a character with a damaged look still loads', () => {
   const [ash, bryn] = JSON.parse(JSON.stringify(roster.characters))
   ash.look = { theme: 'gone', appearance: 'dark' }
   localStorage.setItem(
     RECORD_KEY,
-    JSON.stringify({ version: 6, activeId: 2, characters: [ash, bryn] }),
+    JSON.stringify({ version: 7, activeId: 2, characters: [ash, bryn] }),
   )
   expect(load()).toMatchObject({
     ok: true,
@@ -143,7 +167,7 @@ test('a character with a damaged look still loads', () => {
 })
 
 describe('an unreadable record', () => {
-  const saved = JSON.stringify({ version: 6, ...roster })
+  const saved = JSON.stringify({ version: 7, ...roster })
   type LooseCharacter = Record<string, unknown> & {
     state: Record<string, unknown>
   }
@@ -159,10 +183,10 @@ describe('an unreadable record', () => {
   }
 
   test.each<[string, string]>([
-    ['is not JSON', '{"version":6,'],
+    ['is not JSON', '{"version":7,'],
     ['is not an object', 'null'],
     ['has an unknown version', altered((r) => (r.version = 0))],
-    ['has no characters', '{"version":6,"activeId":null}'],
+    ['has no characters', '{"version":7,"activeId":null}'],
     ['has no such active character', altered((r) => (r.activeId = 99))],
     ['repeats an id', altered((r) => (r.characters[0].id = 2))],
     ['has a blank name', altered((r) => (r.characters[0].name = ' '))],
@@ -234,7 +258,7 @@ describe('an unreadable record', () => {
   })
 
   test('is told apart when a newer version of the app saved it', () => {
-    localStorage.setItem(RECORD_KEY, '{"version":7,"anything":true}')
+    localStorage.setItem(RECORD_KEY, '{"version":8,"anything":true}')
     expect(load()).toEqual({ ok: false, newer: true })
   })
 

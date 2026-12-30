@@ -1,7 +1,12 @@
 import { MODES } from '../modes'
 import { ORDINALS } from '../ordinals'
 import { points, signed } from '../points'
-import type { Action, Character, Pool } from '../rules/rules'
+import {
+  type Action,
+  type Character,
+  type Pool,
+  luckMaximum,
+} from '../rules/rules'
 
 const POOLS: Record<Pool, string> = {
   spellPoints: 'spell points',
@@ -45,7 +50,7 @@ export function describeAction(
     case 'use-luck':
       return `Luck: ${after.luck?.left} left`
     case 'set-luck':
-      return `Luck points: ${action.maximum ?? 'none'}`
+      return `Luck points: ${luckMaximum(after) || 'none'}`
     case 'short-rest':
       return withChange('Short rest')
     case 'long-rest':

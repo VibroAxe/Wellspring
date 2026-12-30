@@ -3,6 +3,7 @@ import {
   type Character,
   sorceryPointMaximum,
   wellspringMaximum,
+  luckMaximum,
 } from '../rules/rules'
 import {
   HIGH_LEVELS,
@@ -27,7 +28,8 @@ const COPY_KEY = 'wellspring-unreadable-'
 // 4: and how many temporary ones were gained.
 // 5: each state has Tides of Chaos.
 // 6: each state has luck points.
-const VERSION = 6
+// 7: which can be a guess.
+const VERSION = 7
 
 export type Loaded =
   | { ok: true; roster: Roster }
@@ -103,7 +105,7 @@ export function startFresh(): boolean {
 
 /** Fills in what versions 3 to 6 added, in a freshly parsed record. */
 function upgraded(record: unknown): unknown {
-  if (!isObject(record) || !isWholeNumber(record.version, 1, 5)) return record
+  if (!isObject(record) || !isWholeNumber(record.version, 1, 6)) return record
   const { characters } = record
   if (!Array.isArray(characters)) return record
   for (const character of characters) {
@@ -111,7 +113,7 @@ function upgraded(record: unknown): unknown {
     const befores = history.map((entry: HistoryEntry) => entry?.before)
     for (const state of [character?.state, ...befores]) {
       if (!isObject(state)) continue
-      state.luck = null
+      if (Number(record.version) < 6) state.luck = null
       if (Number(record.version) < 5) state.tidesOfChaos = null
       if (Number(record.version) < 3) state.hitPoints = null
       else if (record.version === 3 && isObject(state.hitPoints)) {
@@ -128,7 +130,11 @@ function isObject(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null
 }
 
-function isWholeNumber(value: unknown, min: number, max = Infinity) {
+function isWholeNumber(
+  value: unknown,
+  min: number,
+  max = Infinity,
+): value is number {
   return (
     Number.isSafeInteger(value) && Number(value) >= min && Number(value) <= max
   )
@@ -184,13 +190,16 @@ function isHitPoints(value: unknown): value is Character['hitPoints'] {
   )
 }
 
-function isLuck(value: unknown): value is Character['luck'] {
+function isLuck(
+  value: unknown,
+  sorcererLevel: number,
+): value is Character['luck'] {
   if (value === null) return true
-  return (
-    isObject(value) &&
-    isWholeNumber(value.maximum, 1) &&
-    isWholeNumber(value.left, 0, Number(value.maximum))
-  )
+  if (!isObject(value)) return false
+  const { maximum } = value
+  if (maximum !== 'guess' && !isWholeNumber(maximum, 1)) return false
+  const most = luckMaximum({ sorcererLevel, luck: { maximum, left: 0 } })
+  return isWholeNumber(value.left, 0, most)
 }
 
 function isCharacter(value: unknown): value is Character {
@@ -206,7 +215,7 @@ function isCharacter(value: unknown): value is Character {
     typeof value.shortRestUsed === 'boolean' &&
     isWholeNumber(value.innateSorceryUses, 0, INNATE_SORCERY_USES) &&
     isHitPoints(value.hitPoints) &&
-    isLuck(value.luck) &&
+    isLuck(value.luck, Number(value.sorcererLevel)) &&
     [null, 'ready', 'used'].includes(value.tidesOfChaos as string | null)
   if (!sized) return false
   // The level and bonuses are sound, so the maximums can be worked out.

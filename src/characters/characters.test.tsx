@@ -162,13 +162,17 @@ test('luck points are for the characters that have them', () => {
     fireEvent.click(screen.getByLabelText('Track luck points'))
   expect(screen.queryByLabelText(number)).toBeNull()
   track()
-  const shown = () => screen.getByLabelText<HTMLInputElement>(number).value
-  expect(shown()).toBe('3')
+  const field = () => screen.getByLabelText<HTMLInputElement>(number)
+  expect(field().value).toBe('')
+  expect(field().placeholder).toBe('3')
   fill('Sorcerer level', '9')
-  expect(shown()).toBe('4')
-  fill(number, '')
+  expect(field().placeholder).toBe('4')
   fill('Sorcerer level', '5')
-  expect(shown()).toBe('')
+  tap('Save')
+  expect(log()[0]).toBe('Luck points: 3')
+  button('Use a luck point (3 of 3 left)')
+  tap('Edit Vex')
+  fill(number, '0')
   tap('Save')
   expect(screen.getByRole('alert').textContent).toBe(
     'The number of luck points must be a whole number, 1 or more.',
@@ -244,15 +248,21 @@ describe('a change of level asks about what the app cannot work out', () => {
   })
 
   test.each([
-    ['a guess is made again', '3', 9, '4'],
-    ['a guess is made again on the way down', '3', 4, '2'],
-    ['a number of their own is kept', '5', 9, '5'],
-  ])('luck points: %s', (_, luck, level, shown) => {
-    start('', luck)
+    ['a guess is made again', '', 9, 4],
+    ['a guess is made again on the way down', '', 4, 2],
+    ['an entered number is kept', '3', 9, 3],
+  ])('luck points: %s', (_, entered, level, points) => {
+    start('', entered || '1')
+    if (!entered) {
+      tap('Edit Vex')
+      fill('Number of luck points', '')
+      tap('Save')
+      button('Use a luck point (3 of 3 left)')
+    }
     change(level)
-    expect(inDialog('Number of luck points')!.value).toBe(shown)
+    expect(inDialog('Number of luck points')!.value).toBe(entered)
     tap('Save')
-    button(`Use a luck point (${shown} of ${shown} left)`)
+    button(`Use a luck point (${points} of ${points} left)`)
   })
 
   test('only for what the character tracks', () => {

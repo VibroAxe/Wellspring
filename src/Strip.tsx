@@ -6,7 +6,7 @@ import {
   type Action,
   castableSpellLevels,
   type HitPoints,
-  type Luck,
+  luckMaximum,
   innateSorceryCost,
   isHighLevelCastUsed,
   overMaximum,
@@ -110,7 +110,11 @@ export function Strip(props: StripProps) {
         <InnateSorcery {...actionProps} />
         {character.tidesOfChaos && <TidesOfChaos {...actionProps} />}
         {character.luck && (
-          <LuckPoints {...actionProps} luck={character.luck} />
+          <LuckPoints
+            {...actionProps}
+            left={character.luck.left}
+            maximum={luckMaximum(character)}
+          />
         )}
       </div>
 
@@ -221,11 +225,11 @@ function TidesOfChaos(actionProps: ActionProps) {
   )
 }
 
-function LuckPoints({ luck, ...props }: ActionProps & { luck: Luck }) {
-  const { left, maximum } = luck
+function LuckPoints(props: ActionProps & { left: number; maximum: number }) {
+  const { left, maximum, ...actionProps } = props
   return (
     <ActionButton
-      {...props}
+      {...actionProps}
       action={{ type: 'use-luck' }}
       label={`Use a luck point (${left} of ${maximum} left)`}
       className={left > 0 ? 'innate luck' : 'innate luck used'}

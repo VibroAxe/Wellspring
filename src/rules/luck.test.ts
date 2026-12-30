@@ -21,7 +21,10 @@ function refusal(character: Character, action: Action) {
 }
 
 const use: Action = { type: 'use-luck' }
-const set = (maximum: number | null): Action => ({ type: 'set-luck', maximum })
+const set = (maximum: number | 'guess' | null): Action => ({
+  type: 'set-luck',
+  maximum,
+})
 
 describe.each(['standard', 'wellspring'] as const)('in %s mode', (mode) => {
   const without = newCharacter(5, mode)
@@ -74,7 +77,21 @@ test('a change of mode keeps luck, all back as after a long rest', () => {
   })
 })
 
-test('the first guess is the proficiency bonus at the sorcerer level', () => {
+test('a guess follows the level, and gives way to a number', () => {
+  const level = (sorcererLevel: number) =>
+    ({ type: 'set-level', sorcererLevel }) as const
+  const guessed = apply(newCharacter(5), set('guess'))
+  const luck = (...actions: Action[]) => apply(guessed, ...actions).luck
+  expect(luck()).toEqual({ maximum: 'guess', left: 3 })
+  expect(luck(use, level(9))).toEqual({ maximum: 'guess', left: 3 })
+  expect(luck(use, level(9), { type: 'long-rest' })?.left).toBe(4)
+  expect(luck(level(4))).toEqual({ maximum: 'guess', left: 2 })
+  expect(luck(use, set(5))).toEqual({ maximum: 5, left: 4 })
+  expect(luck(set(5), level(9))).toEqual({ maximum: 5, left: 5 })
+  expect(luck(set(5), set('guess'))).toEqual({ maximum: 'guess', left: 3 })
+})
+
+test('the guess is the proficiency bonus at the sorcerer level', () => {
   const levels = Array.from({ length: 20 }, (_, index) => index + 1)
   expect(levels.map(guessLuckMaximum)).toEqual([
     2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5, 6, 6, 6, 6,
