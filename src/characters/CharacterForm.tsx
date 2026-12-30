@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { ConfirmDialog } from '../ConfirmDialog'
 import { MODES } from '../modes'
-import { type Action, type Mode } from '../rules/rules'
+import { type Action, type Mode, guessLuckMaximum } from '../rules/rules'
 import { MAX_SORCERER_LEVEL } from '../rules/tables'
 import { EXPLAINER_HASH } from '../useView'
 import { type Identity, NEW_CHARACTER, type SavedCharacter } from './roster'
@@ -43,7 +43,11 @@ export function CharacterForm(props: CharacterFormProps) {
   )
   const [tides, setTides] = useState(state.tidesOfChaos !== null)
   const [lucky, setLucky] = useState(state.luck !== null)
-  const [luck, setLuck] = useState(String(state.luck?.maximum ?? ''))
+  // Until there is a number, a guess that follows the level.
+  const [enteredLuck, setLuck] = useState(
+    state.luck && String(state.luck.maximum),
+  )
+  const luck = enteredLuck ?? String(guessLuckMaximum(level))
   const [error, setError] = useState('')
   // After a change of level, what the app cannot work out is checked. Holds what
   // to ask for from the start, so that emptying a box does not remove it.

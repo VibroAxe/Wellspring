@@ -645,3 +645,9 @@ export function concentrationDifficulty(damage: number): number {
 export function callsForSurge(action: Action, before: Character): boolean {
   return action.type === 'cast' && before.tidesOfChaos === 'used'
 }
+
+/** The proficiency bonus at the sorcerer level, which is how many luck points a
+    character has unless other classes raise it. */
+export function guessLuckMaximum(sorcererLevel: number): number {
+  return 2 + Math.floor((sorcererLevel - 1) / 4)
+}

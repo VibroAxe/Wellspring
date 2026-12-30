@@ -1,5 +1,11 @@
 import { describe, expect, test } from 'vitest'
-import { type Action, type Character, newCharacter, transition } from './rules'
+import {
+  type Action,
+  type Character,
+  guessLuckMaximum,
+  newCharacter,
+  transition,
+} from './rules'
 
 function apply(character: Character, ...actions: Action[]): Character {
   return actions.reduce((state, action) => {
@@ -66,4 +72,11 @@ test('a change of mode keeps luck, all back as after a long rest', () => {
     maximum: 3,
     left: 3,
   })
+})
+
+test('the first guess is the proficiency bonus at the sorcerer level', () => {
+  const levels = Array.from({ length: 20 }, (_, index) => index + 1)
+  expect(levels.map(guessLuckMaximum)).toEqual([
+    2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5, 6, 6, 6, 6,
+  ])
 })

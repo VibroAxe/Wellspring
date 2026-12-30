@@ -132,4 +132,4 @@ For Wild Magic sorcerers, tracked only if the player ticks it for the character.
 
 ## Luck points
 
-For the Lucky feat, tracked once the player says how many they have, as the app does not know the total character level that sets it. Each use takes one, and a long rest brings them all back. Raising the number adds the growth to those left; lowering it only caps them. The app does not model what a luck point does to a roll.
+For the Lucky feat, tracked once the player says how many they have. The number is the proficiency bonus, which goes by total character level. The app does not know that, so it first suggests the bonus for the sorcerer level: 2 at levels 1 to 4, and 1 more every four levels, up to 6 from level 17. Each use takes one, and a long rest brings them all back. Raising the number adds the growth to those left; lowering it only caps them. The app does not model what a luck point does to a roll.

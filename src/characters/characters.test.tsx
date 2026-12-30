@@ -162,6 +162,13 @@ test('luck points are for the characters that have them', () => {
     fireEvent.click(screen.getByLabelText('Track luck points'))
   expect(screen.queryByLabelText(number)).toBeNull()
   track()
+  const shown = () => screen.getByLabelText<HTMLInputElement>(number).value
+  expect(shown()).toBe('3')
+  fill('Sorcerer level', '9')
+  expect(shown()).toBe('4')
+  fill(number, '')
+  fill('Sorcerer level', '5')
+  expect(shown()).toBe('')
   tap('Save')
   expect(screen.getByRole('alert').textContent).toBe(
     'The number of luck points must be a whole number, 1 or more.',
